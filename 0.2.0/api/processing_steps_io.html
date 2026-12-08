@@ -1,0 +1,744 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Input/Output &#8212; NPPDx</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+
+
+    <script src="../_static/documentation_options.js?v=1be0d999"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/processing_steps_io';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/NPPDx/_static/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+
+    <link rel="icon" href="../_static/nvidia.ico"/>
+
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Pointwise processing steps" href="processing_steps_pointwise.html" />
+    <link rel="prev" title="Processing overview" href="processing_steps.html" />
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.2.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+
+
+  </head>
+
+  <body data-default-mode="">
+
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="NPPDx - Home"/>
+    <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="NPPDx - Home"/>
+  
+  
+    <p class="title logo__title">NPPDx</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="NPPDx - Home"/>
+    <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="NPPDx - Home"/>
+  
+  
+    <p class="title logo__title">NPPDx</p>
+  
+</a>
+
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Table of Contents">
+  <p class="bd-links__title" role="heading" aria-level="1">Table of Contents</p>
+  <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Home</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../get_started/requirement.html">Requirements and Functionality</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../get_started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../get_started/introduction.html">Using NPPDx</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../get_started/performance.html">Achieving High Performance</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="operators.html">Operators</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="processing_steps.html">Processing overview</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">I/O steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing_steps_pointwise.html">Pointwise processing steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing_steps_area.html">Area processing steps</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="traits.html">Traits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="methods.html">Execution Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pipeline_composer.html">Pipeline Composer</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../examples/index.html">Examples List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">References</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../release_notes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/NVIDIA/NPPDx">GitHub Repository</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">License</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">MathDx</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference external" href="https://developer.nvidia.com/cublasdx-downloads">cuBLASDx</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://developer.nvidia.com/cufftdx-downloads">cuFFTDx</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://developer.nvidia.com/cusolverdx-downloads">cuSolverDx</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://developer.nvidia.com/curanddx-downloads">cuRANDDx</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://developer.nvidia.com/nvcompdx-downloads">nvCOMPDx</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="operators.html" class="nav-link">Operators</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Input/Output</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="input-output">
+<span id="processing-steps-io"></span><h1>Input/Output<a class="headerlink" href="#input-output" title="Link to this heading">#</a></h1>
+<p>It is critical to efficiently move image data between global memory and an on-chip tile. NPPDx provides three I/O
+steps, each built from the <code class="docutils literal notranslate"><span class="pre">InputOutput</span></code> operator and a format operator that selects the memory layout:
+<code class="docutils literal notranslate"><span class="pre">Ingest</span></code> loads a tile (optionally cropped), <code class="docutils literal notranslate"><span class="pre">OutputFormat</span></code> writes a tile back (exgest), and <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> writes
+a tile back resized into its own output image. Both exgests can also write an <a class="reference internal" href="#exgest-alpha"><span class="std std-ref">alpha</span></a> value.</p>
+<p>See <a class="reference internal" href="operators.html#io-operators"><span class="std std-ref">I/O operators</span></a> and <a class="reference internal" href="../get_started/requirement.html#supported-packing-formats"><span class="std std-ref">Supported memory packing formats</span></a>.</p>
+<section id="ingest">
+<span id="ingest-step"></span><h2>Ingest<a class="headerlink" href="#ingest" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">input_output_direction::ingest</span></code>. <code class="docutils literal notranslate"><span class="pre">InputOutput&lt;input_output_direction::ingest&gt;()</span></code> with
+<code class="docutils literal notranslate"><span class="pre">Ingest&lt;packing_format::</span> <span class="pre">...&gt;</span></code> loads a tile from packed global memory into the internal
+float representation. With a <code class="docutils literal notranslate"><span class="pre">CoordMap</span></code> as second template argument, it <a class="reference internal" href="#crop-ingest-step"><span class="std std-ref">crops the source</span></a>, reading only a
+region instead of the whole image. Supported layouts are listed under
+<a class="reference internal" href="../get_started/requirement.html#supported-packing-formats"><span class="std std-ref">Supported memory packing formats</span></a>. When the fused
+kernel includes neighborhood steps, ingest loads the extended tile (nominal tile plus
+cumulative halo). In some cases, texture buffer hardware support may be available.</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">IngestOp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">ingest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">Ingest</span><span class="o">&lt;</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">Block</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">SM</span><span class="o">&lt;</span><span class="mi">900</span><span class="o">&gt;</span><span class="p">());</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>In version 0.1, the ingest operator was named <code class="docutils literal notranslate"><span class="pre">InputFormat</span></code>. <code class="docutils literal notranslate"><span class="pre">InputFormat&lt;Format&gt;</span></code> is now an alias of
+<code class="docutils literal notranslate"><span class="pre">Ingest&lt;Format&gt;</span></code>, so code written for version 0.1 still compiles.</p>
+</div>
+<section id="crop-at-ingest">
+<span id="crop-ingest-step"></span><h3>Crop at ingest<a class="headerlink" href="#crop-at-ingest" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">Ingest&lt;Format,</span> <span class="pre">CoordMap&lt;&gt;&gt;</span></code> reads a region of the source instead of the whole image. <code class="docutils literal notranslate"><span class="pre">CoordMap</span></code> is a
+template argument of <code class="docutils literal notranslate"><span class="pre">Ingest</span></code>. Its single parameter is an <code class="docutils literal notranslate"><span class="pre">orientation</span></code>. Only
+<code class="docutils literal notranslate"><span class="pre">orientation::identity</span></code> is supported, which is the default and keeps the region as it lies in the source.</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">IngestCrop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">ingest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">Ingest</span><span class="o">&lt;</span><span class="n">packing_format</span><span class="o">::</span><span class="n">nv12</span><span class="p">,</span><span class="w"> </span><span class="n">CoordMap</span><span class="o">&lt;&gt;&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">Block</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">SM</span><span class="o">&lt;</span><span class="mi">860</span><span class="o">&gt;</span><span class="p">());</span>
+</pre></div>
+</div>
+<p>The region is passed at run time as <code class="docutils literal notranslate"><span class="pre">nppdx::region{int2</span> <span class="pre">offset,</span> <span class="pre">uint2</span> <span class="pre">size}</span></code>, in source pixels, as the last
+argument of <code class="docutils literal notranslate"><span class="pre">execute()</span></code>. <code class="docutils literal notranslate"><span class="pre">width</span></code> and <code class="docutils literal notranslate"><span class="pre">height</span></code> are those of the source:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">region</span><span class="w"> </span><span class="n">crop</span><span class="w"> </span><span class="p">{</span><span class="n">nppdx</span><span class="o">::</span><span class="n">int2</span><span class="w"> </span><span class="p">{</span><span class="mi">57</span><span class="p">,</span><span class="w"> </span><span class="mi">93</span><span class="p">},</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">uint2</span><span class="w"> </span><span class="p">{</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">160</span><span class="p">}};</span>
+<span class="n">IngestCrop</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">,</span><span class="w"> </span><span class="n">crop</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>The stages after the ingest, and the launch grid, work on an image of the region’s size, with the region’s left-top
+pixel at (0, 0). Positions outside the source replicate its edge. The ingest produces zeros if the region is empty,
+if its width or height exceeds <span class="math notranslate nohighlight">\(2^{29}\)</span> pixels (a negative size cast to unsigned counts), or if the source is
+empty.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Use the region overloads of <code class="docutils literal notranslate"><span class="pre">execute()</span></code> only with a cropping ingest, and the plain overloads only with a plain
+ingest. Mixing them is rejected at compile time.</p>
+</div>
+<p>A crop works with both the <a class="reference internal" href="methods.html#register-only-execute-label"><span class="std std-ref">Register-only API</span></a> and the
+<a class="reference internal" href="methods.html#shared-memory-execute-label"><span class="std std-ref">Shared-memory API</span></a>.</p>
+<p>See <code class="docutils literal notranslate"><span class="pre">00_introduction/crop_example.cu</span></code>.</p>
+<p>See also <code class="docutils literal notranslate"><span class="pre">00_introduction/crop_example_shared_memory.cu</span></code>.</p>
+</section>
+</section>
+<section id="exgest">
+<span id="exgest-step"></span><h2>Exgest<a class="headerlink" href="#exgest" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">input_output_direction::exgest</span></code>. <code class="docutils literal notranslate"><span class="pre">InputOutput&lt;input_output_direction::exgest&gt;()</span></code> with
+<code class="docutils literal notranslate"><span class="pre">OutputFormat&lt;packing_format::</span> <span class="pre">...&gt;</span></code> writes the internal tile back to packed global memory.
+Supported layouts are listed under
+<a class="reference internal" href="../get_started/requirement.html#supported-packing-formats"><span class="std std-ref">Supported memory packing formats</span></a>. In some cases, texture
+buffer hardware support may be available.</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">ExgestOp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">exgest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">OutputFormat</span><span class="o">&lt;</span><span class="n">packing_format</span><span class="o">::</span><span class="n">yuv420p</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">Block</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">SM</span><span class="o">&lt;</span><span class="mi">900</span><span class="o">&gt;</span><span class="p">());</span>
+</pre></div>
+</div>
+<section id="alpha">
+<span id="exgest-alpha"></span><h3>Alpha<a class="headerlink" href="#alpha" title="Link to this heading">#</a></h3>
+<p>Every exgest <code class="docutils literal notranslate"><span class="pre">execute()</span></code> overload takes an optional trailing <code class="docutils literal notranslate"><span class="pre">float</span> <span class="pre">alpha</span></code>. For formats with an alpha channel
+(listed under <a class="reference internal" href="operators.html#packing-formats-list"><span class="std std-ref">Available packing formats</span></a>), the value is written
+to every pixel, in the sample range of the output format. When omitted, pixels are opaque (<code class="docutils literal notranslate"><span class="pre">alpha_max</span></code> of the
+output bit depth).</p>
+<p>The examples below assume <code class="docutils literal notranslate"><span class="pre">ExgestRgba</span></code> is an exgest with <code class="docutils literal notranslate"><span class="pre">OutputFormat&lt;packing_format::rgba&gt;()</span></code>:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">ExgestRgba</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span><span class="w">        </span><span class="c1">// opaque</span>
+<span class="n">ExgestRgba</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">,</span><span class="w"> </span><span class="mf">128.f</span><span class="p">);</span><span class="w"> </span><span class="c1">// half transparent (rgba is an 8-bit format)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">alpha_max(bit_depth)</span></code> returns <span class="math notranslate nohighlight">\(2^{bits} - 1\)</span> (1.0 for <code class="docutils literal notranslate"><span class="pre">bit_depth::normalized</span></code>) and <code class="docutils literal notranslate"><span class="pre">alpha_min(bit_depth)</span></code>
+returns 0. Out-of-range alpha is clipped to [<code class="docutils literal notranslate"><span class="pre">alpha_min</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha_max</span></code>]. For <code class="docutils literal notranslate"><span class="pre">a2bgr10</span></code>, the alpha, in the 10-bit range,
+is scaled and rounded to the 2-bit field (for example, 800 is written as 2).</p>
+<p>Ingest does not read the alpha channel of a source format and takes no alpha argument.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Alpha output is a constant per image.</p>
+</div>
+</section>
+</section>
+<section id="exgest-with-resize">
+<span id="exgest-resize-step"></span><h2>Exgest with resize<a class="headerlink" href="#exgest-with-resize" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">input_output_direction::exgest_resize</span></code>. <code class="docutils literal notranslate"><span class="pre">InputOutput&lt;input_output_direction::exgest_resize&gt;()</span></code> with
+<code class="docutils literal notranslate"><span class="pre">ExgestResize&lt;Format,</span> <span class="pre">J,</span> <span class="pre">K,</span> <span class="pre">Method&gt;</span></code> writes the tile to a separate output image with its own format, resized by
+<code class="docutils literal notranslate"><span class="pre">J</span></code>:<code class="docutils literal notranslate"><span class="pre">K</span></code> using <code class="docutils literal notranslate"><span class="pre">Method</span></code>. <code class="docutils literal notranslate"><span class="pre">J</span></code> input samples map to <code class="docutils literal notranslate"><span class="pre">K</span></code> output samples, and <code class="docutils literal notranslate"><span class="pre">J</span></code> and <code class="docutils literal notranslate"><span class="pre">K</span></code> must be coprime.
+The optional <code class="docutils literal notranslate"><span class="pre">CellShape&lt;X,</span> <span class="pre">Y&gt;</span></code> is an advanced tuning operator that overrides the default output cell shape of this
+step (a cell is a small group of pixels processed together). It can be omitted. The default is the cell of the
+output format.</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">constexpr</span><span class="w"> </span><span class="n">Halo4</span><span class="w"> </span><span class="n">halo</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">resize_halo</span><span class="p">({</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">interpolation_method</span><span class="o">::</span><span class="n">lanczos3</span><span class="p">},</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">uint2</span><span class="w"> </span><span class="p">{</span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="p">},</span><span class="w"> </span><span class="n">resize_cell_size</span><span class="p">());</span>
+
+<span class="k">using</span><span class="w"> </span><span class="n">ExgestResizeOp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">exgest_resize</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">ExgestResize</span><span class="o">&lt;</span><span class="n">packing_format</span><span class="o">::</span><span class="n">v210</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">interpolation_method</span><span class="o">::</span><span class="n">lanczos3</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">NPPDX_MAKE_HALO</span><span class="p">(</span><span class="n">CumulativeHalo</span><span class="p">,</span><span class="w"> </span><span class="n">halo</span><span class="p">)()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">NPPDX_MAKE_HALO</span><span class="p">(</span><span class="n">MemoryHalo</span><span class="p">,</span><span class="w"> </span><span class="n">halo</span><span class="p">)()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">Block</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">SM</span><span class="o">&lt;</span><span class="mi">900</span><span class="o">&gt;</span><span class="p">());</span>
+</pre></div>
+</div>
+<p>The exgest does not change the tile, so later stages keep the input coordinate system. A pipeline may contain several
+<code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> steps. A pipeline cannot combine an <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> with a <a class="reference internal" href="processing_steps_area.html#resize-operator"><span class="std std-ref">Resize</span></a> step.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Method</span></code> takes the same <code class="docutils literal notranslate"><span class="pre">interpolation_method</span></code> values as the <a class="reference internal" href="processing_steps_area.html#resize-operator"><span class="std std-ref">Resize</span></a> step.</p>
+<p>Without the <a class="reference internal" href="pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a>, the caller passes the temp buffer to <code class="docutils literal notranslate"><span class="pre">execute()</span></code>, before
+<code class="docutils literal notranslate"><span class="pre">output</span></code>, if the <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> needs one. The halo comes from <code class="docutils literal notranslate"><span class="pre">resize_halo</span></code>, and the temp storage from
+<code class="docutils literal notranslate"><span class="pre">temp_of_t&lt;Description&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">temp_storage_of_t&lt;Description&gt;</span></code>. The step needs <code class="docutils literal notranslate"><span class="pre">CumulativeHalo</span></code> and <code class="docutils literal notranslate"><span class="pre">MemoryHalo</span></code>
+set from the value of <code class="docutils literal notranslate"><span class="pre">resize_halo</span></code>. Only the Shared-memory API is available for this step:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// No temp buffer</span>
+<span class="n">ExgestResizeOp</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">tile</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">,</span><span class="w"> </span><span class="n">out_width</span><span class="p">,</span><span class="w"> </span><span class="n">out_height</span><span class="p">);</span>
+<span class="c1">// With temp buffer</span>
+<span class="n">ExgestResizeOp</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">tile</span><span class="p">,</span><span class="w"> </span><span class="n">temp</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">,</span><span class="w"> </span><span class="n">out_width</span><span class="p">,</span><span class="w"> </span><span class="n">out_height</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>A constant alpha value may also be output in analogy with the <a class="reference internal" href="#exgest-alpha"><span class="std std-ref">Exgest case</span></a>.</p>
+<p>See <code class="docutils literal notranslate"><span class="pre">04_resize/exgest_resize_example.cu</span></code>.</p>
+</section>
+<section id="notes">
+<h2>Notes<a class="headerlink" href="#notes" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><ul class="simple">
+<li><p>Processing steps are independent of the ingest/exgest formats.</p></li>
+<li><p>Once a tile plus halo is loaded, multiple processing steps can run on it.</p></li>
+<li><p>A fused kernel may include more than one ingest or exgest step.</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="processing_steps.html#processing-steps-label"><span class="std std-ref">Processing overview</span></a></p></li>
+<li><p><a class="reference internal" href="processing_steps_pointwise.html#processing-steps-pointwise"><span class="std std-ref">Pointwise processing steps</span></a></p></li>
+<li><p><a class="reference internal" href="processing_steps_area.html#processing-steps-area"><span class="std std-ref">Area processing steps</span></a></p></li>
+<li><p><a class="reference internal" href="operators.html#operators-label"><span class="std std-ref">Operators</span></a> and <a class="reference internal" href="../get_started/requirement.html#supported-packing-formats"><span class="std std-ref">Supported memory packing formats</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="processing_steps.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Processing overview</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="processing_steps_pointwise.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Pointwise processing steps</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+
+
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ingest">Ingest</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#crop-at-ingest">Crop at ingest</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exgest">Exgest</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#alpha">Alpha</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exgest-with-resize">Exgest with resize</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#notes">Notes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#see-also">See also</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+<a class="footer-brand logo" href="https://www.nvidia.com">
+  <img src="../_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" class="logo__image only-light" alt="NVIDIA"/>
+  <img src="../_static/nvidia-logo-horiz-rgb-1c-wht-for-screen.svg" class="logo__image only-dark" alt="NVIDIA"/>
+</a></div>
+      
+        <div class="footer-item">
+
+<div class="footer-links">
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/">Privacy Policy</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/privacy-center/">Your Privacy Choices</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/">Terms of Service</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/accessibility/">Accessibility</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/company-policies/">Corporate Policies</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/product-security/">Product Security</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/contact/">Contact</a>
+  
+  
+  
+</div>
+</div>
+      
+        <div class="footer-item">
+
+
+
+
+  <p class="copyright">
+    
+      Copyright © 2025-2026, NVIDIA Corporation &amp; Affiliates. All rights reserved.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

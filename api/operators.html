@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 
 
@@ -28,29 +27,29 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
 
 
-    <script src="../_static/documentation_options.js?v=e5353d3f"></script>
+    <script src="../_static/documentation_options.js?v=1be0d999"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/operators';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.21.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/NPPDx/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -65,8 +64,9 @@
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.2" />
+  <meta name="docsearch:version" content="0.2.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -119,7 +119,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -187,7 +187,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -198,15 +198,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -217,7 +217,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -226,7 +226,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -240,7 +240,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -310,15 +310,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -346,7 +346,7 @@
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active has-children"><a class="current reference internal" href="#">Operators</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Operators</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="processing_steps.html">Processing overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="processing_steps_io.html">I/O steps</a></li>
 <li class="toctree-l2"><a class="reference internal" href="processing_steps_pointwise.html">Pointwise processing steps</a></li>
@@ -355,6 +355,7 @@
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="traits.html">Traits</a></li>
 <li class="toctree-l1"><a class="reference internal" href="methods.html">Execution Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pipeline_composer.html">Pipeline Composer</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul class="nav bd-sidenav">
@@ -404,7 +405,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Operators</span></li>
@@ -426,42 +427,44 @@
                   
   <section id="operators">
 <span id="operators-label"></span><h1>Operators<a class="headerlink" href="#operators" title="Link to this heading">#</a></h1>
-<p>Operators are the MathDx <code class="docutils literal notranslate"><span class="pre">+</span></code> pieces used to compose processing steps in a fused
+<p>Operators are the MathDx pieces, combined with <code class="docutils literal notranslate"><span class="pre">+</span></code>, that define the processing steps in a fused
 kernel (ingest, exgest, pointwise, area). Each step also carries the compile-time
 configuration it needs (formats, tile geometry, architecture). NPPDx follows the same MathDx
-programming model as other device extensions libraries: compose each processing step by
-joining operators with <code class="docutils literal notranslate"><span class="pre">+</span></code>.
+programming model as other Device Extensions libraries: define each processing step by
+combining operators with <code class="docutils literal notranslate"><span class="pre">+</span></code>.
 See <a class="reference internal" href="../get_started/introduction.html#terminology"><span class="std std-ref">Terminology</span></a>. The library validates each expression and generates specialized
 device code for the specified formats, tile geometry, and target architecture.</p>
 <p>For detailed descriptions of each processing step (I/O, pointwise, and area including
-resize), see <a class="reference internal" href="processing_steps.html#processing-steps-label"><span class="std std-ref">Processing overview</span></a>.</p>
-<p>Operators are composed from two groups:</p>
+resizing), see <a class="reference internal" href="processing_steps.html#processing-steps-label"><span class="std std-ref">Processing overview</span></a>.</p>
+<p>Operators fall into two groups:</p>
 <ul class="simple">
 <li><p><strong>Description</strong>: <em>what to execute</em> (I/O direction and format, image-processing function,
-tile size, precision, architecture, and optional Memory halo optimization).</p></li>
+tile size, architecture, and optional memory halo optimization).</p></li>
 <li><p><strong>Execution</strong>: <em>how to execute</em> on the GPU (block mapping and thread-block size).</p></li>
 </ul>
 <p>Most function processing steps pair a function tag (<code class="docutils literal notranslate"><span class="pre">Function&lt;function::</span> <span class="pre">...&gt;</span></code>) with a
-parameter piece that supplies compile-time values (kernel size, color spaces, resize
-ratio, and so on). Ingest and exgest steps pair <code class="docutils literal notranslate"><span class="pre">InputOutput</span></code> with <code class="docutils literal notranslate"><span class="pre">InputFormat</span></code> or
-<code class="docutils literal notranslate"><span class="pre">OutputFormat</span></code>.</p>
-<section id="composing-a-processing-step">
-<h2>Composing a processing step<a class="headerlink" href="#composing-a-processing-step" title="Link to this heading">#</a></h2>
-<p>Start by joining a series of MathDx operators with <code class="docutils literal notranslate"><span class="pre">+</span></code>.</p>
-<p><strong>Example</strong>: minimal ingest step:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">Ingest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+parameter operator that supplies compile-time values (kernel size, color spaces, resize
+ratio, and so on). Ingest and exgest steps pair <code class="docutils literal notranslate"><span class="pre">InputOutput</span></code> with a format operator: <code class="docutils literal notranslate"><span class="pre">Ingest</span></code> for ingest,
+<code class="docutils literal notranslate"><span class="pre">OutputFormat</span></code> or <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> for exgest.</p>
+<section id="defining-a-processing-step">
+<h2>Defining a processing step<a class="headerlink" href="#defining-a-processing-step" title="Link to this heading">#</a></h2>
+<p>Start by combining a series of MathDx operators with <code class="docutils literal notranslate"><span class="pre">+</span></code>.</p>
+<p>Example of a minimal ingest step:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">IngestOp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
 <span class="w">    </span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">ingest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">    </span><span class="n">InputFormat</span><span class="o">&lt;</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">    </span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">48</span><span class="p">,</span><span class="w"> </span><span class="mi">48</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">Ingest</span><span class="o">&lt;</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
 <span class="w">    </span><span class="n">Block</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
 <span class="w">    </span><span class="n">SM</span><span class="o">&lt;</span><span class="mi">900</span><span class="o">&gt;</span><span class="p">());</span>
 </pre></div>
 </div>
-<p><strong>Example</strong> compute step between ingest and exgest:</p>
+<p>Example of a compute step between ingest and exgest:</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">Blur</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
 <span class="w">    </span><span class="n">Function</span><span class="o">&lt;</span><span class="n">function</span><span class="o">::</span><span class="n">box_blur</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
 <span class="w">    </span><span class="n">BoxBlur</span><span class="o">&lt;</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">    </span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">48</span><span class="p">,</span><span class="w"> </span><span class="mi">48</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">MemoryHalo</span><span class="o">&lt;</span><span class="n">Int2D</span><span class="o">&lt;</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">Int2D</span><span class="o">&lt;</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">CumulativeHalo</span><span class="o">&lt;</span><span class="n">Int2D</span><span class="o">&lt;</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">Int2D</span><span class="o">&lt;</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
 <span class="w">    </span><span class="n">Block</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
 <span class="w">    </span><span class="n">SM</span><span class="o">&lt;</span><span class="mi">900</span><span class="o">&gt;</span><span class="p">());</span>
 </pre></div>
@@ -471,55 +474,131 @@ ratio, and so on). Ingest and exgest steps pair <code class="docutils literal no
 <h2>Description operators<a class="headerlink" href="#description-operators" title="Link to this heading">#</a></h2>
 <section id="i-o-operators">
 <span id="io-operators"></span><h3>I/O operators<a class="headerlink" href="#i-o-operators" title="Link to this heading">#</a></h3>
+<p>Each I/O step combines one <code class="docutils literal notranslate"><span class="pre">InputOutput</span></code> direction with the format operator that matches it: <code class="docutils literal notranslate"><span class="pre">Ingest</span></code> with the
+ingest direction, <code class="docutils literal notranslate"><span class="pre">OutputFormat</span></code> with exgest, and <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> with exgest with resize. A mismatched
+combination is rejected at compile time.</p>
+<section id="ingest">
+<h4>Ingest<a class="headerlink" href="#ingest" title="Link to this heading">#</a></h4>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
-<col style="width: 28.0%" />
-<col style="width: 72.0%" />
+<col style="width: 30.0%" />
+<col style="width: 18.0%" />
+<col style="width: 52.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Operator</p></th>
+<th class="head"><p>Default Value</p></th>
 <th class="head"><p>Description</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InputOutput&lt;input_output_direction::ingest&gt;</span></code></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_io.html#ingest-step"><span class="std std-ref">InputOutput&lt;input_output_direction::ingest&gt;</span></a></p></td>
+<td><p>Not set</p></td>
 <td><p><strong>Ingest</strong>: load data arranged in global memory according to its packing format into
-an internal tile (with halo when required). See <a class="reference internal" href="processing_steps_io.html#ingest-step"><span class="std std-ref">Ingest</span></a>.</p></td>
+an internal tile (with halo when required).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">InputOutput&lt;input_output_direction::exgest&gt;</span></code></p></td>
-<td><p><strong>Exgest</strong>: write an internal tile to global memory according to its packing format.
-See <a class="reference internal" href="processing_steps_io.html#exgest-step"><span class="std std-ref">Exgest</span></a>.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_io.html#ingest-step"><span class="std std-ref">Ingest&lt;packing_format:: …[, CoordMap&lt;&gt;]&gt;</span></a></p></td>
+<td><p>Not set</p></td>
+<td><p>Selects the input layout, one of the <a class="reference internal" href="#packing-formats-list"><span class="std std-ref">available packing formats</span></a>. Used with the
+ingest direction only. The optional second template argument <code class="docutils literal notranslate"><span class="pre">CoordMap&lt;orientation&gt;</span></code> (whose own default is
+<code class="docutils literal notranslate"><span class="pre">orientation::identity</span></code>) reads only a region of the source (<a class="reference internal" href="processing_steps_io.html#crop-ingest-step"><span class="std std-ref">crop</span></a>).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InputFormat&lt;packing_format::</span> <span class="pre">...&gt;</span></code></p></td>
-<td><p>Selects the packed input layout for ingest. See <a class="reference internal" href="#packing-formats-list"><span class="std std-ref">Packing formats (InputFormat / OutputFormat)</span></a>.</p></td>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">InputFormat&lt;Format&gt;</span></code> is an alias of <code class="docutils literal notranslate"><span class="pre">Ingest&lt;Format&gt;</span></code>.</p>
+</div>
+</section>
+<section id="exgest">
+<h4>Exgest<a class="headerlink" href="#exgest" title="Link to this heading">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 18.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Operator</p></th>
+<th class="head"><p>Default Value</p></th>
+<th class="head"><p>Description</p></th>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OutputFormat&lt;packing_format::</span> <span class="pre">...&gt;</span></code></p></td>
-<td><p>Selects the packed output layout for exgest. See <a class="reference internal" href="#packing-formats-list"><span class="std std-ref">Packing formats (InputFormat / OutputFormat)</span></a>.</p></td>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_io.html#exgest-step"><span class="std std-ref">InputOutput&lt;input_output_direction::exgest&gt;</span></a></p></td>
+<td><p>Not set</p></td>
+<td><p><strong>Exgest</strong>: write an internal tile to global memory according to its packing format.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_io.html#exgest-step"><span class="std std-ref">OutputFormat&lt;packing_format:: …&gt;</span></a></p></td>
+<td><p>Not set</p></td>
+<td><p>Selects the output layout, one of the <a class="reference internal" href="#packing-formats-list"><span class="std std-ref">available packing formats</span></a>. Used with the
+exgest direction only.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
-<section id="architecture-and-tile-geometry">
-<span id="architecture-tile-operators"></span><h3>Architecture and tile geometry<a class="headerlink" href="#architecture-and-tile-geometry" title="Link to this heading">#</a></h3>
+<section id="exgest-with-resize">
+<h4>Exgest with resize<a class="headerlink" href="#exgest-with-resize" title="Link to this heading">#</a></h4>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
-<col style="width: 28.0%" />
-<col style="width: 72.0%" />
+<col style="width: 30.0%" />
+<col style="width: 18.0%" />
+<col style="width: 52.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Operator</p></th>
+<th class="head"><p>Default Value</p></th>
 <th class="head"><p>Description</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SM&lt;Architecture&gt;</span></code></p></td>
-<td><p>Target GPU architecture (for example <code class="docutils literal notranslate"><span class="pre">SM&lt;900&gt;</span></code> for Hopper). Required for a complete
-operator.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_io.html#exgest-resize-step"><span class="std std-ref">InputOutput&lt;input_output_direction::exgest_resize&gt;</span></a></p></td>
+<td><p>Not set</p></td>
+<td><p><strong>Exgest with resize</strong>: write an internal tile, resized, to its own output image.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TileSize&lt;X,</span> <span class="pre">Y&gt;</span></code></p></td>
-<td><p>Tile width and height in pixels. All operators in the same fused kernel must use the
-same tile size.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_io.html#exgest-resize-step"><span class="std std-ref">ExgestResize&lt;packing_format:: …, J, K, interpolation_method:: …&gt;</span></a></p></td>
+<td><p>Not set</p></td>
+<td><p>Selects the output layout, the resize ratio <code class="docutils literal notranslate"><span class="pre">J</span></code>:<code class="docutils literal notranslate"><span class="pre">K</span></code>, and the interpolation method. Used with the
+exgest-with-resize direction only.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_io.html#exgest-resize-step"><span class="std std-ref">CellShape&lt;X, Y&gt;</span></a></p></td>
+<td><p>As defined by the output format</p></td>
+<td><p>Overrides the output format’s default cell shape for the <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> step. Valid only with that
+direction.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="architecture-and-tile-geometry">
+<span id="architecture-tile-operators"></span><h3>Architecture and tile geometry<a class="headerlink" href="#architecture-and-tile-geometry" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 18.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Operator</p></th>
+<th class="head"><p>Default Value</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#sm-operator-label"><span class="std std-ref">SM&lt;Architecture&gt;</span></a></p></td>
+<td><p>Not set</p></td>
+<td><p>Sets the target GPU architecture (e.g., <code class="docutils literal notranslate"><span class="pre">SM&lt;900&gt;</span></code> for Hopper).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tilesize-operator-label"><span class="std std-ref">TileSize&lt;X, Y&gt;</span></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TileSize&lt;16,</span> <span class="pre">16&gt;</span></code></p></td>
+<td><p>Sets the width and height, in pixels, of the nominal tile (the tile without halo).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tileorigin-operator-label"><span class="std std-ref">TileOrigin&lt;Stride, Step, CellCluster&gt;</span></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TileOrigin&lt;UInt2D&lt;0,</span> <span class="pre">0&gt;,</span> <span class="pre">UInt2D&lt;0,</span> <span class="pre">0&gt;,</span> <span class="pre">UInt2D&lt;0,</span> <span class="pre">0&gt;&gt;</span></code></p></td>
+<td><p>(Advanced) Sets where each tile starts in the image when the starts are not evenly spaced, as after resizing.</p></td>
 </tr>
 </tbody>
 </table>
@@ -528,7 +607,7 @@ same tile size.</p></td>
 <section id="function-tag-operator-processing-step">
 <span id="function-tags"></span><h3>Function tag operator (processing step)<a class="headerlink" href="#function-tag-operator-processing-step" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">Function&lt;function::Tag&gt;</span></code> selects the image-processing step. Pair it with the matching
-parameter operator listed in the next section. Detailed behavior is in
+parameter operator listed in the next section. <code class="docutils literal notranslate"><span class="pre">function::pointwise</span></code> has none. Detailed behavior is in
 <a class="reference internal" href="processing_steps.html#processing-steps-label"><span class="std std-ref">Processing overview</span></a>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
@@ -541,34 +620,38 @@ parameter operator listed in the next section. Detailed behavior is in
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">color_convert</span></code></p></td>
-<td><p>Pointwise color-space / bit-depth conversion. See <a class="reference internal" href="processing_steps_pointwise.html#color-convert-step"><span class="std std-ref">Color convert</span></a>.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_pointwise.html#gamma-step"><span class="std std-ref">gamma</span></a></p></td>
+<td><p>Forward or inverse gamma (SDR, HLG, or PQ).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gamma</span></code></p></td>
-<td><p>Forward or inverse gamma (SDR, HLG, or PQ). See <a class="reference internal" href="processing_steps_pointwise.html#gamma-step"><span class="std std-ref">Gamma</span></a>.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_pointwise.html#color-remap-step"><span class="std std-ref">color_remap</span></a></p></td>
+<td><p>Pointwise color-space, bit-depth, and color-range conversion (limited or full).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">affine_channel_map</span></code></p></td>
-<td><p>Per-channel affine map <code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">=</span> <span class="pre">(in</span> <span class="pre">+</span> <span class="pre">pre)</span> <span class="pre">*</span> <span class="pre">num</span> <span class="pre">/</span> <span class="pre">den</span> <span class="pre">+</span> <span class="pre">post</span></code>. See
-<a class="reference internal" href="processing_steps_pointwise.html#affine-channel-map-step"><span class="std std-ref">Affine channel map</span></a>.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_pointwise.html#color-convert-step"><span class="std std-ref">color_convert</span></a></p></td>
+<td><p>Pointwise color-space / bit-depth conversion. Superseded by <code class="docutils literal notranslate"><span class="pre">color_remap</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">box_blur</span></code></p></td>
-<td><p>Box blur (arithmetic mean); kernel size from <code class="docutils literal notranslate"><span class="pre">BoxBlur&lt;W,</span> <span class="pre">H&gt;</span></code>. See
-<a class="reference internal" href="processing_steps_area.html#box-blur-operator"><span class="std std-ref">Box blur</span></a>.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_pointwise.html#affine-channel-map-step"><span class="std std-ref">affine_channel_map</span></a></p></td>
+<td><p>Per-channel affine map <code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">=</span> <span class="pre">(in</span> <span class="pre">+</span> <span class="pre">pre)</span> <span class="pre">*</span> <span class="pre">num</span> <span class="pre">/</span> <span class="pre">den</span> <span class="pre">+</span> <span class="pre">post</span></code> with optional clipping.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gaussian_blur</span></code></p></td>
-<td><p>Discrete Gaussian FIR; pixel radius from <code class="docutils literal notranslate"><span class="pre">GaussianBlur&lt;RadiusTenths,</span> <span class="pre">TailWidth&gt;</span></code>. See
-<a class="reference internal" href="processing_steps_area.html#gaussian-blur-operator"><span class="std std-ref">Gaussian blur</span></a>.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_pointwise.html#pointwise-function-step"><span class="std std-ref">pointwise</span></a></p></td>
+<td><p>User-defined per-pixel function, passed as the last argument of <code class="docutils literal notranslate"><span class="pre">execute()</span></code>.
+Needs no parameter operator.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">median</span></code></p></td>
-<td><p>Median filter; shape from <code class="docutils literal notranslate"><span class="pre">Median&lt;median_radius::</span> <span class="pre">...&gt;</span></code>. See <a class="reference internal" href="processing_steps_area.html#median-operator"><span class="std std-ref">Median filter</span></a>.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_area.html#box-blur-operator"><span class="std std-ref">box_blur</span></a></p></td>
+<td><p>Box blur (arithmetic mean). Kernel size from <code class="docutils literal notranslate"><span class="pre">BoxBlur&lt;W,</span> <span class="pre">H&gt;</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sharpen</span></code></p></td>
-<td><p>3x3 convolutional sharpen; weights from <code class="docutils literal notranslate"><span class="pre">Sharpen&lt;Weights&gt;</span></code>. See
-<a class="reference internal" href="processing_steps_area.html#sharpen-operator"><span class="std std-ref">Sharpen</span></a>.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_area.html#gaussian-blur-operator"><span class="std std-ref">gaussian_blur</span></a></p></td>
+<td><p>Discrete Gaussian FIR. Pixel radius from
+<code class="docutils literal notranslate"><span class="pre">GaussianBlur&lt;RadiusTenths,</span> <span class="pre">TailWidth&gt;</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">resize</span></code></p></td>
-<td><p>Rational resize <code class="docutils literal notranslate"><span class="pre">J</span></code> <span class="math notranslate nohighlight">\(\rightarrow\)</span> <code class="docutils literal notranslate"><span class="pre">K</span></code> samples; method from <code class="docutils literal notranslate"><span class="pre">Resize&lt;J,</span> <span class="pre">K,</span> <span class="pre">Method&gt;</span></code>. See
-<a class="reference internal" href="processing_steps_area.html#resize-operator"><span class="std std-ref">Resize</span></a>.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_area.html#median-operator"><span class="std std-ref">median</span></a></p></td>
+<td><p>Median filter. Shape from <code class="docutils literal notranslate"><span class="pre">Median&lt;median_radius::</span> <span class="pre">...&gt;</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_area.html#sharpen-operator"><span class="std std-ref">sharpen</span></a></p></td>
+<td><p>3x3 convolutional sharpen. Weights from <code class="docutils literal notranslate"><span class="pre">Sharpen&lt;Weights&gt;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_area.html#resize-operator"><span class="std std-ref">resize</span></a></p></td>
+<td><p>Rational resizing, <code class="docutils literal notranslate"><span class="pre">J</span></code> <span class="math notranslate nohighlight">\(\rightarrow\)</span> <code class="docutils literal notranslate"><span class="pre">K</span></code> samples. Method from
+<code class="docutils literal notranslate"><span class="pre">Resize&lt;J,</span> <span class="pre">K,</span> <span class="pre">Method&gt;</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -587,37 +670,40 @@ parameter operator listed in the next section. Detailed behavior is in
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ColorConvert&lt;InputCS,</span> <span class="pre">OutputCS,</span> <span class="pre">InputDepth,</span> <span class="pre">OutputDepth&gt;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">color_space</span></code>: <code class="docutils literal notranslate"><span class="pre">rgb</span></code>, <code class="docutils literal notranslate"><span class="pre">yuv_bt601</span></code>, <code class="docutils literal notranslate"><span class="pre">yuv_bt709</span></code>, <code class="docutils literal notranslate"><span class="pre">yuv_bt2020</span></code>. <code class="docutils literal notranslate"><span class="pre">bit_depth</span></code>:
-<code class="docutils literal notranslate"><span class="pre">bpp_8u</span></code>, <code class="docutils literal notranslate"><span class="pre">bpp_10u</span></code>, <code class="docutils literal notranslate"><span class="pre">bpp_16u</span></code>. See <a class="reference internal" href="processing_steps_pointwise.html#color-convert-step"><span class="std std-ref">Color convert</span></a>.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_pointwise.html#color-remap-step"><span class="std std-ref">ColorRemap&lt;InPixelSpec, OutPixelSpec&gt;</span></a></p></td>
+<td><p>Each <code class="docutils literal notranslate"><span class="pre">PixelSpec&lt;color_space,</span> <span class="pre">bit_depth,</span> <span class="pre">color_range&gt;</span></code> sets all three. <code class="docutils literal notranslate"><span class="pre">color_space</span></code>: <code class="docutils literal notranslate"><span class="pre">rgb</span></code>, <code class="docutils literal notranslate"><span class="pre">yuv_bt601</span></code>,
+<code class="docutils literal notranslate"><span class="pre">yuv_bt709</span></code>, <code class="docutils literal notranslate"><span class="pre">yuv_bt2020</span></code>. <code class="docutils literal notranslate"><span class="pre">bit_depth</span></code>: <code class="docutils literal notranslate"><span class="pre">bpp_8u</span></code>, <code class="docutils literal notranslate"><span class="pre">bpp_10u</span></code>, <code class="docutils literal notranslate"><span class="pre">bpp_16u</span></code>, or <code class="docutils literal notranslate"><span class="pre">normalized</span></code> (floating
+point, 0.0–1.0). <code class="docutils literal notranslate"><span class="pre">color_range</span></code>: <code class="docutils literal notranslate"><span class="pre">full</span></code> or <code class="docutils literal notranslate"><span class="pre">limited</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GammaTransform&lt;BitDepth,</span> <span class="pre">Direction,</span> <span class="pre">TransferFunction&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_pointwise.html#color-convert-step"><span class="std std-ref">ColorConvert&lt;InputCS, OutputCS, InputDepth, OutputDepth&gt;</span></a></p></td>
+<td><p>Same <code class="docutils literal notranslate"><span class="pre">color_space</span></code> and <code class="docutils literal notranslate"><span class="pre">bit_depth</span></code> values as <code class="docutils literal notranslate"><span class="pre">ColorRemap</span></code>, at full range. Converts to or from <code class="docutils literal notranslate"><span class="pre">rgb</span></code>.
+Superseded by <code class="docutils literal notranslate"><span class="pre">ColorRemap</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_pointwise.html#gamma-step"><span class="std std-ref">GammaTransform&lt;BitDepth, Direction, TransferFunction&gt;</span></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">gamma_dir</span></code>: <code class="docutils literal notranslate"><span class="pre">forward</span></code>, <code class="docutils literal notranslate"><span class="pre">inverse</span></code>. <code class="docutils literal notranslate"><span class="pre">gamma_transfer_function</span></code>: <code class="docutils literal notranslate"><span class="pre">SDR</span></code>, <code class="docutils literal notranslate"><span class="pre">HLG</span></code>,
-<code class="docutils literal notranslate"><span class="pre">PQ</span></code>. See <a class="reference internal" href="processing_steps_pointwise.html#gamma-step"><span class="std std-ref">Gamma</span></a>.</p></td>
+<code class="docutils literal notranslate"><span class="pre">PQ</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AffineChannelMap&lt;Pre,</span> <span class="pre">Num,</span> <span class="pre">Den,</span> <span class="pre">Post[,</span> <span class="pre">ClipMin,</span> <span class="pre">ClipMax]&gt;</span></code></p></td>
-<td><p>Integer affine coefficients; use <code class="docutils literal notranslate"><span class="pre">NPPDX_AFFINE_NO_CLIP</span></code> to disable a clip bound.
-See <a class="reference internal" href="processing_steps_pointwise.html#affine-channel-map-step"><span class="std std-ref">Affine channel map</span></a>.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_pointwise.html#affine-channel-map-step"><span class="std std-ref">AffineChannelMap&lt;Pre, Num, Den, Post[, ClipMin, ClipMax[, ChannelMask]]&gt;</span></a></p></td>
+<td><p>Integer affine coefficients. Use <code class="docutils literal notranslate"><span class="pre">NPPDX_AFFINE_NO_CLIP</span></code> to disable a clip bound.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BoxBlur&lt;Width,</span> <span class="pre">Height&gt;</span></code></p></td>
-<td><p>Odd kernel sizes <span class="math notranslate nohighlight">\(\geq\)</span> 1. See <a class="reference internal" href="processing_steps_area.html#box-blur-operator"><span class="std std-ref">Box blur</span></a>.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_area.html#box-blur-operator"><span class="std std-ref">BoxBlur&lt;Width, Height&gt;</span></a></p></td>
+<td><p>Odd kernel sizes <span class="math notranslate nohighlight">\(\geq\)</span> 1.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GaussianBlur&lt;RadiusTenths[,</span> <span class="pre">TailWidth]&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_area.html#gaussian-blur-operator"><span class="std std-ref">GaussianBlur&lt;RadiusTenths[, TailWidth]&gt;</span></a></p></td>
 <td><p>Pixel radius 0.1–10.0 (<code class="docutils literal notranslate"><span class="pre">RadiusTenths</span></code> 1–100). Optional <code class="docutils literal notranslate"><span class="pre">TailWidth</span></code>:
-<code class="docutils literal notranslate"><span class="pre">standard</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">wide</span></code> (same <span class="math notranslate nohighlight">\(\sigma\)</span>, greater support;
-<code class="docutils literal notranslate"><span class="pre">RadiusTenths</span></code> <span class="math notranslate nohighlight">\(\leq\)</span> 50). See <a class="reference internal" href="processing_steps_area.html#gaussian-blur-operator"><span class="std std-ref">Gaussian blur</span></a>.</p></td>
+<code class="docutils literal notranslate"><span class="pre">standard</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">wide</span></code> (same <span class="math notranslate nohighlight">\(\sigma\)</span>, greater support,
+<code class="docutils literal notranslate"><span class="pre">RadiusTenths</span></code> <span class="math notranslate nohighlight">\(\leq\)</span> 50).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Median&lt;Radius&gt;</span></code></p></td>
-<td><p>Square (<code class="docutils literal notranslate"><span class="pre">r1_0</span></code>, <code class="docutils literal notranslate"><span class="pre">r2_0</span></code>) and round (<code class="docutils literal notranslate"><span class="pre">r0_5</span></code>, <code class="docutils literal notranslate"><span class="pre">r1_5</span></code>) neighborhoods. See
-<a class="reference internal" href="processing_steps_area.html#median-operator"><span class="std std-ref">Median filter</span></a>.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_area.html#median-operator"><span class="std std-ref">Median&lt;Radius&gt;</span></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">median_radius</span></code>: <code class="docutils literal notranslate"><span class="pre">r0_5</span></code> (5-element plus), <code class="docutils literal notranslate"><span class="pre">r1_0</span></code> (3x3), <code class="docutils literal notranslate"><span class="pre">r1_5</span></code> (5x5 without corners), and <code class="docutils literal notranslate"><span class="pre">r2_0</span></code> (full 5x5).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Sharpen&lt;Weights&gt;</span></code></p></td>
-<td><p>3x3 convolutional sharpen; use <code class="docutils literal notranslate"><span class="pre">sharpen_weights::rosenfeld_generalized_weights&lt;N&gt;</span></code> for
-generalized Laplacian. See <a class="reference internal" href="processing_steps_area.html#sharpen-operator"><span class="std std-ref">Sharpen</span></a>.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="processing_steps_area.html#sharpen-operator"><span class="std std-ref">Sharpen&lt;Weights&gt;</span></a></p></td>
+<td><p>3x3 convolutional sharpen. Use <code class="docutils literal notranslate"><span class="pre">sharpen_weights::rosenfeld_generalized_weights&lt;N&gt;</span></code> for
+generalized Laplacian.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Resize&lt;J,</span> <span class="pre">K,</span> <span class="pre">Method&gt;</span></code></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="processing_steps_area.html#resize-operator"><span class="std std-ref">Resize&lt;J, K, Method&gt;</span></a></p></td>
 <td><p>Coprime <code class="docutils literal notranslate"><span class="pre">J</span></code>, <code class="docutils literal notranslate"><span class="pre">K</span></code>. <code class="docutils literal notranslate"><span class="pre">interpolation_method</span></code>: <code class="docutils literal notranslate"><span class="pre">nearest</span></code>, <code class="docutils literal notranslate"><span class="pre">bilinear</span></code>, <code class="docutils literal notranslate"><span class="pre">bicubic</span></code>,
-<code class="docutils literal notranslate"><span class="pre">lanczos3</span></code>. See <a class="reference internal" href="processing_steps_area.html#resize-operator"><span class="std std-ref">Resize</span></a>.</p></td>
+<code class="docutils literal notranslate"><span class="pre">lanczos3</span></code>, <code class="docutils literal notranslate"><span class="pre">lanczos3_separable</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -626,43 +712,55 @@ generalized Laplacian. See <a class="reference internal" href="processing_steps_
 <section id="halo-operators">
 <span id="id1"></span><h3>Halo operators<a class="headerlink" href="#halo-operators" title="Link to this heading">#</a></h3>
 <p>Neighborhood steps derive a local halo from their parameter operator. A fused kernel’s
-cumulative halo is composed from those local halos – overlap between tiles and extended
-ingest region for tiled processing – and the remaining halo on each step is tracked through <code class="docutils literal notranslate"><span class="pre">MemoryHalo</span></code> and
-<code class="docutils literal notranslate"><span class="pre">CumulativeHalo</span></code> (see <a class="reference internal" href="traits.html#traits-halos"><span class="std std-ref">Halos and step order</span></a>).</p>
+cumulative halo (overlap between tiles and extended ingest region for tiled processing) is accumulated from those
+local halos, and the remaining halo on each step is tracked through <code class="docutils literal notranslate"><span class="pre">MemoryHalo</span></code> and
+<code class="docutils literal notranslate"><span class="pre">CumulativeHalo</span></code> (see <a class="reference internal" href="traits.html#traits-halos"><span class="std std-ref">Halo Traits</span></a>).</p>
+<p>For <a class="reference internal" href="processing_steps_area.html#resize-operator"><span class="std std-ref">Resize</span></a> and <a class="reference internal" href="processing_steps_io.html#exgest-resize-step"><span class="std std-ref">ExgestResize</span></a>, the halo is the source that the
+tile’s output cell clusters read outside the tile. <code class="docutils literal notranslate"><span class="pre">resize_halo(ResizeData,</span> <span class="pre">input_tile,</span> <span class="pre">cell)</span></code> returns it for a
+hand-composed kernel, with the cell of the step: <code class="docutils literal notranslate"><span class="pre">resize_cell_size()</span></code> for <code class="docutils literal notranslate"><span class="pre">Resize</span></code>, and for <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> its
+<code class="docutils literal notranslate"><span class="pre">CellShape</span></code>, or by default the same cell as <code class="docutils literal notranslate"><span class="pre">resize_cell_size()</span></code>. <code class="docutils literal notranslate"><span class="pre">CellShape&lt;2,</span> <span class="pre">2&gt;</span></code> always works, though not
+always at the best speed. The Pipeline Composer computes the halo automatically. See
+<code class="docutils literal notranslate"><span class="pre">04_resize/exgest_resize_example.cu</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
-<col style="width: 28.0%" />
-<col style="width: 72.0%" />
+<col style="width: 30.0%" />
+<col style="width: 18.0%" />
+<col style="width: 52.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Operator</p></th>
+<th class="head"><p>Default Value</p></th>
 <th class="head"><p>Description</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MemoryHalo&lt;LeftTop,</span> <span class="pre">RightBottom&gt;</span></code></p></td>
-<td><p>Override the in-tile buffer border for this step (advanced). <code class="docutils literal notranslate"><span class="pre">LeftTop</span></code> and
-<code class="docutils literal notranslate"><span class="pre">RightBottom</span></code> are <code class="docutils literal notranslate"><span class="pre">Int2D</span></code> compile-time values.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#memoryhalo-operator-label"><span class="std std-ref">MemoryHalo&lt;LeftTop, RightBottom&gt;</span></a></p></td>
+<td><p>Empty halo</p></td>
+<td><p>(Advanced) Overrides the in-tile buffer border for this step.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CumulativeHalo&lt;LeftTop,</span> <span class="pre">RightBottom&gt;</span></code></p></td>
-<td><p>Remaining halo on this step. On ingest, set to the fused kernel’s full cumulative
-halo – minimum additional data so every processing step can run without boundary-condition
-considerations – composed from the local
-halos of neighborhood steps in the kernel. Set <code class="docutils literal notranslate"><span class="pre">MemoryHalo</span></code> and <code class="docutils literal notranslate"><span class="pre">CumulativeHalo</span></code>
-on each step as in the area and resize examples; they are not automatically filled in.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cumulativehalo-operator-label"><span class="std std-ref">CumulativeHalo&lt;LeftTop, RightBottom&gt;</span></a></p></td>
+<td><p>Empty halo (on an ingest, the <code class="docutils literal notranslate"><span class="pre">MemoryHalo</span></code> of the step)</p></td>
+<td><p>Sets the halo still required by this step and the steps after it.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
-<section id="packing-formats-inputformat-outputformat">
-<span id="packing-formats-list"></span><h3>Packing formats (<code class="docutils literal notranslate"><span class="pre">InputFormat</span></code> / <code class="docutils literal notranslate"><span class="pre">OutputFormat</span></code>)<a class="headerlink" href="#packing-formats-inputformat-outputformat" title="Link to this heading">#</a></h3>
+<section id="available-packing-formats">
+<span id="packing-formats-list"></span><h3>Available packing formats<a class="headerlink" href="#available-packing-formats" title="Link to this heading">#</a></h3>
 <p>The <code class="docutils literal notranslate"><span class="pre">packing_format</span></code> enumerators available for I/O operators:</p>
-<p>Packed RGB: <code class="docutils literal notranslate"><span class="pre">rgb24</span></code>, <code class="docutils literal notranslate"><span class="pre">rgb10</span></code>, <code class="docutils literal notranslate"><span class="pre">rgb16</span></code></p>
-<p>Packed YUV 4:2:2: <code class="docutils literal notranslate"><span class="pre">yuv2</span></code>, <code class="docutils literal notranslate"><span class="pre">y210</span></code>, <code class="docutils literal notranslate"><span class="pre">uyvp</span></code>, <code class="docutils literal notranslate"><span class="pre">v210</span></code></p>
-<p>Semi-planar YUV: <code class="docutils literal notranslate"><span class="pre">nv12</span></code>, <code class="docutils literal notranslate"><span class="pre">p010</span></code> (4:2:0); <code class="docutils literal notranslate"><span class="pre">nv16</span></code>, <code class="docutils literal notranslate"><span class="pre">p216</span></code> (4:2:2)</p>
-<p>Planar: <code class="docutils literal notranslate"><span class="pre">rgbp</span></code>, <code class="docutils literal notranslate"><span class="pre">bgrp</span></code>; <code class="docutils literal notranslate"><span class="pre">yuv420p</span></code>, <code class="docutils literal notranslate"><span class="pre">yuv420p10</span></code>; <code class="docutils literal notranslate"><span class="pre">yuv422p</span></code>, <code class="docutils literal notranslate"><span class="pre">yuv422p10</span></code>;
-<code class="docutils literal notranslate"><span class="pre">yuv444p</span></code>, <code class="docutils literal notranslate"><span class="pre">yuv444p10</span></code></p>
+<p>Packed RGB: <code class="docutils literal notranslate"><span class="pre">rgb24</span></code>, <code class="docutils literal notranslate"><span class="pre">rgb10</span></code>, <code class="docutils literal notranslate"><span class="pre">rgb16</span></code>, <code class="docutils literal notranslate"><span class="pre">bgr24</span></code></p>
+<p>Packed RGB with alpha: <code class="docutils literal notranslate"><span class="pre">rgba</span></code>, <code class="docutils literal notranslate"><span class="pre">bgra</span></code>, <code class="docutils literal notranslate"><span class="pre">argb</span></code>, <code class="docutils literal notranslate"><span class="pre">abgr</span></code>, <code class="docutils literal notranslate"><span class="pre">a2bgr10</span></code></p>
+<p>Ingest from a format with alpha reads the three color channels only. Exgest to a format with alpha writes the
+<code class="docutils literal notranslate"><span class="pre">alpha</span></code> argument of its <code class="docutils literal notranslate"><span class="pre">execute</span></code> call, <code class="docutils literal notranslate"><span class="pre">alpha_max</span></code> of the output bit depth by default.</p>
+<p>Packed YUV 4:2:2: <code class="docutils literal notranslate"><span class="pre">yuv2</span></code>, <code class="docutils literal notranslate"><span class="pre">uyvy</span></code>, <code class="docutils literal notranslate"><span class="pre">yvyu</span></code>, <code class="docutils literal notranslate"><span class="pre">y210</span></code>, <code class="docutils literal notranslate"><span class="pre">uyvp</span></code>, <code class="docutils literal notranslate"><span class="pre">v210</span></code></p>
+<p>Semi-planar YUV 4:2:0: <code class="docutils literal notranslate"><span class="pre">nv12</span></code>, <code class="docutils literal notranslate"><span class="pre">nv21</span></code>, <code class="docutils literal notranslate"><span class="pre">p010</span></code>, <code class="docutils literal notranslate"><span class="pre">p016</span></code></p>
+<p>Semi-planar YUV 4:2:2: <code class="docutils literal notranslate"><span class="pre">nv16</span></code>, <code class="docutils literal notranslate"><span class="pre">p210</span></code>, <code class="docutils literal notranslate"><span class="pre">p216</span></code></p>
+<p>Planar RGB: <code class="docutils literal notranslate"><span class="pre">rgbp</span></code>, <code class="docutils literal notranslate"><span class="pre">bgrp</span></code></p>
+<p>Planar YUV 4:2:0: <code class="docutils literal notranslate"><span class="pre">yuv420p</span></code>, <code class="docutils literal notranslate"><span class="pre">yv12</span></code>, <code class="docutils literal notranslate"><span class="pre">yuv420p10</span></code></p>
+<p>Planar YUV 4:2:2: <code class="docutils literal notranslate"><span class="pre">yuv422p</span></code>, <code class="docutils literal notranslate"><span class="pre">yuv422p10</span></code></p>
+<p>Planar YUV 4:4:4: <code class="docutils literal notranslate"><span class="pre">yuv444p</span></code>, <code class="docutils literal notranslate"><span class="pre">yuv444p10</span></code></p>
+<p>Planar floating point (used with <code class="docutils literal notranslate"><span class="pre">bit_depth::normalized</span></code>): <code class="docutils literal notranslate"><span class="pre">rgbpf16</span></code>, <code class="docutils literal notranslate"><span class="pre">bgrpf16</span></code>, <code class="docutils literal notranslate"><span class="pre">rgbpf32</span></code>, <code class="docutils literal notranslate"><span class="pre">bgrpf32</span></code></p>
 <p>See <a class="reference internal" href="../get_started/requirement.html#requirements"><span class="std std-ref">Requirements and Functionality</span></a> for release-level format support. The authoritative enum is in
 <code class="docutils literal notranslate"><span class="pre">operators/formats.hpp</span></code>.</p>
 </section>
@@ -671,36 +769,129 @@ on each step as in the area and resize examples; they are not automatically fill
 <span id="id2"></span><h2>Execution operators<a class="headerlink" href="#execution-operators" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
-<col style="width: 28.0%" />
-<col style="width: 72.0%" />
+<col style="width: 30.0%" />
+<col style="width: 18.0%" />
+<col style="width: 52.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Operator</p></th>
+<th class="head"><p>Default Value</p></th>
 <th class="head"><p>Description</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Block</span></code></p></td>
-<td><p>Block-level execution mapping (the supported execution mode in the current release).</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#block-operator-label"><span class="std std-ref">Block</span></a></p></td>
+<td><p>Not set</p></td>
+<td><p>Selects block-level execution: all the threads of a CUDA block cooperate on one tile.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BlockDim&lt;X,</span> <span class="pre">1,</span> <span class="pre">1&gt;</span></code></p></td>
-<td><p>CUDA thread-block size. NPPDx uses 1D thread indexing: <code class="docutils literal notranslate"><span class="pre">Y</span></code> and <code class="docutils literal notranslate"><span class="pre">Z</span></code> must be <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#blockdim-operator-label"><span class="std std-ref">BlockDim&lt;X, 1, 1&gt;</span></a></p></td>
+<td><p>Derived from the tile size</p></td>
+<td><p>Sets the CUDA thread-block size.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
-<section id="complete-processing-steps-composed-operators">
-<h2>Complete processing steps (composed operators)<a class="headerlink" href="#complete-processing-steps-composed-operators" title="Link to this heading">#</a></h2>
-<p>A processing step is complete when it includes the operators required for its role:</p>
+<section id="operator-details">
+<span id="operator-details-label"></span><h2>Operator details<a class="headerlink" href="#operator-details" title="Link to this heading">#</a></h2>
+<p>Parameter operators belong to a processing step and are described on that step’s page. This section describes the
+operators that configure the kernel itself: target architecture, tile, thread block, and halos.</p>
+<section id="sm-operator">
+<span id="sm-operator-label"></span><h3>SM Operator<a class="headerlink" href="#sm-operator" title="Link to this heading">#</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">SM</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Architecture</span><span class="o">&gt;</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Architecture</span></code> is the compute capability encoded as <code class="docutils literal notranslate"><span class="pre">&lt;SM_MAJOR&gt;&lt;SM_MINOR&gt;0</span></code>, where <code class="docutils literal notranslate"><span class="pre">&lt;SM_MAJOR&gt;</span></code> is the major
+compute capability version number and <code class="docutils literal notranslate"><span class="pre">&lt;SM_MINOR&gt;</span></code> is the single-digit minor compute capability version number:
+<code class="docutils literal notranslate"><span class="pre">SM&lt;860&gt;</span></code> targets compute capability 8.6. Note the mandatory trailing zero. See <a class="reference internal" href="../get_started/requirement.html#requirements"><span class="std std-ref">Requirements and Functionality</span></a> for the supported
+architectures.</p>
+</section>
+<section id="tilesize-operator">
+<span id="tilesize-operator-label"></span><h3>TileSize Operator<a class="headerlink" href="#tilesize-operator" title="Link to this heading">#</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">TileSize</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Y</span><span class="o">&gt;</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">TileSize</span></code> is the nominal tile, without halo. The memory tile adds <code class="docutils literal notranslate"><span class="pre">MemoryHalo</span></code> around it. The steps of a fused
+kernel use the same tile size, except steps after a <code class="docutils literal notranslate"><span class="pre">Resize</span></code>, which work on the resized tile. <code class="docutils literal notranslate"><span class="pre">X</span></code> and <code class="docutils literal notranslate"><span class="pre">Y</span></code> must be even and greater than zero, and the tile must fit in the shared memory of the target
+architecture. An unsupported tile size is rejected at compile time (see <a class="reference internal" href="traits.html#traits-support"><span class="std std-ref">Other Traits</span></a>). In a pipeline built with the
+<a class="reference internal" href="pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a>, the common arguments must include <code class="docutils literal notranslate"><span class="pre">TileSize</span></code>. See <a class="reference internal" href="../get_started/performance.html#performance"><span class="std std-ref">Achieving High Performance</span></a> for
+tile-size guidance.</p>
+</section>
+<section id="block-operator">
+<span id="block-operator-label"></span><h3>Block Operator<a class="headerlink" href="#block-operator" title="Link to this heading">#</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">Block</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Block</span></code> is the only execution mode in the current release, and this operator must always be present.</p>
+</section>
+<section id="blockdim-operator">
+<span id="blockdim-operator-label"></span><h3>BlockDim Operator<a class="headerlink" href="#blockdim-operator" title="Link to this heading">#</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">BlockDim</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Specifies the dimensions of the thread block within which the step is expected to execute. If omitted, it is derived
+from the tile size. It can be queried through the static <code class="docutils literal notranslate"><span class="pre">block_dim</span></code> member of the step type. Any value other than
+<code class="docutils literal notranslate"><span class="pre">1</span></code> for <code class="docutils literal notranslate"><span class="pre">Y</span></code> or <code class="docutils literal notranslate"><span class="pre">Z</span></code> is rejected at compile time. At most one <code class="docutils literal notranslate"><span class="pre">BlockDim</span></code> is allowed per processing step. In a
+pipeline built with the <a class="reference internal" href="pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a>, a <code class="docutils literal notranslate"><span class="pre">BlockDim</span></code> in the common arguments sets the
+block size of every stage, and a stage must not also set its own. The recommended block dimensions to launch a pipeline
+with are given by the static <code class="docutils literal notranslate"><span class="pre">suggested_block_dim</span></code> member of the pipeline type.</p>
+</section>
+<section id="memoryhalo-operator">
+<span id="memoryhalo-operator-label"></span><h3>MemoryHalo Operator<a class="headerlink" href="#memoryhalo-operator" title="Link to this heading">#</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">MemoryHalo</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">LeftTop</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">RightBottom</span><span class="o">&gt;</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>(Advanced) Overrides the border of the in-tile buffer for this step. <code class="docutils literal notranslate"><span class="pre">LeftTop</span></code> and <code class="docutils literal notranslate"><span class="pre">RightBottom</span></code> are <code class="docutils literal notranslate"><span class="pre">Int2D</span></code>
+compile-time values, each component at least 0. The <code class="docutils literal notranslate"><span class="pre">MemoryHalo</span></code> must contain the <code class="docutils literal notranslate"><span class="pre">CumulativeHalo</span></code> component by
+component. At most one <code class="docutils literal notranslate"><span class="pre">MemoryHalo</span></code> is allowed per processing step. See <a class="reference internal" href="traits.html#traits-halos"><span class="std std-ref">Halo Traits</span></a>.</p>
+</section>
+<section id="cumulativehalo-operator">
+<span id="cumulativehalo-operator-label"></span><h3>CumulativeHalo Operator<a class="headerlink" href="#cumulativehalo-operator" title="Link to this heading">#</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">CumulativeHalo</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">LeftTop</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">RightBottom</span><span class="o">&gt;</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Sets the halo still required by this step and the steps after it, as <code class="docutils literal notranslate"><span class="pre">Int2D</span></code> compile-time values. On ingest, set it to the
+fused kernel’s full cumulative halo: the minimum additional data that lets every processing step run without
+boundary-condition handling, accumulated from the local halos of the neighborhood steps in the kernel. In a hand-written kernel, <code class="docutils literal notranslate"><span class="pre">MemoryHalo</span></code> and
+<code class="docutils literal notranslate"><span class="pre">CumulativeHalo</span></code> are not filled in automatically. Set them on each step as in the area and resize examples. The
+<a class="reference internal" href="pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a> manages them and rejects them in a partial operation. At most one
+<code class="docutils literal notranslate"><span class="pre">CumulativeHalo</span></code> is allowed per processing step. See <a class="reference internal" href="traits.html#traits-halos"><span class="std std-ref">Halo Traits</span></a>.</p>
+</section>
+<section id="tileorigin-operator">
+<span id="tileorigin-operator-label"></span><h3>TileOrigin Operator<a class="headerlink" href="#tileorigin-operator" title="Link to this heading">#</a></h3>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">TileOrigin</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">Stride</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">Step</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">CellCluster</span><span class="o">&gt;</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>(Advanced) Sets where each tile starts in the image. Tiles are numbered per axis by their position in the launch grid:
+<code class="docutils literal notranslate"><span class="pre">idx</span></code> is <code class="docutils literal notranslate"><span class="pre">blockIdx.x</span></code> on the x axis and <code class="docutils literal notranslate"><span class="pre">blockIdx.y</span></code> on the y axis. By default, tile <code class="docutils literal notranslate"><span class="pre">idx</span></code> starts at <code class="docutils literal notranslate"><span class="pre">idx</span></code>
+times the nominal tile size. After resizing, the starts are no longer evenly spaced by the nominal tile size, and <code class="docutils literal notranslate"><span class="pre">TileOrigin</span></code>
+describes where they fall.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Stride</span></code>, <code class="docutils literal notranslate"><span class="pre">Step</span></code>, and <code class="docutils literal notranslate"><span class="pre">CellCluster</span></code> are <code class="docutils literal notranslate"><span class="pre">UInt2D</span></code> compile-time values, one component per axis. Per axis, tile
+<code class="docutils literal notranslate"><span class="pre">idx</span></code> starts at the pixel
+<span class="math notranslate nohighlight">\(\lceil idx \cdot \mathrm{Stride} / \mathrm{Step} \rceil \cdot \mathrm{CellCluster}\)</span>. A <code class="docutils literal notranslate"><span class="pre">Step</span></code> of 0 on the
+x axis (the default) keeps the default start, <code class="docutils literal notranslate"><span class="pre">idx</span></code> times the nominal tile size, on both axes.</p>
+<p>The <a class="reference internal" href="pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a> sets it on the trailing exgest stages that follow a resizing step. A composed pipeline
+rejects an explicit <code class="docutils literal notranslate"><span class="pre">TileOrigin</span></code> at compile time.</p>
+</section>
+</section>
+<section id="complete-processing-steps">
+<span id="complete-step-label"></span><h2>Complete processing steps<a class="headerlink" href="#complete-processing-steps" title="Link to this heading">#</a></h2>
+<p>For a processing step to be complete, the following is required:</p>
 <ul class="simple">
-<li><p><strong>Ingest / exgest</strong>: <code class="docutils literal notranslate"><span class="pre">InputOutput</span></code>, matching format operator, <code class="docutils literal notranslate"><span class="pre">TileSize</span></code>, <code class="docutils literal notranslate"><span class="pre">Block</span></code>,
-<code class="docutils literal notranslate"><span class="pre">SM</span></code>, and (for block Shared-memory APIs) <code class="docutils literal notranslate"><span class="pre">BlockDim</span></code>.</p></li>
-<li><p><strong>Function operator</strong>: <code class="docutils literal notranslate"><span class="pre">Function&lt;...&gt;</span></code>, matching parameter operator, <code class="docutils literal notranslate"><span class="pre">TileSize</span></code>, <code class="docutils literal notranslate"><span class="pre">Block</span></code>,
-<code class="docutils literal notranslate"><span class="pre">SM</span></code>, and <code class="docutils literal notranslate"><span class="pre">BlockDim</span></code> when executing on a block.</p></li>
+<li><p><a class="reference internal" href="#sm-operator-label"><span class="std std-ref">SM Operator</span></a>.</p></li>
+<li><p><a class="reference internal" href="#block-operator-label"><span class="std std-ref">Block Operator</span></a>.</p></li>
+<li><p>Either the operators of an I/O step or those of a function step:</p>
+<ul>
+<li><p><strong>Ingest / exgest</strong>: an <a class="reference internal" href="processing_steps_io.html#ingest-step"><span class="std std-ref">InputOutput</span></a> direction and its matching format operator (<code class="docutils literal notranslate"><span class="pre">Ingest</span></code>,
+<code class="docutils literal notranslate"><span class="pre">OutputFormat</span></code>, or <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code>).</p></li>
+<li><p><strong>Function</strong>: <code class="docutils literal notranslate"><span class="pre">Function&lt;...&gt;</span></code> and its matching parameter operator, if the function has one
+(<code class="docutils literal notranslate"><span class="pre">function::pointwise</span></code> has none).</p></li>
 </ul>
-<p>Use <a class="reference internal" href="traits.html#traits-support"><span class="std std-ref">is_supported_v</span></a> or the shipped examples to confirm that a specific combination of
-operators, tile size, format, and architecture is implemented for the workload.</p>
+</li>
+</ul>
+<p><a class="reference internal" href="#tilesize-operator-label"><span class="std std-ref">TileSize Operator</span></a> and <a class="reference internal" href="#blockdim-operator-label"><span class="std std-ref">BlockDim Operator</span></a> are optional. Each has a default.</p>
+<p>A combination of operators, tile size, format, and architecture that the library does not implement fails to
+compile (see <a class="reference internal" href="traits.html#traits-support"><span class="std std-ref">Other Traits</span></a>). The shipped examples show working configurations.</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -743,7 +934,7 @@ operators, tile size, format, and architecture is implemented for the workload.<
 
 
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -755,18 +946,33 @@ operators, tile size, format, and architecture is implemented for the workload.<
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#composing-a-processing-step">Composing a processing step</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#defining-a-processing-step">Defining a processing step</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#description-operators">Description operators</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#i-o-operators">I/O operators</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#i-o-operators">I/O operators</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ingest">Ingest</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#exgest">Exgest</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#exgest-with-resize">Exgest with resize</a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#architecture-and-tile-geometry">Architecture and tile geometry</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#function-tag-operator-processing-step">Function tag operator (processing step)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#function-parameter-operators">Function parameter operators</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#halo-operators">Halo operators</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#packing-formats-inputformat-outputformat">Packing formats (<code class="docutils literal notranslate"><span class="pre">InputFormat</span></code> / <code class="docutils literal notranslate"><span class="pre">OutputFormat</span></code>)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#available-packing-formats">Available packing formats</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#execution-operators">Execution operators</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#complete-processing-steps-composed-operators">Complete processing steps (composed operators)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operator-details">Operator details</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sm-operator">SM Operator</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tilesize-operator">TileSize Operator</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#block-operator">Block Operator</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blockdim-operator">BlockDim Operator</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#memoryhalo-operator">MemoryHalo Operator</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cumulativehalo-operator">CumulativeHalo Operator</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tileorigin-operator">TileOrigin Operator</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#complete-processing-steps">Complete processing steps</a></li>
 </ul>
   </nav></div>
 
@@ -785,8 +991,8 @@ operators, tile size, format, and architecture is implemented for the workload.<
   
 
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
 
   <footer class="bd-footer">

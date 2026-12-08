@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 
 
@@ -28,29 +27,28 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
 
 
-    <script src="../_static/documentation_options.js?v=e5353d3f"></script>
+    <script src="../_static/documentation_options.js?v=1be0d999"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'get_started/introduction';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.21.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/NPPDx/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -65,8 +63,9 @@
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.2" />
+  <meta name="docsearch:version" content="0.2.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -119,7 +118,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -187,7 +186,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -198,15 +197,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -217,7 +216,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -226,7 +225,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -240,7 +239,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -310,15 +309,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -341,7 +340,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="requirement.html">Requirements and Functionality</a></li>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Using NPPDx</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Using NPPDx</a></li>
 <li class="toctree-l1"><a class="reference internal" href="performance.html">Achieving High Performance</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">API Reference</span></p>
@@ -355,6 +354,7 @@
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../api/traits.html">Traits</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api/methods.html">Execution Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/pipeline_composer.html">Pipeline Composer</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul class="nav bd-sidenav">
@@ -404,7 +404,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Image Processing Using NPPDx</span></li>
@@ -426,56 +426,77 @@
                   
   <section id="image-processing-using-nppdx">
 <span id="intro"></span><h1>Image Processing Using NPPDx<a class="headerlink" href="#image-processing-using-nppdx" title="Link to this heading">#</a></h1>
-<p>This introduction walks through a minimal NPPDx program: compose the ingest and exgest
-operators, fuse them in a CUDA kernel that converts a packed RGB24 image to a floating-point
-internal representation, and write the same format back out. The walkthrough is adapted from the
-<code class="docutils literal notranslate"><span class="pre">00_introduction/introduction_example.cu</span></code> sample shipped with NPPDx.</p>
-<p>NPPDx follows the same <a class="reference internal" href="../api/operators.html#operators-label"><span class="std std-ref">operator programming model</span></a> as other MathDx device libraries. A
-compile-time description of the work to perform is built by adding operators together with
-<code class="docutils literal notranslate"><span class="pre">+</span></code>. The library validates the description at compile time and generates device code tailored
-to the specified formats, tile size, block layout, and target architecture.</p>
+<p>This introduction starts with a simple NPPDx kernel and works up to successively more complex fused kernels. The
+shipped examples named below are complete programs with the same steps.</p>
+<ol class="arabic">
+<li><p>The first kernel reads an image and writes it back out (<code class="docutils literal notranslate"><span class="pre">00_introduction/introduction_example.cu</span></code>). The
+user specifies both the ingest and the exgest formats.</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../_images/nppdx-intro-ex1.png"><img alt="Image A in RGB24 is ingested and exgested as image A', in RGB24 and the same size.  Ingest and exgest formats can be selected by the user." src="../_images/nppdx-intro-ex1.png" style="width: 100%;" />
+</a>
+</figure>
+</li>
+<li><p>The second kernel takes the same idea and lets the user specify a region of the image to ingest. Only that part
+is exgested, in the desired format (<code class="docutils literal notranslate"><span class="pre">00_introduction/crop_example.cu</span></code>).</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../_images/nppdx-intro-ex2.png"><img alt="Only the 200x160 region of image A is ingested and then exgested as image A'." src="../_images/nppdx-intro-ex2.png" style="width: 100%;" />
+</a>
+</figure>
+</li>
+<li><p>The third kernel replaces the standard exgest with two <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> steps, which write the image out at 50%
+and at 150% (<code class="docutils literal notranslate"><span class="pre">04_resize/exgest_resize_example.cu</span></code>). <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> reads from a shared-memory tile with a
+halo around it, and may need temporary memory as well.</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../_images/nppdx-intro-ex3.png"><img alt="Image A is written out twice, as image A' at 50% and as image A'' at 150%" src="../_images/nppdx-intro-ex3.png" style="width: 100%;" />
+</a>
+</figure>
+</li>
+</ol>
+<p>NPPDx follows the same <a class="reference internal" href="../api/operators.html#operators-label"><span class="std std-ref">operator programming model</span></a> as other MathDx device libraries. Each
+processing step is described at compile time by adding operators together with <code class="docutils literal notranslate"><span class="pre">+</span></code>. The library checks the
+description at compile time and generates device code for the given formats, tile size, thread block, and target
+architecture. The kernel then calls each step’s <code class="docutils literal notranslate"><span class="pre">execute()</span></code> in order.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Making a kernel that includes filtering or resizing? Processing steps that use areas around pixels or need
+temporary memory are easier to construct using the <a class="reference internal" href="../api/pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a>, which works out
+the tiles, halos, and shared memory automatically. See <a class="reference internal" href="#intro-pipeline-composer"><span class="std std-ref">Let the Pipeline Composer do the bookkeeping</span></a> below.</p>
+</div>
 <section id="terminology">
 <span id="id1"></span><h2>Terminology<a class="headerlink" href="#terminology" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Processing step</strong> (image-processing step): ingest, exgest, pointwise, area, or resize
-work in a fused kernel. Compose each step using MathDx <a class="reference internal" href="../api/operators.html#operators-label"><span class="std std-ref">Operators</span></a>
-joined with <code class="docutils literal notranslate"><span class="pre">+</span></code>. Type aliases such as <code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code> / <code class="docutils literal notranslate"><span class="pre">ExgestOperation</span></code> name
-those composed expressions.</p></li>
-<li><p><strong>Fuse</strong>: combine processing steps in one kernel, ideally using data on-chip and
-minimizing global-memory traffic.</p></li>
-<li><p><strong>Fused kernel</strong>: a fused sequence of processing steps, run in one <code class="docutils literal notranslate"><span class="pre">__global__</span></code>
-function via <code class="docutils literal notranslate"><span class="pre">execute()</span></code> calls in order.</p></li>
-<li><p><strong>Local halo</strong>: neighborhood support required by one step (for example a 5x5 median
-needs 2 pixels). Available as a trait on each step.</p></li>
-<li><p><strong>Cumulative halo</strong>: minimum additional data required at ingest such that
-all subsequent processing steps can be run by the fused kernel without boundary condition
-considerations.</p></li>
-<li><p><strong>Memory halo</strong>: optimized halo to improve shared-memory caching and access speed. Cannot be smaller than the ingest Cumulative halo.</p></li>
-<li><p><strong>Tile</strong>: rectangular on-chip image region a CUDA block works on, set with
-<code class="docutils literal notranslate"><span class="pre">TileSize&lt;W,</span> <span class="pre">H&gt;</span></code>. That size is the <em>nominal</em> tile; with halo it becomes the
-<em>extended</em> tile (nominal plus cumulative halo at ingest). Held in registers or in
-<code class="docutils literal notranslate"><span class="pre">TileStorage</span></code> shared memory. As neighborhood steps run, the valid interior shrinks
-by each step’s local halo. A step may use a tile as:</p>
-<ul>
-<li><p><strong>input</strong>: often with halo</p></li>
-<li><p><strong>output</strong>: with or without halo; may be a different shape for resize</p></li>
-<li><p><strong>temporary</strong>: scratch storage (for example resize)</p></li>
-</ul>
-</li>
-<li><p><strong>Packing format</strong>: arrangement of image samples in global memory for ingest and
-exgest. Selected with <code class="docutils literal notranslate"><span class="pre">InputFormat</span></code> / <code class="docutils literal notranslate"><span class="pre">OutputFormat</span></code> and values of
-<code class="docutils literal notranslate"><span class="pre">packing_format</span></code> (see <a class="reference internal" href="requirement.html#supported-packing-formats"><span class="std std-ref">Supported memory packing formats</span></a>).</p></li>
-<li><p><strong>Function</strong>: MathDx operator <code class="docutils literal notranslate"><span class="pre">Function&lt;function::Tag&gt;</span></code> that selects the work a
-processing step performs (for example <code class="docutils literal notranslate"><span class="pre">function::box_blur</span></code>). Pair it with the
-matching parameter operator (see <a class="reference internal" href="../api/operators.html#function-tags"><span class="std std-ref">Function tag operator (processing step)</span></a>).</p></li>
+<li><p><strong>Processing step</strong>: one piece of work in a fused kernel: ingest, exgest, pointwise, area, or a size change. Each step
+is a MathDx expression whose constituent <a class="reference internal" href="../api/operators.html#operators-label"><span class="std std-ref">operators</span></a> are joined with <code class="docutils literal notranslate"><span class="pre">+</span></code>. Type aliases such as
+<code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code> and <code class="docutils literal notranslate"><span class="pre">ExgestOperation</span></code> name those expressions.</p></li>
+<li><p><strong>Fuse</strong>: run several processing steps in one kernel, keeping intermediate data on chip instead of writing it to
+global memory and reading it back.</p></li>
+<li><p><strong>Fused kernel</strong>: one <code class="docutils literal notranslate"><span class="pre">__global__</span></code> function that calls the <code class="docutils literal notranslate"><span class="pre">execute()</span></code> of each step in order (possibly as part
+of <code class="docutils literal notranslate"><span class="pre">execute_pipeline()</span></code>).</p></li>
+<li><p><strong>Tile</strong>: the rectangular image region one CUDA block works on, set with <code class="docutils literal notranslate"><span class="pre">TileSize&lt;W,</span> <span class="pre">H&gt;</span></code>. That size is the
+<em>nominal</em> tile. A tile is held in registers or in shared memory (<code class="docutils literal notranslate"><span class="pre">TileStorage</span></code>). A step may use a tile as its
+input, its output (which <code class="docutils literal notranslate"><span class="pre">Resize</span></code> may make a different shape), or as temporary storage.</p></li>
+<li><p><strong>Local halo</strong>: the neighborhood one step needs around each pixel. For example, a 5x5 median needs 2 pixels on each
+side. Available as a trait of the step (see <a class="reference internal" href="../api/traits.html#traits-halos"><span class="std std-ref">Halo Traits</span></a>). Resizing steps have a local halo too, determined by the ratio and the method.</p></li>
+<li><p><strong>Cumulative halo</strong>: the extra border the ingest must load so that every later step in the fused kernel has the
+neighborhood it needs. The nominal tile plus this border is the <em>extended</em>
+tile. As each neighborhood step runs, the valid interior shrinks by that step’s local halo.</p></li>
+<li><p><strong>Memory halo</strong>: the border actually allocated in shared memory around the tile. It is at least the cumulative
+halo at ingest and may be rounded up so that loads stay aligned.</p></li>
+<li><p><strong>Packing format</strong>: how image samples are laid out in global memory, for ingest and exgest. Selected with
+<code class="docutils literal notranslate"><span class="pre">Ingest</span></code>, <code class="docutils literal notranslate"><span class="pre">OutputFormat</span></code>, or <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> and a <code class="docutils literal notranslate"><span class="pre">packing_format</span></code> value (see
+<a class="reference internal" href="requirement.html#supported-packing-formats"><span class="std std-ref">Supported memory packing formats</span></a>).</p></li>
+<li><p><strong>Function</strong>: the MathDx operator <code class="docutils literal notranslate"><span class="pre">Function&lt;Tag&gt;</span></code>, where <code class="docutils literal notranslate"><span class="pre">Tag</span></code> is an enumerator of the <code class="docutils literal notranslate"><span class="pre">nppdx::function</span></code>
+enumeration (e.g., <code class="docutils literal notranslate"><span class="pre">nppdx::function::box_blur</span></code>), that selects the work a processing step does. Pair it with
+the matching parameter operator (see <a class="reference internal" href="../api/operators.html#function-tags"><span class="std std-ref">Function tag operator (processing step)</span></a>). The <code class="docutils literal notranslate"><span class="pre">function::pointwise</span></code> tag has none.</p></li>
 </ul>
 </section>
 <section id="register-only-api-vs-shared-memory-api">
 <span id="register-only-api"></span><h2>Register-only API vs Shared-memory API<a class="headerlink" href="#register-only-api-vs-shared-memory-api" title="Link to this heading">#</a></h2>
-<p>The on-chip storage strategy depends upon the fused kernel’s steps and whether they use halos.</p>
+<p>A fused kernel keeps its tile in registers or in shared memory, depending on what its steps can work on:</p>
 <ul>
-<li><p><strong>Register-only API</strong>: every step is pointwise and needs no neighborhood support. Ingest
-loads into registers; compute and exgest stay there. This is the faster processing path when applicable.</p>
+<li><p><strong>Register-only API</strong>: every step can work on registers: ingest, exgest, and pointwise steps, which need no
+neighborhood. Each thread ingests its pixels into registers, the pointwise steps process them there, and the exgest
+writes them out. This is the faster path when applicable.</p>
 <figure class="align-center" id="id3">
 <span id="fig-register-only-pointwise"></span><a class="reference internal image-reference" href="../_images/nppdx-register-only-pointwise.png"><img alt="Pointwise fused kernel from ingest format through three pointwise steps to exgest format" src="../_images/nppdx-register-only-pointwise.png" style="width: 80%;" />
 </a>
@@ -485,205 +506,155 @@ loads into registers; compute and exgest stay there. This is the faster processi
 </figcaption>
 </figure>
 </li>
-<li><p><strong>Shared-memory API</strong>: if any of the steps need a non-zero halo (area filters, resize).
-Ingest loads the extended tile into shared memory; all steps in the fused kernel – including pointwise ones –
-run using shared-memory tiles.</p>
+<li><p><strong>Shared-memory API</strong>: at least one step needs a halo or a shared-memory tile (area filters, resizing).
+Ingest loads the extended tile into shared memory, and every step of the fused kernel, pointwise ones included,
+works on shared-memory tiles.</p>
 <figure class="align-center" id="id4">
 <span id="fig-shared-memory-fusion"></span><a class="reference internal image-reference" href="../_images/nppdx-about-fusion.png"><img alt="Shared-memory fused kernel with {3, 3, 3, 3} halo and mixture of area and pointwise steps" src="../_images/nppdx-about-fusion.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Figure 3 </span><span class="caption-text">Shared-memory fused kernel: ingest format with {3, 3, 3, 3} cumulative halo, 2 area steps, 1 pointwise step, and exgest format.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
+<p><span class="caption-number">Figure 3 </span><span class="caption-text">Shared-memory fused kernel: ingest format with {3, 3, 3, 3} cumulative halo, 2 area steps, 1 pointwise step,
+and exgest format.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">execute()</span></code> signatures for both APIs are listed under <a class="reference internal" href="../api/methods.html#execution-methods-label"><span class="std std-ref">Execution Methods (Device API)</span></a>. The
-walkthrough below starts with the Register-only API (<code class="docutils literal notranslate"><span class="pre">introduction_example.cu</span></code>); shared-memory
-setup follows in <a class="reference internal" href="#shared-memory-tiles"><span class="std std-ref">Shared-memory tiles</span></a>.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">execute()</span></code> signatures of both APIs are listed under <a class="reference internal" href="../api/methods.html#execution-methods-label"><span class="std std-ref">Execution Methods (Device API)</span></a>. A step without a
+register-only <code class="docutils literal notranslate"><span class="pre">execute()</span></code> does not compile on that path: choosing the wrong API causes a compilation error.</p>
 </section>
-<section id="nppdx-execution-model-ingest-compute-exgest">
-<h2>NPPDx Execution model: ingest, compute, exgest<a class="headerlink" href="#nppdx-execution-model-ingest-compute-exgest" title="Link to this heading">#</a></h2>
-<p>NPPDx provides processing steps that appear in user kernels as device function calls. Which
-steps to call and in which order is up to the kernel author. End-to-end image processing
-is typically structured as:</p>
+<section id="the-nppdx-execution-model-ingest-compute-exgest">
+<h2>The NPPDx execution model: ingest, compute, exgest<a class="headerlink" href="#the-nppdx-execution-model-ingest-compute-exgest" title="Link to this heading">#</a></h2>
+<p>Processing steps appear in a kernel as device function calls. End-to-end image processing is usually:</p>
 <ol class="arabic simple">
-<li><p><strong>Ingest</strong>: load the required data (plus any required halo) arranged in global memory
-according to its associated packing format and convert to floating point.</p></li>
-<li><p><strong>Compute</strong>: apply one or more steps in local memory. Pointwise steps
-(for example color conversion and gamma) can run on either registers or a
-shared-memory tile. Area steps (blur, median, sharpen, and resize) require a
-shared-memory tile whenever the step’s halo is non-zero – when neighborhood support
-extends beyond the nominal tile itself. In a fused kernel, any step that needs a halo
-forces the whole algorithm to use the Shared-memory API – including pointwise steps in that
-fused kernel.</p></li>
-<li><p><strong>Exgest</strong>: convert from the intermediate floating-point representation and write output
-to global memory according to its associated packing format.</p></li>
+<li><p><strong>Ingest</strong>: read the tile (plus any halo) from global memory in its packing format and convert it to floating
+point.</p></li>
+<li><p><strong>Compute</strong>: apply one or more steps on chip. Pointwise steps (e.g., color conversion, gamma) run on registers or
+on a shared-memory tile. Area steps (e.g., blur, median, sharpen) need a shared-memory tile. Resizing always uses
+one, whatever its halo. Either way, the whole kernel then uses the Shared-memory API.</p></li>
+<li><p><strong>Exgest</strong>: convert from floating point and write the tile to global memory in its packing format.
+<code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> is an exgest that resizes the output image, leaving the current image size unchanged for
+subsequent steps.</p></li>
 </ol>
-<p>In a typical fused kernel, format conversion happens twice: once on the way in, once on
-the way out, often with processing in the middle. More complex fused kernels may require data from multiple sources and exgest in several
-packing formats and sizes. This is very efficient since the data is already loaded.</p>
+<p>Format conversion happens twice, once on the way in and once on the way out, with any processing in between. A
+kernel may read from several sources and write several outputs in different formats and sizes. The outputs share one
+on-chip tile instead of each reading the source again.</p>
 </section>
-<section id="specifying-ingest-and-exgest">
-<h2>Specifying ingest and exgest<a class="headerlink" href="#specifying-ingest-and-exgest" title="Link to this heading">#</a></h2>
-<p>The first step is to specify the ingest and exgest steps. To that end, NPPDx provides the
-<a class="reference internal" href="../api/operators.html#io-operators"><span class="std std-ref">InputOutput</span></a>, <a class="reference internal" href="../api/operators.html#io-operators"><span class="std std-ref">InputFormat</span></a> /
-<a class="reference internal" href="../api/operators.html#io-operators"><span class="std std-ref">OutputFormat</span></a>, <a class="reference internal" href="../api/operators.html#architecture-tile-operators"><span class="std std-ref">TileSize</span></a>,
-<a class="reference internal" href="../api/operators.html#execution-operators"><span class="std std-ref">Block</span></a>, and <a class="reference internal" href="../api/operators.html#architecture-tile-operators"><span class="std std-ref">SM</span></a> operators, which
-can be combined with <code class="docutils literal notranslate"><span class="pre">+</span></code>:</p>
+<section id="defining-the-steps">
+<h2>Defining the steps<a class="headerlink" href="#defining-the-steps" title="Link to this heading">#</a></h2>
+<p>The first step is to describe the ingest and the exgest. NPPDx provides the
+<a class="reference internal" href="../api/operators.html#io-operators"><span class="std std-ref">InputOutput</span></a>, <a class="reference internal" href="../api/processing_steps_io.html#ingest-step"><span class="std std-ref">Ingest</span></a>, <a class="reference internal" href="../api/operators.html#io-operators"><span class="std std-ref">OutputFormat</span></a>,
+<a class="reference internal" href="../api/operators.html#tilesize-operator-label"><span class="std std-ref">TileSize</span></a>, <a class="reference internal" href="../api/operators.html#block-operator-label"><span class="std std-ref">Block</span></a>,
+<a class="reference internal" href="../api/operators.html#blockdim-operator-label"><span class="std std-ref">BlockDim</span></a>, and <a class="reference internal" href="../api/operators.html#sm-operator-label"><span class="std std-ref">SM</span></a> operators, which combine with <code class="docutils literal notranslate"><span class="pre">+</span></code>.
+The operators that every step of a kernel must share can be collected once:</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;nppdx.hpp&gt;</span>
 
-<span class="k">template</span><span class="o">&lt;</span><span class="kt">int</span><span class="w"> </span><span class="n">SM</span><span class="o">&gt;</span>
+<span class="k">using</span><span class="w"> </span><span class="n">CommonArgs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span><span class="n">nppdx</span><span class="o">::</span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Block</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">                            </span><span class="n">nppdx</span><span class="o">::</span><span class="n">BlockDim</span><span class="o">&lt;</span><span class="mi">256</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">SM</span><span class="o">&lt;</span><span class="mi">870</span><span class="o">&gt;</span><span class="p">());</span>
+
 <span class="k">using</span><span class="w"> </span><span class="n">IngestOperation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
 <span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">ingest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputFormat</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">48</span><span class="p">,</span><span class="w"> </span><span class="mi">48</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Block</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">SM</span><span class="o">&lt;</span><span class="n">SM</span><span class="o">&gt;</span><span class="p">());</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Ingest</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">CommonArgs</span><span class="p">());</span>
 
-<span class="k">template</span><span class="o">&lt;</span><span class="kt">int</span><span class="w"> </span><span class="n">SM</span><span class="o">&gt;</span>
 <span class="k">using</span><span class="w"> </span><span class="n">ExgestOperation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
 <span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">exgest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">OutputFormat</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">48</span><span class="p">,</span><span class="w"> </span><span class="mi">48</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Block</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">SM</span><span class="o">&lt;</span><span class="n">SM</span><span class="o">&gt;</span><span class="p">());</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">OutputFormat</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">CommonArgs</span><span class="p">());</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code> specifies the direction (<code class="docutils literal notranslate"><span class="pre">ingest</span></code>), input format through
-<code class="docutils literal notranslate"><span class="pre">InputFormat</span></code> (<code class="docutils literal notranslate"><span class="pre">rgb24</span></code>), tile size, execution operator, and architecture.
-<code class="docutils literal notranslate"><span class="pre">ExgestOperation</span></code> mirrors it with <code class="docutils literal notranslate"><span class="pre">exgest</span></code> and <code class="docutils literal notranslate"><span class="pre">OutputFormat</span></code>. <code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code> and <code class="docutils literal notranslate"><span class="pre">ExgestOperation</span></code> in the same fused
-kernel must agree on tile size, execution operator, and architecture.</p>
-<p>Each <code class="docutils literal notranslate"><span class="pre">execute()</span></code> call is backed by a composed expression such as <code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code> or a
-<a class="reference internal" href="../api/operators.html#function-tags"><span class="std std-ref">Function</span></a> step in the fused kernel.</p>
+<p><code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code> reads packed RGB24 (<code class="docutils literal notranslate"><span class="pre">rgb24</span></code>), and <code class="docutils literal notranslate"><span class="pre">ExgestOperation</span></code> writes it back. <code class="docutils literal notranslate"><span class="pre">TileSize&lt;64,</span> <span class="pre">32&gt;</span></code> is the
+tile each block processes. <code class="docutils literal notranslate"><span class="pre">Block()</span></code> says the step runs at thread-block level, and <code class="docutils literal notranslate"><span class="pre">BlockDim&lt;256&gt;</span></code> gives that
+block 256 threads. <code class="docutils literal notranslate"><span class="pre">BlockDim</span></code> need not be a whole number of warps, but performance is often better when it is.
+<code class="docutils literal notranslate"><span class="pre">SM&lt;870&gt;</span></code> targets compute capability 8.7. Steps in the same kernel
+must agree on tile size, block, and architecture, which is why they share <code class="docutils literal notranslate"><span class="pre">CommonArgs</span></code>.</p>
+<p>The shipped examples instantiate <code class="docutils literal notranslate"><span class="pre">SM</span></code> for the GPU found at run time with <code class="docutils literal notranslate"><span class="pre">common::run_example_with_sm</span></code>.</p>
 </section>
-<section id="a-minimal-kernel">
-<h2>A minimal kernel<a class="headerlink" href="#a-minimal-kernel" title="Link to this heading">#</a></h2>
-<p>The Register-only API keeps the intermediate tile in registers.
-Shared memory is faster than Global memory, and registers are faster still.  This is the fastest
-and simplest way to connect ingest and exgest inside a user kernel:</p>
+<section id="executing-the-steps-in-a-kernel">
+<h2>Executing the steps in a kernel<a class="headerlink" href="#executing-the-steps-in-a-kernel" title="Link to this heading">#</a></h2>
+<p>With the Register-only API, the tile stays in registers: the kernel declares it as a small per-thread array, which
+the compiler keeps in registers. Shared memory is faster than global memory, and registers are faster still.</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">IngestOp</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">ExgestOp</span><span class="o">&gt;</span>
 <span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">image_processing_kernel</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">global_input</span><span class="p">,</span>
 <span class="w">                                        </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">global_output</span><span class="p">,</span>
 <span class="w">                                        </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">processing_t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">processing_type_of_t</span><span class="o">&lt;</span><span class="n">IngestOp</span><span class="o">&gt;</span><span class="p">;</span>
-<span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">elements_per_thread</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">elements_per_thread_of_v</span><span class="o">&lt;</span><span class="n">IngestOp</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">elements_per_thread</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="n">nppdx</span><span class="o">::</span><span class="n">elements_per_thread_of_v</span><span class="o">&lt;</span><span class="n">IngestOp</span><span class="o">&gt;</span><span class="p">;</span><span class="w"> </span><span class="c1">// 24 for this ingest</span>
 
-<span class="w">    </span><span class="n">processing_t</span><span class="w"> </span><span class="n">intermediate_data</span><span class="p">[</span><span class="n">elements_per_thread</span><span class="p">];</span>
+<span class="w">    </span><span class="n">processing_t</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">elements_per_thread</span><span class="p">];</span>
 
-<span class="w">    </span><span class="n">IngestOp</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">global_input</span><span class="p">,</span><span class="w"> </span><span class="n">intermediate_data</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="w">    </span><span class="n">IngestOp</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">global_input</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
 
-<span class="w">    </span><span class="c1">// Additional pointwise work can be applied here on intermediate_data.</span>
+<span class="w">    </span><span class="c1">// Pointwise steps can be applied to data here.</span>
 
-<span class="w">    </span><span class="n">ExgestOp</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">intermediate_data</span><span class="p">,</span><span class="w"> </span><span class="n">global_output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="w">    </span><span class="n">ExgestOp</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">global_output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
 <span class="p">}</span>
 </pre></div>
 </div>
-<p><span class="cpp-expr sig sig-inline cpp"><span class="n">processing_type_of_t</span></span> is the floating-point type used during processing.
-<span class="cpp-expr sig sig-inline cpp"><span class="n">elements_per_thread_of_v</span></span> is the number of intermediate values each thread holds – fixed
-at compile time so register usage is known before launch.</p>
-</section>
-<section id="querying-compile-time-traits">
-<h2>Querying compile-time traits<a class="headerlink" href="#querying-compile-time-traits" title="Link to this heading">#</a></h2>
-<p>Before launching the kernel, query traits from <code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code>. Examples below show several of these values:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">tile_size</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="n">IngestOperation</span><span class="o">&lt;</span><span class="mi">800</span><span class="o">&gt;::</span><span class="n">suggested_tile_size</span><span class="p">;</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">elements_per_thread</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">IngestOperation</span><span class="o">&lt;</span><span class="mi">800</span><span class="o">&gt;::</span><span class="n">elements_per_thread</span><span class="p">;</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">block_dim</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="n">IngestOperation</span><span class="o">&lt;</span><span class="mi">800</span><span class="o">&gt;::</span><span class="n">block_dim</span><span class="p">;</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">format</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format_of_v</span><span class="o">&lt;</span><span class="n">IngestOperation</span><span class="o">&lt;</span><span class="mi">800</span><span class="o">&gt;&gt;</span><span class="p">;</span>
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">Op::shared_memory_size</span></code> is always the dynamic shared-memory requirement for the
-Shared-memory API for that step (from <code class="docutils literal notranslate"><span class="pre">inputs</span></code>, <code class="docutils literal notranslate"><span class="pre">outputs</span></code>, and <code class="docutils literal notranslate"><span class="pre">temp</span></code>). Composition
-does not record whether the kernel will use registers or shared memory, so this value is
-not “zero for Register-only.” Register-only launches pass <code class="docutils literal notranslate"><span class="pre">0</span></code> (or omit the third
-<code class="docutils literal notranslate"><span class="pre">&lt;&lt;&lt;...&gt;&gt;&gt;</span></code> argument). Shared-memory examples pass <code class="docutils literal notranslate"><span class="pre">Op::shared_memory_size</span></code> or
-<code class="docutils literal notranslate"><span class="pre">shared_memory::compute_total_tile_storage&lt;...&gt;()</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">processing_type_of_t</span></code> is the floating-point type used during processing, and
+<code class="docutils literal notranslate"><span class="pre">elements_per_thread_of_v</span></code> the number of values each thread holds, fixed at compile time so that register use
+is known before launch.</p>
 </section>
 <section id="launching-the-kernel">
 <h2>Launching the kernel<a class="headerlink" href="#launching-the-kernel" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code> exposes launch traits as static members. Prefer <code class="docutils literal notranslate"><span class="pre">calculate_grid_dim</span></code> over
-manual grid arithmetic. The introduction example launches as:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="n">dim3</span><span class="w"> </span><span class="n">grid_dim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IngestOperation</span><span class="o">::</span><span class="n">calculate_grid_dim</span><span class="p">(</span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<p>The ingest provides the launch configuration as static members:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="n">dim3</span><span class="w">     </span><span class="n">grid_dim</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">IngestOperation</span><span class="o">::</span><span class="n">calculate_grid_dim</span><span class="p">(</span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="n">dim3</span><span class="w"> </span><span class="n">block_dim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IngestOperation</span><span class="o">::</span><span class="n">block_dim</span><span class="p">;</span>
 
 <span class="n">image_processing_kernel</span><span class="o">&lt;</span><span class="n">IngestOperation</span><span class="p">,</span><span class="w"> </span><span class="n">ExgestOperation</span><span class="o">&gt;</span>
-<span class="w">    </span><span class="o">&lt;&lt;&lt;</span><span class="n">grid_dim</span><span class="p">,</span><span class="w"> </span><span class="n">ingest_block_dim</span><span class="o">&gt;&gt;&gt;</span><span class="p">(</span><span class="n">d_input</span><span class="p">,</span><span class="w"> </span><span class="n">d_output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="w">    </span><span class="o">&lt;&lt;&lt;</span><span class="n">grid_dim</span><span class="p">,</span><span class="w"> </span><span class="n">block_dim</span><span class="o">&gt;&gt;&gt;</span><span class="p">(</span><span class="n">d_input</span><span class="p">,</span><span class="w"> </span><span class="n">d_output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
 </pre></div>
 </div>
-<p>Here <code class="docutils literal notranslate"><span class="pre">ingest_block_dim</span></code> is <code class="docutils literal notranslate"><span class="pre">IngestOperation::block_dim</span></code> from the trait query above. The
-Register-only launch omits dynamic shared memory (equivalent to <code class="docutils literal notranslate"><span class="pre">0</span></code>). Do not pass
-<code class="docutils literal notranslate"><span class="pre">IngestOperation::shared_memory_size</span></code> unless the kernel actually uses the Shared-memory API.</p>
-<p>The introduction example uses <code class="docutils literal notranslate"><span class="pre">common::run_example_with_sm</span></code> to instantiate the correct
-<code class="docutils literal notranslate"><span class="pre">SM</span></code> value for the current device.</p>
+<p>A register-only kernel uses no dynamic shared memory. Other traits, such as <code class="docutils literal notranslate"><span class="pre">suggested_tile_size</span></code> and
+<code class="docutils literal notranslate"><span class="pre">packing_format_of_v&lt;IngestOperation&gt;</span></code>, are listed under <a class="reference internal" href="../api/traits.html#traits-label"><span class="std std-ref">Traits</span></a>.</p>
 </section>
-<section id="fusing-three-steps-ingest-color-convert-exgest">
-<h2>Fusing three steps: ingest, color_convert, exgest<a class="headerlink" href="#fusing-three-steps-ingest-color-convert-exgest" title="Link to this heading">#</a></h2>
-<p>The pattern below fuses a three-step image-processing series (<code class="docutils literal notranslate"><span class="pre">ingest</span></code>,
-<a class="reference internal" href="../api/processing_steps_pointwise.html#color-convert-step"><span class="std std-ref">color_convert</span></a>, <code class="docutils literal notranslate"><span class="pre">exgest</span></code>) in one
-kernel, with <code class="docutils literal notranslate"><span class="pre">yuv420p</span></code> output:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">Ingest</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">Convert</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">Exgest</span><span class="o">&gt;</span>
-<span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">convert_kernel</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">output</span><span class="p">,</span>
-<span class="w">                               </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">tile_data</span><span class="p">[</span><span class="n">Ingest</span><span class="o">::</span><span class="n">elements_per_thread</span><span class="p">];</span>
+<section id="cropping-at-ingest">
+<h2>Cropping at ingest<a class="headerlink" href="#cropping-at-ingest" title="Link to this heading">#</a></h2>
+<p>An ingest can read a region of the source instead of the whole image: add <code class="docutils literal notranslate"><span class="pre">CoordMap&lt;&gt;</span></code> to its format (see
+<a class="reference internal" href="../api/processing_steps_io.html#crop-ingest-step"><span class="std std-ref">Crop at ingest</span></a>). The region is passed at run time as the last argument of the ingest’s <code class="docutils literal notranslate"><span class="pre">execute()</span></code>, and
+every later step works on an image the size of the region. This crop uses the Register-only API, and
+<code class="docutils literal notranslate"><span class="pre">00_introduction/crop_example_shared_memory.cu</span></code> does the same through a shared-memory tile.</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">CropIngest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">ingest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Ingest</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">CoordMap</span><span class="o">&lt;&gt;&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">CommonArgs</span><span class="p">());</span>
 
-<span class="w">    </span><span class="n">Ingest</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">tile_data</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
-<span class="w">    </span><span class="n">Convert</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">tile_data</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
-<span class="w">    </span><span class="n">Exgest</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">tile_data</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
-<span class="p">}</span>
+<span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">Ingest</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">Exgest</span><span class="o">&gt;</span>
+<span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">crop_kernel</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">output</span><span class="p">,</span>
+<span class="w">                            </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">region</span><span class="w"> </span><span class="n">crop</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">processing_type_of_t</span><span class="o">&lt;</span><span class="n">Ingest</span><span class="o">&gt;</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">nppdx</span><span class="o">::</span><span class="n">elements_per_thread_of_v</span><span class="o">&lt;</span><span class="n">Ingest</span><span class="o">&gt;</span><span class="p">];</span>
 
-<span class="k">template</span><span class="o">&lt;</span><span class="kt">int</span><span class="w"> </span><span class="n">SM</span><span class="o">&gt;</span>
-<span class="kt">void</span><span class="w"> </span><span class="n">launch_rgb_to_yuv</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">output</span><span class="p">,</span>
-<span class="w">                       </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">Ingest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">ingest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">                            </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputFormat</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">                            </span><span class="n">nppdx</span><span class="o">::</span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">48</span><span class="p">,</span><span class="w"> </span><span class="mi">48</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">SM</span><span class="o">&lt;</span><span class="n">SM</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Block</span><span class="p">());</span>
-
-<span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">Convert</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span><span class="n">nppdx</span><span class="o">::</span><span class="n">Function</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">function</span><span class="o">::</span><span class="n">color_convert</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">                             </span><span class="n">nppdx</span><span class="o">::</span><span class="n">ColorConvert</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">color_space</span><span class="o">::</span><span class="n">rgb</span><span class="p">,</span>
-<span class="w">                                                 </span><span class="n">nppdx</span><span class="o">::</span><span class="n">color_space</span><span class="o">::</span><span class="n">yuv_bt601</span><span class="p">,</span>
-<span class="w">                                                 </span><span class="n">nppdx</span><span class="o">::</span><span class="n">bit_depth</span><span class="o">::</span><span class="n">bpp_8u</span><span class="p">,</span>
-<span class="w">                                                 </span><span class="n">nppdx</span><span class="o">::</span><span class="n">bit_depth</span><span class="o">::</span><span class="n">bpp_8u</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">                             </span><span class="n">nppdx</span><span class="o">::</span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">48</span><span class="p">,</span><span class="w"> </span><span class="mi">48</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">SM</span><span class="o">&lt;</span><span class="n">SM</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Block</span><span class="p">());</span>
-
-<span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">Exgest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">exgest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">                            </span><span class="n">nppdx</span><span class="o">::</span><span class="n">OutputFormat</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">yuv420p</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
-<span class="w">                            </span><span class="n">nppdx</span><span class="o">::</span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">48</span><span class="p">,</span><span class="w"> </span><span class="mi">48</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">SM</span><span class="o">&lt;</span><span class="n">SM</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Block</span><span class="p">());</span>
-
-<span class="w">    </span><span class="n">dim3</span><span class="w"> </span><span class="n">grid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Ingest</span><span class="o">::</span><span class="n">calculate_grid_dim</span><span class="p">(</span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
-<span class="w">    </span><span class="n">convert_kernel</span><span class="o">&lt;</span><span class="n">Ingest</span><span class="p">,</span><span class="w"> </span><span class="n">Convert</span><span class="p">,</span><span class="w"> </span><span class="n">Exgest</span><span class="o">&gt;</span>
-<span class="w">        </span><span class="o">&lt;&lt;&lt;</span><span class="n">grid</span><span class="p">,</span><span class="w"> </span><span class="n">Ingest</span><span class="o">::</span><span class="n">block_dim</span><span class="o">&gt;&gt;&gt;</span><span class="p">(</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Ingest</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">,</span><span class="w"> </span><span class="n">crop</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Exgest</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="p">(</span><span class="n">crop</span><span class="p">.</span><span class="n">size</span><span class="p">.</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="kt">int</span><span class="p">(</span><span class="n">crop</span><span class="p">.</span><span class="n">size</span><span class="p">.</span><span class="n">y</span><span class="p">));</span>
 <span class="p">}</span>
 </pre></div>
+</div>
+<p>The ingest takes the size of the source. The exgest, any step between them, and the launch grid take the size of
+the region. To cut a 200x160 region at (57, 93) out of a 312x376 image:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">region</span><span class="w"> </span><span class="n">crop</span><span class="w"> </span><span class="p">{</span><span class="n">nppdx</span><span class="o">::</span><span class="n">int2</span><span class="w"> </span><span class="p">{</span><span class="mi">57</span><span class="p">,</span><span class="w"> </span><span class="mi">93</span><span class="p">},</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">uint2</span><span class="w"> </span><span class="p">{</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">160</span><span class="p">}};</span>
+<span class="k">const</span><span class="w"> </span><span class="n">dim3</span><span class="w"> </span><span class="n">grid_dim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ExgestOperation</span><span class="o">::</span><span class="n">calculate_grid_dim</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">160</span><span class="p">);</span>
+
+<span class="n">crop_kernel</span><span class="o">&lt;</span><span class="n">CropIngest</span><span class="p">,</span><span class="w"> </span><span class="n">ExgestOperation</span><span class="o">&gt;</span>
+<span class="w">    </span><span class="o">&lt;&lt;&lt;</span><span class="n">grid_dim</span><span class="p">,</span><span class="w"> </span><span class="n">CropIngest</span><span class="o">::</span><span class="n">block_dim</span><span class="o">&gt;&gt;&gt;</span><span class="p">(</span><span class="n">d_input</span><span class="p">,</span><span class="w"> </span><span class="n">d_output</span><span class="p">,</span><span class="w"> </span><span class="mi">312</span><span class="p">,</span><span class="w"> </span><span class="mi">376</span><span class="p">,</span><span class="w"> </span><span class="n">crop</span><span class="p">);</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Pixels of the region that fall outside the source repeat its nearest edge.</p>
+<p>NPPDx’s crop is unbuffered and fast: the ingest reads the region straight from the source image, and no cropped
+copy is cached in between. The region can start on odd pixel boundaries, even in 4:2:0 and 4:2:2 formats.</p>
 </div>
 </section>
 <section id="shared-memory-tiles">
 <span id="id2"></span><h2>Shared-memory tiles<a class="headerlink" href="#shared-memory-tiles" title="Link to this heading">#</a></h2>
-<p>For neighborhood steps (box blur, resize, etc.), use a shared-memory tile instead
-of register arrays. <code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code> (and each <code class="docutils literal notranslate"><span class="pre">Function&lt;...&gt;</span></code> step in a fused kernel)
-exposes the <code class="docutils literal notranslate"><span class="pre">TileStorage</span></code> types and shapes it needs through storage traits (see
-<a class="reference internal" href="../api/traits.html#traits-storage"><span class="std std-ref">Shared-memory storage traits</span></a>).</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">introduction_example_shared_memory.cu</span></code> example uses the same ingest and exgest composition
-as the Register-only API, but passes a typed shared-memory tile (<code class="docutils literal notranslate"><span class="pre">TileStorage</span></code>) to <code class="docutils literal notranslate"><span class="pre">execute()</span></code>
-instead of a per-thread array. On the host, query the input tile type from the ingest step and use
-that step’s shared-memory size for the kernel launch:</p>
+<p>For neighborhood steps (blurring, sharpening, median filtering, resizing), the tile lives in shared memory instead
+of registers. Each step exposes the <code class="docutils literal notranslate"><span class="pre">TileStorage</span></code> types it needs as storage traits (see <a class="reference internal" href="../api/traits.html#traits-storage"><span class="std std-ref">Storage Traits</span></a>).
+<code class="docutils literal notranslate"><span class="pre">introduction_example_shared_memory.cu</span></code> uses the same ingest and exgest as before, but passes a shared-memory
+tile to <code class="docutils literal notranslate"><span class="pre">execute()</span></code> instead of a per-thread array:</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;nppdx/shared_memory.hpp&gt;</span>
 
-<span class="k">using</span><span class="w"> </span><span class="n">TileStorageType</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_storage_of_t</span><span class="o">&lt;</span><span class="n">IngestOperation</span><span class="o">&gt;</span><span class="p">;</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">smem_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IngestOperation</span><span class="o">::</span><span class="n">shared_memory_size</span><span class="p">;</span>
-<span class="c1">// equivalent: shared_memory::compute_total_tile_storage&lt;TileStorageType&gt;();</span>
-
-<span class="k">const</span><span class="w"> </span><span class="n">dim3</span><span class="w"> </span><span class="n">grid_dim</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">IngestOperation</span><span class="o">::</span><span class="n">calculate_grid_dim</span><span class="p">(</span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
-<span class="k">const</span><span class="w"> </span><span class="n">dim3</span><span class="w"> </span><span class="n">block_dim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IngestOperation</span><span class="o">::</span><span class="n">block_dim</span><span class="p">;</span>
-
-<span class="n">image_processing_kernel_with_channels</span><span class="o">&lt;</span><span class="n">IngestOperation</span><span class="p">,</span><span class="w"> </span><span class="n">ExgestOperation</span><span class="o">&gt;</span>
-<span class="w">    </span><span class="o">&lt;&lt;&lt;</span><span class="n">grid_dim</span><span class="p">,</span><span class="w"> </span><span class="n">block_dim</span><span class="p">,</span><span class="w"> </span><span class="n">smem_size</span><span class="o">&gt;&gt;&gt;</span><span class="p">(</span><span class="n">d_input</span><span class="p">,</span><span class="w"> </span><span class="n">d_output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
-</pre></div>
-</div>
-<p>In the kernel, bind the dynamic shared-memory allocation to that storage type and pass the
-resulting <code class="docutils literal notranslate"><span class="pre">TileStorage</span></code> object to <code class="docutils literal notranslate"><span class="pre">execute()</span></code>:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">IngestOp</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">ExgestOp</span><span class="o">&gt;</span>
+<span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">IngestOp</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">ExgestOp</span><span class="o">&gt;</span>
 <span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">image_processing_kernel_with_channels</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">global_input</span><span class="p">,</span>
 <span class="w">                                                      </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">global_output</span><span class="p">,</span>
 <span class="w">                                                      </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">extern</span><span class="w"> </span><span class="n">__shared__</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">smem</span><span class="p">[];</span>
+<span class="w">    </span><span class="k">extern</span><span class="w"> </span><span class="n">__shared__</span><span class="w"> </span><span class="nf">__align__</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">smem</span><span class="p">[];</span>
 
 <span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">TileStorageType</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_storage_of_t</span><span class="o">&lt;</span><span class="n">IngestOp</span><span class="o">&gt;</span><span class="p">;</span>
 <span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">channels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TileStorageType</span><span class="o">::</span><span class="n">from_memory</span><span class="p">(</span><span class="n">smem</span><span class="p">);</span>
@@ -693,71 +664,198 @@ resulting <code class="docutils literal notranslate"><span class="pre">TileStora
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>Shared-memory ingest loads the extended tile required by the fused sequence of
-steps. Boundary padding is applied during ingest so downstream steps do not implement
-or even be aware of boundary conditions.</p>
+<p>The dynamic shared-memory array must be declared <code class="docutils literal notranslate"><span class="pre">__align__(16)</span></code>. On the host, the kernel’s shared memory is the
+sum of its tiles, and a kernel that needs more than 48 KB must set its shared-memory limit before launch:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">TileStorageType</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_storage_of_t</span><span class="o">&lt;</span><span class="n">IngestOperation</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">smem_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">shared_memory</span><span class="o">::</span><span class="n">compute_total_tile_storage</span><span class="o">&lt;</span><span class="n">TileStorageType</span><span class="o">&gt;</span><span class="p">();</span>
+
+<span class="k">auto</span><span class="w"> </span><span class="n">kernel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">image_processing_kernel_with_channels</span><span class="o">&lt;</span><span class="n">IngestOperation</span><span class="p">,</span><span class="w"> </span><span class="n">ExgestOperation</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">cudaFuncSetAttribute</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span><span class="w"> </span><span class="n">cudaFuncAttributeMaxDynamicSharedMemorySize</span><span class="p">,</span><span class="w"> </span><span class="n">smem_size</span><span class="p">);</span>
+<span class="n">kernel</span><span class="o">&lt;&lt;&lt;</span><span class="n">IngestOperation</span><span class="o">::</span><span class="n">calculate_grid_dim</span><span class="p">(</span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">),</span><span class="w"> </span><span class="n">IngestOperation</span><span class="o">::</span><span class="n">block_dim</span><span class="p">,</span><span class="w"> </span><span class="n">smem_size</span><span class="o">&gt;&gt;&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="n">d_input</span><span class="p">,</span><span class="w"> </span><span class="n">d_output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>A shared-memory ingest loads the extended tile (the nominal tile plus its halo).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Pixels outside the image are filled by replicating from the nearest edge pixel. Later steps need no boundary handling
+of their own.</p>
+</div>
 </section>
-<section id="fused-kernels-with-halos">
-<h2>Fused kernels (with halos)<a class="headerlink" href="#fused-kernels-with-halos" title="Link to this heading">#</a></h2>
-<p>For a fused kernel such as ingest <span class="math notranslate nohighlight">\(\rightarrow\)</span> <a class="reference internal" href="../api/processing_steps_area.html#box-blur-operator"><span class="std std-ref">box blur</span></a> <span class="math notranslate nohighlight">\(\rightarrow\)</span> exgest, compose the
-operators for each step (with <code class="docutils literal notranslate"><span class="pre">TileSize</span></code>, <code class="docutils literal notranslate"><span class="pre">SM</span></code>, <code class="docutils literal notranslate"><span class="pre">Block</span></code>, and
-<a class="reference internal" href="../api/operators.html#halo-operators"><span class="std std-ref">halo operators</span></a> as needed), then fuse the steps into one kernel. Query
-storage types from traits and call <code class="docutils literal notranslate"><span class="pre">execute()</span></code> in process order – no separate wrapper is required.</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">Ingest</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">BoxBlur</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">Exgest</span><span class="p">,</span>
-<span class="w">         </span><span class="k">typename</span><span class="w"> </span><span class="nc">InputTileStorage</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">BlurTileStorage</span><span class="o">&gt;</span>
-<span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">box_blur_kernel</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">output</span><span class="p">,</span>
-<span class="w">                                </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">extern</span><span class="w"> </span><span class="n">__shared__</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">smem</span><span class="p">[];</span>
+<section id="fused-kernels-with-halos-resizing-with-exgestresize">
+<h2>Fused kernels with halos: resizing with <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code><a class="headerlink" href="#fused-kernels-with-halos-resizing-with-exgestresize" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/processing_steps_io.html#exgest-resize-step"><span class="std std-ref">ExgestResize</span></a> writes the tile to a second image resized by <code class="docutils literal notranslate"><span class="pre">J</span></code>:<code class="docutils literal notranslate"><span class="pre">K</span></code> such that <code class="docutils literal notranslate"><span class="pre">JxJ</span></code>
+input pixels become <code class="docutils literal notranslate"><span class="pre">KxK</span></code> output pixels. It resizes on the way out: the tile itself, <em>and any step after it</em>, keeps
+the input’s size, so one tile can feed several outputs. Because a supporting neighborhood is used around each processed
+pixel, it needs a halo. To write the image at 50% (<code class="docutils literal notranslate"><span class="pre">J</span></code>:<code class="docutils literal notranslate"><span class="pre">K</span></code> = 2:1) with Lanczos3 and at 150% (2:3) with
+bicubic, compute each halo from its ratio and method, give the ingest the larger of the two on each side, and give
+each <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> its own:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">constexpr</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">uint2</span><span class="w"> </span><span class="n">tile</span><span class="w"> </span><span class="p">{</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">};</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Halo4</span><span class="w"> </span><span class="n">down_halo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">resize_halo</span><span class="p">(</span>
+<span class="w">    </span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">interpolation_method</span><span class="o">::</span><span class="n">lanczos3</span><span class="p">},</span><span class="w"> </span><span class="n">tile</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">resize_cell_size</span><span class="p">());</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Halo4</span><span class="w"> </span><span class="n">up_halo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">resize_halo</span><span class="p">(</span>
+<span class="w">    </span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">interpolation_method</span><span class="o">::</span><span class="n">bicubic</span><span class="p">},</span><span class="w"> </span><span class="n">tile</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">resize_cell_size</span><span class="p">());</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Halo4</span><span class="w"> </span><span class="n">halo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Halo4</span><span class="o">::</span><span class="n">max_of</span><span class="p">(</span><span class="n">down_halo</span><span class="p">,</span><span class="w"> </span><span class="n">up_halo</span><span class="p">);</span>
 
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">tiles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">shared_memory</span><span class="o">::</span><span class="n">slice_into_tile_storage</span><span class="o">&lt;</span><span class="n">InputTileStorage</span><span class="p">,</span><span class="w"> </span><span class="n">BlurTileStorage</span><span class="o">&gt;</span><span class="p">(</span><span class="n">smem</span><span class="p">);</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">input_channels</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">get</span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">(</span><span class="n">tiles</span><span class="p">);</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">output_channels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">get</span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">(</span><span class="n">tiles</span><span class="p">);</span>
+<span class="k">using</span><span class="w"> </span><span class="n">HaloArgs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span><span class="n">nppdx</span><span class="o">::</span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">NPPDX_MAKE_HALO</span><span class="p">(</span><span class="n">nppdx</span><span class="o">::</span><span class="n">MemoryHalo</span><span class="p">,</span><span class="w"> </span><span class="n">halo</span><span class="p">)()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">                          </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Block</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">BlockDim</span><span class="o">&lt;</span><span class="mi">256</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">SM</span><span class="o">&lt;</span><span class="mi">870</span><span class="o">&gt;</span><span class="p">());</span>
 
-<span class="w">    </span><span class="n">Ingest</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">input_channels</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
-<span class="w">    </span><span class="n">BoxBlur</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">input_channels</span><span class="p">,</span><span class="w"> </span><span class="n">output_channels</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
-<span class="w">    </span><span class="n">Exgest</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">output_channels</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="k">using</span><span class="w"> </span><span class="n">HaloIngest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">ingest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Ingest</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">HaloArgs</span><span class="p">());</span>
+
+<span class="k">using</span><span class="w"> </span><span class="n">DownExgest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">exgest_resize</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">ExgestResize</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">interpolation_method</span><span class="o">::</span><span class="n">lanczos3</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">NPPDX_MAKE_HALO</span><span class="p">(</span><span class="n">nppdx</span><span class="o">::</span><span class="n">CumulativeHalo</span><span class="p">,</span><span class="w"> </span><span class="n">down_halo</span><span class="p">)()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">HaloArgs</span><span class="p">());</span>
+
+<span class="k">using</span><span class="w"> </span><span class="n">UpExgest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">exgest_resize</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">ExgestResize</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">interpolation_method</span><span class="o">::</span><span class="n">bicubic</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">NPPDX_MAKE_HALO</span><span class="p">(</span><span class="n">nppdx</span><span class="o">::</span><span class="n">CumulativeHalo</span><span class="p">,</span><span class="w"> </span><span class="n">up_halo</span><span class="p">)()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">HaloArgs</span><span class="p">());</span>
+</pre></div>
+</div>
+<p>Some methods also need a temporary tile, depending on the method and the ratio. Here the 2:1 Lanczos3 step does, and
+the 2:3 bicubic step does not. The step declares it as <code class="docutils literal notranslate"><span class="pre">temp_storage_of_t&lt;Exgest&gt;</span></code>. Add it to the shared-memory
+total, place it after the input tile, and pass it to <code class="docutils literal notranslate"><span class="pre">execute()</span></code> before <code class="docutils literal notranslate"><span class="pre">output</span></code>:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">InputTile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_storage_of_t</span><span class="o">&lt;</span><span class="n">HaloIngest</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="n">DownTemp</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">temp_storage_of_t</span><span class="o">&lt;</span><span class="n">DownExgest</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">smem_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">shared_memory</span><span class="o">::</span><span class="n">compute_total_tile_storage</span><span class="o">&lt;</span><span class="n">InputTile</span><span class="p">,</span><span class="w"> </span><span class="n">DownTemp</span><span class="o">&gt;</span><span class="p">();</span>
+
+<span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">Ingest</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">Down</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">Up</span><span class="o">&gt;</span>
+<span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">resize_kernel</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">down</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">up</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">,</span>
+<span class="w">                              </span><span class="kt">int</span><span class="w"> </span><span class="n">down_width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">down_height</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">up_width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">up_height</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">extern</span><span class="w"> </span><span class="n">__shared__</span><span class="w"> </span><span class="nf">__align__</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">smem</span><span class="p">[];</span>
+
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="p">[</span><span class="n">tile</span><span class="p">,</span><span class="w"> </span><span class="n">temp</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">shared_memory</span><span class="o">::</span><span class="n">slice_into_tile_storage</span><span class="o">&lt;</span><span class="n">InputTile</span><span class="p">,</span><span class="w"> </span><span class="n">DownTemp</span><span class="o">&gt;</span><span class="p">(</span><span class="n">smem</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">Ingest</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">tile</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Down</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">tile</span><span class="p">,</span><span class="w"> </span><span class="n">temp</span><span class="p">,</span><span class="w"> </span><span class="n">down</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">,</span><span class="w"> </span><span class="n">down_width</span><span class="p">,</span><span class="w"> </span><span class="n">down_height</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Up</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">tile</span><span class="p">,</span><span class="w"> </span><span class="n">up</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">,</span><span class="w"> </span><span class="n">up_width</span><span class="p">,</span><span class="w"> </span><span class="n">up_height</span><span class="p">);</span>
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>Host setup:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">InputTileStorage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_storage_of_t</span><span class="o">&lt;</span><span class="n">Ingest</span><span class="o">&gt;</span><span class="p">;</span>
-<span class="k">using</span><span class="w"> </span><span class="n">BlurTileStorage</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">output_storage_of_t</span><span class="o">&lt;</span><span class="n">BoxBlur</span><span class="o">&gt;</span><span class="p">;</span>
+<p>Each <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> takes both the input and its output size. The launch grid covers the input’s tiles, whatever
+the output sizes: <code class="docutils literal notranslate"><span class="pre">HaloIngest::calculate_grid_dim(width,</span> <span class="pre">height)</span></code> and <code class="docutils literal notranslate"><span class="pre">HaloIngest::block_dim</span></code>, with
+<code class="docutils literal notranslate"><span class="pre">smem_size</span></code> raised through <code class="docutils literal notranslate"><span class="pre">cudaFuncSetAttribute</span></code> as above. Other ratios and methods are one template argument
+away.</p>
+</section>
+<section id="let-the-pipeline-composer-do-the-bookkeeping">
+<span id="intro-pipeline-composer"></span><h2>Let the Pipeline Composer do the bookkeeping<a class="headerlink" href="#let-the-pipeline-composer-do-the-bookkeeping" title="Link to this heading">#</a></h2>
+<p>Each processing step that involves a neighborhood needs a halo, and a series of those steps needs a cumulative halo
+accumulated from all of those halos. In an operator-style kernel, the user keeps track of all of this. Even the kernel
+above calls for these steps:</p>
+<ul class="simple">
+<li><p><strong>derive</strong> each halo from the <em>scaling ratio</em> and the <em>interpolation method</em></p></li>
+<li><p><strong>add</strong> the larger of the halos to the source tile shape for the ingest, and each halo to its own <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code></p></li>
+<li><p><strong>compute</strong> the shared-memory size</p></li>
+<li><p><strong>allocate</strong> a temporary tile, for the resizing methods that need one</p></li>
+</ul>
+<p>Add sharpening before the <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> steps and every one of those numbers changes: a second tile, a larger halo at
+ingest, and a new shared-memory layout.</p>
+<p>The <a class="reference internal" href="../api/pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a> does that work. Given the steps in order, with the tile size,
+architecture, and block stated once, it derives every tile, halo, and temporary tile, packs them into one
+block of shared memory that is reused as data moves from step to step, and sizes the launch. For anything involving
+halos or tiles, it is the easiest way to generate a kernel.</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">PipelineArgs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span><span class="n">nppdx</span><span class="o">::</span><span class="n">SM</span><span class="o">&lt;</span><span class="mi">870</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">TileSize</span><span class="o">&lt;</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">BlockDim</span><span class="o">&lt;</span><span class="mi">256</span><span class="o">&gt;</span><span class="p">());</span>
 
-<span class="k">constexpr</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">smem_size</span><span class="w"> </span><span class="o">=</span>
-<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">shared_memory</span><span class="o">::</span><span class="n">compute_total_tile_storage</span><span class="o">&lt;</span><span class="n">InputTileStorage</span><span class="p">,</span><span class="w"> </span><span class="n">BlurTileStorage</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="k">using</span><span class="w"> </span><span class="n">IngestPartial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">ingest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Ingest</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="o">&gt;</span><span class="p">());</span>
 
-<span class="n">box_blur_kernel</span><span class="o">&lt;</span><span class="n">Ingest</span><span class="p">,</span><span class="w"> </span><span class="n">BoxBlur</span><span class="p">,</span><span class="w"> </span><span class="n">Exgest</span><span class="p">,</span><span class="w"> </span><span class="n">InputTileStorage</span><span class="p">,</span><span class="w"> </span><span class="n">BlurTileStorage</span><span class="o">&gt;</span>
-<span class="w">    </span><span class="o">&lt;&lt;&lt;</span><span class="n">grid</span><span class="p">,</span><span class="w"> </span><span class="n">block</span><span class="p">,</span><span class="w"> </span><span class="n">smem_size</span><span class="o">&gt;&gt;&gt;</span><span class="p">(</span><span class="n">d_input</span><span class="p">,</span><span class="w"> </span><span class="n">d_output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="k">using</span><span class="w"> </span><span class="n">DownPartial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">exgest_resize</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">ExgestResize</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">interpolation_method</span><span class="o">::</span><span class="n">lanczos3</span><span class="o">&gt;</span><span class="p">());</span>
+
+<span class="k">using</span><span class="w"> </span><span class="n">UpPartial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">exgest_resize</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">ExgestResize</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">interpolation_method</span><span class="o">::</span><span class="n">bicubic</span><span class="o">&gt;</span><span class="p">());</span>
+
+<span class="k">using</span><span class="w"> </span><span class="n">resize_pipeline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">pipeline_composer</span><span class="o">&lt;</span><span class="n">PipelineArgs</span><span class="p">,</span><span class="w"> </span><span class="n">IngestPartial</span><span class="p">,</span><span class="w"> </span><span class="n">DownPartial</span><span class="p">,</span><span class="w"> </span><span class="n">UpPartial</span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">Pipeline</span><span class="o">&gt;</span>
+<span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">pipeline_kernel</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">down</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">up</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">int2</span><span class="w"> </span><span class="n">size</span><span class="p">,</span>
+<span class="w">                                </span><span class="n">nppdx</span><span class="o">::</span><span class="n">int2</span><span class="w"> </span><span class="n">down_size</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">int2</span><span class="w"> </span><span class="n">up_size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">extern</span><span class="w"> </span><span class="n">__shared__</span><span class="w"> </span><span class="nf">__align__</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">smem</span><span class="p">[];</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">arena</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">make_pipeline_arena</span><span class="o">&lt;</span><span class="n">Pipeline</span><span class="o">&gt;</span><span class="p">(</span><span class="n">smem</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">execute_pipeline</span><span class="o">&lt;</span><span class="n">Pipeline</span><span class="o">&gt;</span><span class="p">(</span><span class="n">arena</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">pipeline_input</span><span class="w"> </span><span class="p">{</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">},</span>
+<span class="w">                                      </span><span class="n">nppdx</span><span class="o">::</span><span class="n">pipeline_output</span><span class="w"> </span><span class="p">{</span><span class="n">down</span><span class="p">,</span><span class="w"> </span><span class="n">down_size</span><span class="p">},</span>
+<span class="w">                                      </span><span class="n">nppdx</span><span class="o">::</span><span class="n">pipeline_output</span><span class="w"> </span><span class="p">{</span><span class="n">up</span><span class="p">,</span><span class="w"> </span><span class="n">up_size</span><span class="p">});</span>
+<span class="p">}</span>
 </pre></div>
 </div>
-<p>Steps that need three tiles (for example resize) require temporary storage –
-use <code class="docutils literal notranslate"><span class="pre">temp_storage_of_t&lt;Resize&gt;</span></code> alongside <code class="docutils literal notranslate"><span class="pre">input_storage_of_t</span></code> and <code class="docutils literal notranslate"><span class="pre">output_storage_of_t</span></code>.
-See <code class="docutils literal notranslate"><span class="pre">03_area_operation/box_filter.cu</span></code> and <code class="docutils literal notranslate"><span class="pre">04_resize/fused_resize.cu</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">PipelineArgs</span></code> holds the composer’s common arguments: <code class="docutils literal notranslate"><span class="pre">SM</span></code>, <code class="docutils literal notranslate"><span class="pre">TileSize</span></code>, and optionally <code class="docutils literal notranslate"><span class="pre">BlockDim</span></code>. Unlike
+<code class="docutils literal notranslate"><span class="pre">CommonArgs</span></code> above, it has no <code class="docutils literal notranslate"><span class="pre">Block</span></code>. The composer sets <code class="docutils literal notranslate"><span class="pre">Block</span></code> and the halos itself. Each partial operation
+holds only the operators of its own step.</p>
+<p>The kernel takes <code class="docutils literal notranslate"><span class="pre">int2</span></code> sizes, and <code class="docutils literal notranslate"><span class="pre">calculate_launch_grid_dim</span></code> takes <code class="docutils literal notranslate"><span class="pre">uint2</span></code> (see
+<a class="reference internal" href="../api/pipeline_composer.html#pipeline-composer-execute"><span class="std std-ref">Running a pipeline</span></a>):</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">int2</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="p">{</span><span class="mi">312</span><span class="p">,</span><span class="w"> </span><span class="mi">376</span><span class="p">},</span><span class="w"> </span><span class="n">down_size</span><span class="w"> </span><span class="p">{</span><span class="mi">156</span><span class="p">,</span><span class="w"> </span><span class="mi">188</span><span class="p">},</span><span class="w"> </span><span class="n">up_size</span><span class="w"> </span><span class="p">{</span><span class="mi">468</span><span class="p">,</span><span class="w"> </span><span class="mi">564</span><span class="p">};</span>
+<span class="k">const</span><span class="w"> </span><span class="n">dim3</span><span class="w"> </span><span class="n">grid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resize_pipeline</span><span class="o">::</span><span class="n">calculate_launch_grid_dim</span><span class="p">(</span><span class="n">nppdx</span><span class="o">::</span><span class="n">uint2</span><span class="p">(</span><span class="n">size</span><span class="p">),</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">uint2</span><span class="p">(</span><span class="n">up_size</span><span class="p">));</span>
+
+<span class="k">auto</span><span class="w"> </span><span class="n">kernel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pipeline_kernel</span><span class="o">&lt;</span><span class="n">resize_pipeline</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">cudaFuncSetAttribute</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span><span class="w"> </span><span class="n">cudaFuncAttributeMaxDynamicSharedMemorySize</span><span class="p">,</span><span class="w"> </span><span class="n">resize_pipeline</span><span class="o">::</span><span class="n">shared_memory_size</span><span class="p">);</span>
+<span class="n">kernel</span><span class="o">&lt;&lt;&lt;</span><span class="n">grid</span><span class="p">,</span><span class="w"> </span><span class="n">resize_pipeline</span><span class="o">::</span><span class="n">suggested_block_dim</span><span class="p">,</span><span class="w"> </span><span class="n">resize_pipeline</span><span class="o">::</span><span class="n">shared_memory_size</span><span class="o">&gt;&gt;&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="n">d_input</span><span class="p">,</span><span class="w"> </span><span class="n">d_down</span><span class="p">,</span><span class="w"> </span><span class="n">d_up</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">down_size</span><span class="p">,</span><span class="w"> </span><span class="n">up_size</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Sharpening before an <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> is one more line, and a full-size copy of the sharpened image is another. This
+pipeline shrinks a 1024x768 image to 768x576 and writes both:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">SharpenPartial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Function</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">function</span><span class="o">::</span><span class="n">sharpen</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">Sharpen</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">sharpen_weights</span><span class="o">::</span><span class="n">rosenfeld_50_weights</span><span class="o">&gt;</span><span class="p">());</span>
+
+<span class="k">using</span><span class="w"> </span><span class="n">ShrinkPartial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">exgest_resize</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">ExgestResize</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">interpolation_method</span><span class="o">::</span><span class="n">lanczos3</span><span class="o">&gt;</span><span class="p">());</span>
+
+<span class="k">using</span><span class="w"> </span><span class="n">FullExgestPartial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">decltype</span><span class="p">(</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">InputOutput</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">input_output_direction</span><span class="o">::</span><span class="n">exgest</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">OutputFormat</span><span class="o">&lt;</span><span class="n">nppdx</span><span class="o">::</span><span class="n">packing_format</span><span class="o">::</span><span class="n">rgb24</span><span class="o">&gt;</span><span class="p">());</span>
+
+<span class="k">using</span><span class="w"> </span><span class="n">sharpen_shrink_pipeline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">pipeline_composer</span><span class="o">&lt;</span><span class="n">PipelineArgs</span><span class="p">,</span><span class="w"> </span><span class="n">IngestPartial</span><span class="p">,</span><span class="w"> </span><span class="n">SharpenPartial</span><span class="p">,</span>
+<span class="w">                                                         </span><span class="n">ShrinkPartial</span><span class="p">,</span><span class="w"> </span><span class="n">FullExgestPartial</span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="c1">// in the kernel: one pipeline_output per output, in step order</span>
+<span class="n">nppdx</span><span class="o">::</span><span class="n">execute_pipeline</span><span class="o">&lt;</span><span class="n">sharpen_shrink_pipeline</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="n">arena</span><span class="p">,</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">pipeline_input</span><span class="w"> </span><span class="p">{</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">},</span>
+<span class="w">    </span><span class="n">nppdx</span><span class="o">::</span><span class="n">pipeline_output</span><span class="w"> </span><span class="p">{</span><span class="n">small</span><span class="p">,</span><span class="w"> </span><span class="n">small_size</span><span class="p">},</span><span class="w"> </span><span class="n">nppdx</span><span class="o">::</span><span class="n">pipeline_output</span><span class="w"> </span><span class="p">{</span><span class="n">full</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">});</span>
+</pre></div>
+</div>
+<p>By hand, the same kernel needs a second shared-memory tile, a cumulative halo for sharpening and resizing
+together, and a layout in which the sharpen’s output does not overwrite tiles still being read. The composer works
+these out from the list of steps, and rejects at compile time any step order it cannot run. See
+<a class="reference internal" href="../api/pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a> for the full API.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Kernel Processing order and traits. <code class="docutils literal notranslate"><span class="pre">execute()</span></code> call order depends on the traits composed on each
-fused kernel step – halos, tile bounds, shared-memory layout, and validity checks. Clipping to the
-output format range happens at exgest; intermediate steps use unclipped
-floating-point tiles. Results for different orderings may be close after final clipping but
-are not interchangable without testing.</p>
+<p>In this release, the Pipeline Composer supports only the Shared-memory API, even when no step needs a halo.
+Operator-style kernels support the Register-only API when every step has a register-only <code class="docutils literal notranslate"><span class="pre">execute()</span></code>, as in the
+first two examples above. Keeping intermediate data in registers can improve performance by avoiding
+shared-memory tile caching between steps.</p>
 </div>
-<p>See the numbered examples under <code class="docutils literal notranslate"><span class="pre">example/nppdx/</span></code> and the <a class="reference internal" href="../examples/index.html#examples"><span class="std std-ref">Examples</span></a> section.</p>
 </section>
-<section id="miscellaneous-considerations">
-<h2>Miscellaneous considerations<a class="headerlink" href="#miscellaneous-considerations" title="Link to this heading">#</a></h2>
-<p>Ingest and exgest consist of interchangable templated formats, see <a class="reference internal" href="requirement.html#supported-packing-formats"><span class="std std-ref">Supported memory packing formats</span></a>. Just this I/O layer understands how
-data is packed for RGB, V210, NV12, planar YUV, or another supported layout. Area and pointwise processing steps
-always see floating-point tiles, and have no knowledge of the underlying format. This also means that new packing
-formats can easily be added to the library.</p>
-<p>Two ingest APIs are provided – see Register-only API vs Shared-memory API above. Briefly:
-Register-only when every step is pointwise; Shared-memory when any step needs a halo
-(and then the whole fused kernel uses shared memory).</p>
-<p>Exgest clips to the output range by default. It can be omitted in cases where there is
-only a bit-depth change.</p>
+<section id="order-and-clipping">
+<h2>Order and clipping<a class="headerlink" href="#order-and-clipping" title="Link to this heading">#</a></h2>
+<p>The order of <code class="docutils literal notranslate"><span class="pre">execute()</span></code> calls is part of the description: halos, tile bounds, and the shared-memory layout
+follow from it. Intermediate steps work on unclipped floating-point tiles. Clipping to the output range happens at
+exgest. Reordering steps may give close results after the final clip, but the orderings are not interchangeable
+without testing.</p>
+<p>A plain exgest writes an image the size of what was ingested: the whole image, or the crop region.</p>
 </section>
-<section id="extensibility-and-tuning-knobs">
-<h2>Extensibility and tuning knobs<a class="headerlink" href="#extensibility-and-tuning-knobs" title="Link to this heading">#</a></h2>
-<p>NPPDx separates what is configured from what the library derives:</p>
+<section id="compilation">
+<h2>Compilation<a class="headerlink" href="#compilation" title="Link to this heading">#</a></h2>
+<p>NPPDx is header-only. Compile with C++17, relaxed <code class="docutils literal notranslate"><span class="pre">constexpr</span></code>, and the NPPDx include directory, which bundles
+commonDx (see <a class="reference internal" href="installation.html#installation"><span class="std std-ref">Installation Guide</span></a>). The snippets above are kernels and launch code, not a complete program. For a
+source file <code class="docutils literal notranslate"><span class="pre">my_kernels.cu</span></code> that adds a <code class="docutils literal notranslate"><span class="pre">main</span></code> and host-side logic such as buffer allocation:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>nvcc<span class="w"> </span>-std<span class="o">=</span>c++17<span class="w"> </span>--expt-relaxed-constexpr<span class="w"> </span>-arch<span class="o">=</span>sm_87<span class="w"> </span>-I<span class="si">${</span><span class="nv">NPPDX_ROOT</span><span class="si">}</span>/include<span class="w"> </span>my_kernels.cu<span class="w"> </span>-o<span class="w"> </span>my_kernels
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--expt-relaxed-constexpr</span></code> is required. With CMake, <code class="docutils literal notranslate"><span class="pre">find_package(nppdx</span> <span class="pre">REQUIRED</span> <span class="pre">CONFIG)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">target_link_libraries(&lt;target&gt;</span> <span class="pre">nppdx::nppdx)</span></code> set the flags and include paths.</p>
+</section>
+<section id="tuning-knobs">
+<h2>Tuning knobs<a class="headerlink" href="#tuning-knobs" title="Link to this heading">#</a></h2>
+<p>The following can be tuned, at least in some contexts:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 30.0%" />
@@ -770,27 +868,22 @@ only a bit-depth change.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TileSize&lt;W,</span> <span class="pre">H&gt;</span></code></p></td>
-<td><p><strong>User-facing.</strong> Primary tuning parameter for occupancy, shared-memory footprint, and
-arithmetic intensity.</p></td>
+<td><p>The main tuning parameter: occupancy, shared-memory footprint, and arithmetic intensity.
+64x32 is a good starting point. See <a class="reference internal" href="performance.html#performance"><span class="std std-ref">Achieving High Performance</span></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BlockDim&lt;...&gt;</span></code></p></td>
-<td><p><strong>User-facing.</strong> CUDA thread-block size for the step (1D: <code class="docutils literal notranslate"><span class="pre">Y</span></code> and <code class="docutils literal notranslate"><span class="pre">Z</span></code> must be <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BlockDim&lt;N&gt;</span></code></p></td>
+<td><p>Optional. Threads per block (1D). Need not be a whole number of warps, but performance is often
+better when it is.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SM&lt;arch&gt;</span></code></p></td>
-<td><p><strong>User-facing.</strong> Target architecture for code generation.</p></td>
+<td><p>Target architecture for code generation.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Cell size</p></td>
-<td><p><strong>Internal.</strong> How ingest, function, and exgest backends map work to threads within a
-tile; chosen for correctness and performance rather than exposed as a primary API knob.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CellShape</span></code></p></td>
+<td><p>How <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> maps pixels to threads within a tile.</p></td>
 </tr>
-<tr class="row-even"><td><p>Local halo</p></td>
-<td><p><strong>Derived.</strong> Neighborhood need for one step; available as a trait on that step
-(see <a class="reference internal" href="#terminology"><span class="std std-ref">Terminology</span></a>).</p></td>
-</tr>
-<tr class="row-odd"><td><p>Cumulative halo</p></td>
-<td><p><strong>User-facing</strong> for Shared-memory fused kernels: minimum additional data at ingest so every
-processing step can run without boundary-condition handling (see
-<a class="reference internal" href="#terminology"><span class="std std-ref">Terminology</span></a> and <a class="reference internal" href="../api/traits.html#traits-halos"><span class="std std-ref">Halos and step order</span></a>).</p></td>
+<tr class="row-even"><td><p>Cumulative and memory halo</p></td>
+<td><p>Set in hand-composed shared-memory kernels (<code class="docutils literal notranslate"><span class="pre">resize_halo</span></code> computes them for resizing). The
+Pipeline Composer derives them and rejects them if set.</p></td>
 </tr>
 </tbody>
 </table>
@@ -798,28 +891,25 @@ processing step can run without boundary-condition handling (see
 </section>
 <section id="internal-resource-management">
 <h2>Internal resource management<a class="headerlink" href="#internal-resource-management" title="Link to this heading">#</a></h2>
-<p>Within a fused kernel, NPPDx tracks the resources the fused kernel needs:</p>
+<p>Within a fused kernel, NPPDx tracks:</p>
 <ul class="simple">
-<li><p><strong>Halos and tiles</strong>: ingest loads the extended tile; each step’s local halo shrinks the
-valid interior.</p></li>
-<li><p><strong>Temporary tile</strong>: steps that need temporary storage (for example resize) require a temp
-<code class="docutils literal notranslate"><span class="pre">TileStorage</span></code> tile.</p></li>
-<li><p><strong>Thread cells</strong>: algorithms execute on cells (groups of pixels) so neighboring work can
-share computation and register storage.</p></li>
-<li><p><strong>Tile bounds for area process</strong>: neighborhood steps such as box blur, resize, and
-related filters use compile-time tile-bound computation so each step knows which
-shared-memory region is valid without per-step boundary handling at image edges.</p></li>
+<li><p><strong>Halos and tiles</strong>: ingest loads the extended tile, and each step’s local halo shrinks the valid interior.</p></li>
+<li><p><strong>Temporary tiles</strong>: steps that need scratch storage (some resizing methods) declare a temporary <code class="docutils literal notranslate"><span class="pre">TileStorage</span></code>.</p></li>
+<li><p><strong>Thread cells</strong>: steps work on cells (small groups of pixels), enabling neighboring pixels to share computations.</p></li>
+<li><p><strong>Tile bounds</strong>: neighborhood steps compute at compile time which part of each shared-memory tile is valid.</p></li>
 </ul>
 </section>
 <section id="next-steps">
 <h2>Next steps<a class="headerlink" href="#next-steps" title="Link to this heading">#</a></h2>
-<p>For further details on customizing NPPDx, consult:</p>
 <ul class="simple">
-<li><p><strong>Formats</strong>: <a class="reference internal" href="requirement.html#supported-packing-formats"><span class="std std-ref">supported packing formats</span></a> – ingest and exgest packing options</p></li>
-<li><p><strong>Operators</strong>: <a class="reference internal" href="../api/operators.html#operators-label"><span class="std std-ref">Operators</span></a> – MathDx <code class="docutils literal notranslate"><span class="pre">+</span></code> composition and function tags</p></li>
-<li><p><strong>Processing overview</strong>: <a class="reference internal" href="../api/processing_steps.html#processing-steps-label"><span class="std std-ref">Processing overview</span></a> – ingest, exgest, pointwise, and area steps</p></li>
-<li><p><strong>Performance</strong>: <a class="reference internal" href="performance.html#performance"><span class="std std-ref">Achieving High Performance</span></a> – tile size and fused kernel guidance</p></li>
-<li><p><strong>Examples</strong>: <a class="reference internal" href="../examples/index.html#examples"><span class="std std-ref">Examples</span></a> – color conversion, resize, and fused kernels</p></li>
+<li><p><strong>Pipeline Composer</strong>: <a class="reference internal" href="../api/pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a> (fused kernels with halos and tiles, derived from a list of steps)</p></li>
+<li><p><strong>I/O steps</strong>: <a class="reference internal" href="../api/processing_steps_io.html#processing-steps-io"><span class="std std-ref">Input/Output</span></a> (ingest, crop, exgest, <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code>, alpha)</p></li>
+<li><p><strong>Formats</strong>: <a class="reference internal" href="requirement.html#supported-packing-formats"><span class="std std-ref">Supported memory packing formats</span></a></p></li>
+<li><p><strong>Operators</strong>: <a class="reference internal" href="../api/operators.html#operators-label"><span class="std std-ref">Operators</span></a> (combining with <code class="docutils literal notranslate"><span class="pre">+</span></code> and function tags)</p></li>
+<li><p><strong>Processing overview</strong>: <a class="reference internal" href="../api/processing_steps.html#processing-steps-label"><span class="std std-ref">Processing overview</span></a> (pointwise and area steps)</p></li>
+<li><p><strong>Performance</strong>: <a class="reference internal" href="performance.html#performance"><span class="std std-ref">Achieving High Performance</span></a> (tile size and fused kernel guidance)</p></li>
+<li><p><strong>Traits</strong>: <a class="reference internal" href="../api/traits.html#traits-label"><span class="std std-ref">Traits</span></a> (halos, storage, and launch configuration of each step)</p></li>
+<li><p><strong>Examples</strong>: <a class="reference internal" href="../examples/index.html#examples"><span class="std std-ref">Examples</span></a></p></li>
 </ul>
 </section>
 </section>
@@ -861,7 +951,7 @@ shared-memory region is valid without per-step boundary handling at image edges.
 
 
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -875,16 +965,17 @@ shared-memory region is valid without per-step boundary handling at image edges.
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#terminology">Terminology</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#register-only-api-vs-shared-memory-api">Register-only API vs Shared-memory API</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nppdx-execution-model-ingest-compute-exgest">NPPDx Execution model: ingest, compute, exgest</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specifying-ingest-and-exgest">Specifying ingest and exgest</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-minimal-kernel">A minimal kernel</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#querying-compile-time-traits">Querying compile-time traits</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-nppdx-execution-model-ingest-compute-exgest">The NPPDx execution model: ingest, compute, exgest</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#defining-the-steps">Defining the steps</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#executing-the-steps-in-a-kernel">Executing the steps in a kernel</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#launching-the-kernel">Launching the kernel</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fusing-three-steps-ingest-color-convert-exgest">Fusing three steps: ingest, color_convert, exgest</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cropping-at-ingest">Cropping at ingest</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shared-memory-tiles">Shared-memory tiles</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fused-kernels-with-halos">Fused kernels (with halos)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#miscellaneous-considerations">Miscellaneous considerations</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extensibility-and-tuning-knobs">Extensibility and tuning knobs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fused-kernels-with-halos-resizing-with-exgestresize">Fused kernels with halos: resizing with <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#let-the-pipeline-composer-do-the-bookkeeping">Let the Pipeline Composer do the bookkeeping</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#order-and-clipping">Order and clipping</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compilation">Compilation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tuning-knobs">Tuning knobs</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#internal-resource-management">Internal resource management</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next-steps">Next steps</a></li>
 </ul>
@@ -905,8 +996,8 @@ shared-memory region is valid without per-step boundary handling at image edges.
   
 
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
 
   <footer class="bd-footer">

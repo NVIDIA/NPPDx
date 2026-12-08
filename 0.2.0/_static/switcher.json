@@ -1,0 +1,22 @@
+[
+    {
+        "name": "0.2.0 (current release)",
+        "version": "0.2.0",
+        "url": "https://nvidia.github.io/NPPDx/"
+    },
+    {
+        "name": "0.1.2",
+        "version": "0.1.2",
+        "url": "https://nvidia.github.io/NPPDx/0.1.2/"
+    },
+    {
+        "name": "0.1.1",
+        "version": "0.1.1",
+        "url": "https://nvidia.github.io/NPPDx/0.1.1/"
+    },
+    {
+        "name": "0.1.0",
+        "version": "0.1.0",
+        "url": "https://nvidia.github.io/NPPDx/0.1.0/"
+    }
+]

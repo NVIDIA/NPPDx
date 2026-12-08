@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 
 
@@ -28,29 +27,29 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
 
 
-    <script src="../_static/documentation_options.js?v=e5353d3f"></script>
+    <script src="../_static/documentation_options.js?v=1be0d999"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'examples/index';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.21.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/NPPDx/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -61,12 +60,13 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Release Notes" href="../release_notes.html" />
-    <link rel="prev" title="Execution Methods (Device API)" href="../api/methods.html" />
+    <link rel="prev" title="Pipeline Composer" href="../api/pipeline_composer.html" />
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.2" />
+  <meta name="docsearch:version" content="0.2.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -119,7 +119,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -187,7 +187,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -198,15 +198,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -217,7 +217,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -226,7 +226,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -240,7 +240,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -310,15 +310,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -355,10 +355,11 @@
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../api/traits.html">Traits</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api/methods.html">Execution Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/pipeline_composer.html">Pipeline Composer</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Examples List</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Examples List</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">References</span></p>
 <ul class="nav bd-sidenav">
@@ -404,7 +405,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Examples</span></li>
@@ -429,7 +430,7 @@
 <p>All example source code lives under <code class="docutils literal notranslate"><span class="pre">example/nppdx/</span></code> in the NPPDx repository. Examples are
 grouped by topic in numbered directories, plus a <code class="docutils literal notranslate"><span class="pre">clang_ptx/</span></code> directory for the Clang
 device-only PTX build. Each sample is a complete CUDA program that builds with the example
-CMake project. New users should start with 00_introduction/introduction_example.cu
+CMake project. New users should start with <code class="docutils literal notranslate"><span class="pre">00_introduction/introduction_example.cu</span></code>
 together with <a class="reference internal" href="../get_started/introduction.html#intro"><span class="std std-ref">Image Processing Using NPPDx</span></a>.</p>
 <section id="building-and-running-examples">
 <h2>Building and running examples<a class="headerlink" href="#building-and-running-examples" title="Link to this heading">#</a></h2>
@@ -444,7 +445,7 @@ ctest<span class="w"> </span>--test-dir<span class="w"> </span>build-nppdx-examp
 </pre></div>
 </div>
 <p>Each example CMake target is named <code class="docutils literal notranslate"><span class="pre">&lt;example-dir&gt;_&lt;example-name&gt;</span></code> (for example
-<code class="docutils literal notranslate"><span class="pre">03_area_operation_box_filter</span></code>), but the built executable keeps just the source file name and is
+<code class="docutils literal notranslate"><span class="pre">03_area_operation_box_filter</span></code>), but the built executable keeps only the source file name and is
 written under <code class="docutils literal notranslate"><span class="pre">build-nppdx-examples/&lt;example-dir&gt;/&lt;example-name&gt;</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./build-nppdx-examples/00_introduction/introduction_example
 ./build-nppdx-examples/04_resize/fused_resize
@@ -452,15 +453,16 @@ written under <code class="docutils literal notranslate"><span class="pre">build
 </div>
 <p>Run <code class="docutils literal notranslate"><span class="pre">cmake</span> <span class="pre">--build</span> <span class="pre">build-nppdx-examples</span> <span class="pre">--target</span> <span class="pre">help</span></code> to list every generated target.</p>
 <p>Set <code class="docutils literal notranslate"><span class="pre">NPPDX_BUILD_CLANG_PTX_EXAMPLES=ON</span></code> and <code class="docutils literal notranslate"><span class="pre">NPPDX_BUILD_CUDA_EXAMPLES=OFF</span></code> (with
-<code class="docutils literal notranslate"><span class="pre">CMAKE_CXX_COMPILER=clang++</span></code>) to build the Clang PTX example under <code class="docutils literal notranslate"><span class="pre">clang_ptx/</span></code> instead; see
+<code class="docutils literal notranslate"><span class="pre">CMAKE_CXX_COMPILER=clang++</span></code>) to build the Clang PTX example under <code class="docutils literal notranslate"><span class="pre">clang_ptx/</span></code> instead. See
 <code class="docutils literal notranslate"><span class="pre">clang_ptx/</span></code> below and Clang device compilation in <a class="reference internal" href="../get_started/installation.html#installation"><span class="std std-ref">Installation Guide</span></a>.</p>
 <p>Some examples are conditional:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">box_filter</span></code>, <code class="docutils literal notranslate"><span class="pre">box_filter_fused_conversion</span></code>, <code class="docutils literal notranslate"><span class="pre">gaussian_blur_fused_conversion</span></code>,
-<code class="docutils literal notranslate"><span class="pre">sharpen_fused_conversion</span></code>, and <code class="docutils literal notranslate"><span class="pre">median_fused_conversion</span></code> optionally compare output and
+<code class="docutils literal notranslate"><span class="pre">gaussian_blur_fused_conversion_wide</span></code>, <code class="docutils literal notranslate"><span class="pre">sharpen_fused_conversion</span></code>,
+<code class="docutils literal notranslate"><span class="pre">median_fused_conversion</span></code>, and <code class="docutils literal notranslate"><span class="pre">fused_resize</span></code> optionally compare output and
 performance against NPP when the CUDA NPP SDK is available at configure time.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">clang_ptx/fused_resize</span></code> requires <code class="docutils literal notranslate"><span class="pre">NPPDX_BUILD_CLANG_PTX_EXAMPLES=ON</span></code> and Clang 21 or newer as
-<code class="docutils literal notranslate"><span class="pre">CMAKE_CXX_COMPILER</span></code>; it is not part of the default CUDA example build.</p></li>
+<code class="docutils literal notranslate"><span class="pre">CMAKE_CXX_COMPILER</span></code>. It is not part of the default CUDA example build.</p></li>
 </ul>
 <div class="pst-scrollable-table-container"><table class="table" id="id2">
 <caption><span class="caption-number">Table 1 </span><span class="caption-text">Example overview</span><a class="headerlink" href="#id2" title="Link to this table">#</a></caption>
@@ -491,6 +493,16 @@ storage traits instead of registers.</p></td>
 <td><p>Texture buffer (CUDA array) hardware accelerated ingest/exgest. Texture ingest paired with pointer exgest, and
 pointer ingest paired with surface exgest, both for RGB24.</p></td>
 </tr>
+<tr class="row-odd"><td><p>Introduction</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">crop_example</span></code></p></td>
+<td><p>Register-only API. Crop on ingest with <code class="docutils literal notranslate"><span class="pre">CoordMap</span></code>, without the Pipeline Composer, RGB24, checked
+against the region of the input.</p></td>
+</tr>
+<tr class="row-even"><td><p>Introduction</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">crop_example_shared_memory</span></code></p></td>
+<td><p>Shared-memory API. Same crop through a <code class="docutils literal notranslate"><span class="pre">shared_memory::TileStorage</span></code>, with a region past the
+source’s left and top edges.</p></td>
+</tr>
 <tr class="row-odd"><td><p>Color Conversion</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">image_conversion_example</span></code></p></td>
 <td><p>Register-only API. RGB24-to-YUV420p and YUV420p-to-RGB24 round-trip through
@@ -507,20 +519,32 @@ pointer ingest paired with surface exgest, both for RGB24.</p></td>
 <td><p>Register-only API. Ingest RGB24, apply forward and/or inverse
 <a class="reference internal" href="../api/processing_steps_pointwise.html#gamma-step"><span class="std std-ref">gamma</span></a> (SDR, HLG, PQ), exgest RGB24, with round-trip verification.</p></td>
 </tr>
-<tr class="row-even"><td><p>Area process</p></td>
+<tr class="row-even"><td><p>Fused Pointwise</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">user_defined_pointwise_function_example</span></code></p></td>
+<td><p>Register-only API. User-defined <code class="docutils literal notranslate"><span class="pre">function::pointwise</span></code> step: a lambda reproduces SDR
+<a class="reference internal" href="../api/processing_steps_pointwise.html#gamma-step"><span class="std std-ref">gamma</span></a> and is checked against the built-in, and a host-created lambda
+inverts RGB24.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Area process</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">box_filter</span></code></p></td>
 <td><p>Shared-memory API with a halo. Box blur only: ingest RGB24 with halo, blur, exgest RGB24.
 See <a class="reference internal" href="../api/processing_steps_area.html#box-blur-operator"><span class="std std-ref">Box blur</span></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Area process</p></td>
+<tr class="row-even"><td><p>Area process</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">box_filter_fused_conversion</span></code></p></td>
 <td><p>Shared-memory API with a halo. <a class="reference internal" href="../api/processing_steps_area.html#box-blur-operator"><span class="std std-ref">Box blur</span></a> fused with an in-place
 RGB-to-YUV BT.601 <a class="reference internal" href="../api/processing_steps_pointwise.html#color-convert-step"><span class="std std-ref">color_convert</span></a>, exgest YUV422p.</p></td>
 </tr>
-<tr class="row-even"><td><p>Area process</p></td>
+<tr class="row-odd"><td><p>Area process</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">gaussian_blur_fused_conversion</span></code></p></td>
 <td><p>Same fused area-plus-pointwise pattern as above, using
 <a class="reference internal" href="../api/processing_steps_area.html#gaussian-blur-operator"><span class="std std-ref">Gaussian blur</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p>Area process</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gaussian_blur_fused_conversion_wide</span></code></p></td>
+<td><p>Same fused area-plus-pointwise pattern as above, using
+<a class="reference internal" href="../api/processing_steps_area.html#gaussian-blur-operator"><span class="std std-ref">Gaussian blur</span></a> with the wide-tail kernel (9x9 pixels, halo 4
+pixels, sigma 2.0).</p></td>
 </tr>
 <tr class="row-odd"><td><p>Area process</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">median_fused_conversion</span></code></p></td>
@@ -534,13 +558,37 @@ Laplacian-style) <a class="reference internal" href="../api/processing_steps_are
 </tr>
 <tr class="row-odd"><td><p>Resize</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">resize_example</span></code></p></td>
-<td><p>Shared-memory API with a resize-dependent halo. <a class="reference internal" href="../api/processing_steps_area.html#resize-operator"><span class="std std-ref">Resize</span></a> only;
-output geometry different from input; validated against a CPU reference.</p></td>
+<td><p>Shared-memory API with a resize-dependent halo. <a class="reference internal" href="../api/processing_steps_area.html#resize-operator"><span class="std std-ref">Resize</span></a> only.
+Output geometry different from input. Validated against a CPU reference.</p></td>
 </tr>
 <tr class="row-even"><td><p>Resize</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exgest_resize_example</span></code></p></td>
+<td><p>Shared-memory API without the Pipeline Composer. One ingest, then two exgests with resize that
+write a 2:1 Lanczos3 and a 2:3 bicubic output from the same tile. Validated against a CPU
+reference.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Resize</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">fused_resize</span></code></p></td>
 <td><p>Shared-memory API. <a class="reference internal" href="../api/processing_steps_area.html#box-blur-operator"><span class="std std-ref">Box blur</span></a>, <a class="reference internal" href="../api/processing_steps_area.html#resize-operator"><span class="std std-ref">resize</span></a>, and
 an in-place RGB-to-YUV BT.601 <a class="reference internal" href="../api/processing_steps_pointwise.html#color-convert-step"><span class="std std-ref">color_convert</span></a> fused in one kernel.</p></td>
+</tr>
+<tr class="row-even"><td><p>Pipeline Composer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">crop_pipeline_example</span></code></p></td>
+<td><p>Shared-memory API with the Pipeline Composer. Crop on ingest (<code class="docutils literal notranslate"><span class="pre">CoordMap</span></code>) followed by an
+exgest with resize (2:1, Lanczos3) and an exgest, so one kernel writes the region and its half-size
+version. The full-size output is checked against the region of the input.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pipeline Composer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute_pipeline_example</span></code></p></td>
+<td><p>Shared-memory API with the Pipeline Composer. Ingest RGB24, <a class="reference internal" href="../api/processing_steps_area.html#box-blur-operator"><span class="std std-ref">box blur</span></a>,
+2:1 <a class="reference internal" href="../api/processing_steps_area.html#resize-operator"><span class="std std-ref">resize</span></a>, exgest RGB24, all run by a single
+<code class="docutils literal notranslate"><span class="pre">nppdx::execute_pipeline</span></code> call.</p></td>
+</tr>
+<tr class="row-even"><td><p>Pipeline Composer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">multi_output_same_kernel_example</span></code></p></td>
+<td><p>Shared-memory API. Blurred trunk shared by three outputs written from one kernel: SDR gamma
+and HLG gamma at full size, and a 2:1 Lanczos3 downscale. The branches are written by hand,
+using the composer for execution types and storage.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Clang PTX</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">clang_ptx/fused_resize</span></code></p></td>
@@ -553,20 +601,26 @@ program through the CUDA Driver API.</p></td>
 </section>
 <section id="introduction">
 <h2><code class="docutils literal notranslate"><span class="pre">00_introduction/</span></code><a class="headerlink" href="#introduction" title="Link to this heading">#</a></h2>
-<p>Basic ingest/exgest; Register-only API versus Shared-memory API; hardware accelerated texture/surface I/O.</p>
+<p>Basic ingest/exgest, Register-only API versus Shared-memory API, hardware accelerated texture/surface I/O, and
+crop on ingest.</p>
 <ul class="simple">
 <li><p><strong>introduction_example.cu</strong>: Register-only API. Smallest complete NPPDx program and the best
 place to start (see <a class="reference internal" href="../get_started/introduction.html#intro"><span class="std std-ref">Image Processing Using NPPDx</span></a>). Ingest packed RGB24 into float registers, then exgest
-straight back to RGB24 – same packing format in and out. Shows how ingest and exgest are
+straight back to RGB24 (same packing format in and out). Shows how ingest and exgest are
 specified, how compile-time launch traits are queried, and how the kernel is launched.</p></li>
 <li><p><strong>introduction_example_shared_memory.cu</strong>: Shared-memory API. Same RGB24-to-RGB24 round trip
 through shared memory instead of registers. Builds a <code class="docutils literal notranslate"><span class="pre">shared_memory::TileStorage</span></code> for the
 tile and uses storage traits (<code class="docutils literal notranslate"><span class="pre">input_storage_of_t</span></code>, <code class="docutils literal notranslate"><span class="pre">compute_total_tile_storage</span></code>) to size
-it – the pattern every shared-memory example after this one builds on.</p></li>
+it. This is the pattern every shared-memory example after this one builds on.</p></li>
 <li><p><strong>texture_example.cu</strong>: hardware accelerated texture ingest and exgest for CUDA arrays instead of pitch-linear pointers. Two
 passes: texture ingest (<code class="docutils literal notranslate"><span class="pre">tex2D</span></code>) with pitch-linear pointer exgest, then pointer ingest with
 surface exgest (<code class="docutils literal notranslate"><span class="pre">surf2Dwrite</span></code>). Pattern for consuming or producing texture/surface buffers from
 graphics APIs and NVENC/NVDEC without an extra copy to pitch-linear memory.</p></li>
+<li><p><strong>crop_example.cu</strong>: Crop on ingest. The ingest description is
+<code class="docutils literal notranslate"><span class="pre">Ingest&lt;packing_format::rgb24,</span> <span class="pre">CoordMap&lt;&gt;&gt;</span></code> and its <code class="docutils literal notranslate"><span class="pre">execute</span></code> takes the source’s width and height
+followed by an <code class="docutils literal notranslate"><span class="pre">nppdx::region</span></code> in source pixels. The exgest and the launch grid use the region’s size. Register-only API, with a region inside the source at an unaligned offset.</p></li>
+<li><p><strong>crop_example_shared_memory.cu</strong>: Shared-memory API. Same crop through a shared-memory tile, with a
+region that runs past the source’s left and top edges, where the edge pixels replicate.</p></li>
 </ul>
 </section>
 <section id="color-conversion">
@@ -590,9 +644,15 @@ and 10-bit depth. Verifies that every output sample lands inside the target rang
 <ul class="simple">
 <li><p><strong>rgb_gamma_example.cu</strong>: Register-only API. Ingest RGB24, apply <code class="docutils literal notranslate"><span class="pre">gamma</span></code> forward and/or
 inverse (SDR, HLG, and PQ transfer functions) in place on the register tile, then exgest
-RGB24. Forward-plus-inverse pairs verify round-trip correctness; forward-only cases write
+RGB24. Forward-plus-inverse pairs verify round-trip correctness. Forward-only cases write
 result images for inspection. Smallest example of an in-place <code class="docutils literal notranslate"><span class="pre">Function&lt;function::gamma&gt;</span></code> on
 a register tile.</p></li>
+<li><p><strong>user_defined_pointwise_function_example.cu</strong>: Register-only API. Shows <code class="docutils literal notranslate"><span class="pre">function::pointwise</span></code>,
+which applies a user-provided callable to each element of the register tile. One kernel ingests RGB24,
+applies the built-in SDR <code class="docutils literal notranslate"><span class="pre">gamma</span></code> to one copy, and the same transfer function written as a lambda
+to another, then exgests both. The outputs must match. A second kernel passes a host-created
+<code class="docutils literal notranslate"><span class="pre">__host__</span> <span class="pre">__device__</span></code> lambda that inverts each sample (needs <code class="docutils literal notranslate"><span class="pre">--extended-lambda</span></code>) and compares the
+result against a CPU inversion.</p></li>
 </ul>
 </section>
 <section id="area-operation">
@@ -603,14 +663,17 @@ color conversion. These examples use the Shared-memory API, halos
 buffers so intermediate results stay on-chip without round-trips to global memory.</p>
 <ul class="simple">
 <li><p><strong>box_filter.cu</strong>: Area-process baseline. Ingest RGB24 with a halo into a shared-memory
-tile, apply a box blur, and exgest RGB24 – no other step between ingest and exgest. Shows
+tile, apply a box blur, and exgest RGB24 (no other step between ingest and exgest). Shows
 the Shared-memory API with one intermediate neighborhood step.</p></li>
 <li><p><strong>box_filter_fused_conversion.cu</strong>: Fuses that same box blur with an in-place RGB-to-YUV
 BT.601 <code class="docutils literal notranslate"><span class="pre">color_convert</span></code> before exgesting YUV422p. Canonical area-plus-pointwise fused
-kernel on the Shared-memory API, and the template the remaining three examples in this
+kernel on the Shared-memory API, and the template the other examples in this
 directory follow.</p></li>
 <li><p><strong>gaussian_blur_fused_conversion.cu</strong>: Same fused-kernel structure as
 <code class="docutils literal notranslate"><span class="pre">box_filter_fused_conversion</span></code>, with Gaussian blur in place of box blur.</p></li>
+<li><p><strong>gaussian_blur_fused_conversion_wide.cu</strong>: Same fused-kernel structure as
+<code class="docutils literal notranslate"><span class="pre">gaussian_blur_fused_conversion</span></code>, with <code class="docutils literal notranslate"><span class="pre">gaussian_tail_width::wide</span></code>: a 9x9-pixel kernel (halo 4 pixels)
+at sigma 2.0, whose normalized coefficients are also passed to NPP’s separable reference when it is available.</p></li>
 <li><p><strong>median_fused_conversion.cu</strong>: Same structure with a median filter.</p></li>
 <li><p><strong>sharpen_fused_conversion.cu</strong>: Same structure with a 3x3 additive Rosenfeld
 Laplacian-style sharpen.</p></li>
@@ -622,17 +685,51 @@ kernel includes a single neighborhood step.</p>
 <h2><code class="docutils literal notranslate"><span class="pre">04_resize/</span></code><a class="headerlink" href="#resize" title="Link to this heading">#</a></h2>
 <p>Resize with shared-memory tiles, halos, and output geometry different from input.</p>
 <ul class="simple">
-<li><p><strong>resize_example.cu</strong>: Resize only. Ingest RGB24 with a resize-dependent halo, perform the
-resize, and exgest RGB24 at the output width and height. Uses separate input, intermediate,
-and output <code class="docutils literal notranslate"><span class="pre">TileStorage</span></code> buffers (<code class="docutils literal notranslate"><span class="pre">slice_into_tile_storage</span></code>) so those buffers stay
-distinct. This example is a 2:1 downscale (312x376 to 156x188) with bilinear interpolation,
-validated against a CPU reference. Because <code class="docutils literal notranslate"><span class="pre">resize</span></code> changes output tile geometry, query the
-resize-related traits (for example <code class="docutils literal notranslate"><span class="pre">nppdx::output_storage_of_t&lt;Resize&gt;</span></code>) and set grid
-dimensions from the output size, not the input.</p></li>
+<li><p><strong>resize_example.cu</strong>: Resize only. Built with <code class="docutils literal notranslate"><span class="pre">pipeline_composer</span></code> (ingest, resize, exgest)
+and run stage by stage with <code class="docutils literal notranslate"><span class="pre">execute_pipeline_stage</span></code> on an arena from <code class="docutils literal notranslate"><span class="pre">make_pipeline_arena</span></code>.
+The shared-memory size, block size, and launch grid come from the composer
+(<code class="docutils literal notranslate"><span class="pre">shared_memory_size</span></code>, <code class="docutils literal notranslate"><span class="pre">suggested_block_dim</span></code>, <code class="docutils literal notranslate"><span class="pre">calculate_launch_grid_dim</span></code>), and the host
+prints whether the grid follows the input or the output geometry
+(<code class="docutils literal notranslate"><span class="pre">launch_uses_input_geometry</span></code>). This example is a 2:1 downscale (312x376 to 156x188) with
+bilinear interpolation, validated against a CPU reference.</p></li>
+<li><p><strong>exgest_resize_example.cu</strong>: Exgest with resize in a hand-written kernel. Ingest RGB24 once with a
+halo that covers both filter windows, then write 156x188 (2:1, Lanczos3) and 468x564 (2:3,
+bicubic) straight from the input tile. There is no output tile. The launch grid is the input
+tile grid. An exgest with resize that declares a temp buffer (<code class="docutils literal notranslate"><span class="pre">nppdx::temp_storage_of_t</span></code>) gets it after
+the tile in shared memory. The two run one after the other and share it.</p></li>
 <li><p><strong>fused_resize.cu</strong>: Fused kernel with resize. Ingest RGB24, box blur, a 2x upscale resize,
 and an in-place RGB-to-YUV BT.601 <code class="docutils literal notranslate"><span class="pre">color_convert</span></code>, then exgest YUV422p (312x376 to 624x752
-in the default configuration). Shows resize composed with area and pointwise steps the same
-way <code class="docutils literal notranslate"><span class="pre">03_area_operation/</span></code> fuses blur and color conversion.</p></li>
+in the default configuration). Built with <code class="docutils literal notranslate"><span class="pre">pipeline_composer</span></code> and run stage by stage with
+<code class="docutils literal notranslate"><span class="pre">execute_pipeline_stage</span></code>, like <code class="docutils literal notranslate"><span class="pre">resize_example</span></code>. Shows resize composed with area and
+pointwise steps the same way <code class="docutils literal notranslate"><span class="pre">03_area_operation/</span></code> fuses blur and color conversion.</p></li>
+</ul>
+</section>
+<section id="pipeline-composer">
+<h2><code class="docutils literal notranslate"><span class="pre">05_pipeline_composer/</span></code><a class="headerlink" href="#pipeline-composer" title="Link to this heading">#</a></h2>
+<p>Linear pipelines built with <code class="docutils literal notranslate"><span class="pre">pipeline_composer</span></code> and run with <code class="docutils literal notranslate"><span class="pre">execute_pipeline</span></code> on the
+Shared-memory API, plus a kernel with branches ordered by hand that still takes its types and storage
+from the composer. For stage-by-stage execution with <code class="docutils literal notranslate"><span class="pre">execute_pipeline_stage</span></code>, see
+<code class="docutils literal notranslate"><span class="pre">04_resize/resize_example.cu</span></code> and <code class="docutils literal notranslate"><span class="pre">04_resize/fused_resize.cu</span></code>.</p>
+<ul class="simple">
+<li><p><strong>crop_pipeline_example.cu</strong>: Crop through the composer. The ingest (<code class="docutils literal notranslate"><span class="pre">Ingest&lt;packing_format::rgb24,</span>
+<span class="pre">CoordMap&lt;&gt;&gt;</span></code>) reads a region of the source, given as <code class="docutils literal notranslate"><span class="pre">nppdx::pipeline_input</span> <span class="pre">{input,</span> <span class="pre">input_size,</span> <span class="pre">crop}</span></code>.
+Every later stage sees an image the size of the region (<code class="docutils literal notranslate"><span class="pre">selected_size()</span></code>), and the launch grid covers
+it. Pipeline: ingest, exgest with resize (2:1, Lanczos3), exgest, with two <code class="docutils literal notranslate"><span class="pre">pipeline_output</span></code> targets: the
+half-size image and the full-size region. The full-size output is verified against the region of the input.</p></li>
+<li><p><strong>execute_pipeline_example.cu</strong>: Smallest <code class="docutils literal notranslate"><span class="pre">execute_pipeline</span></code> example. Ingest RGB24, 3x3 box blur, 2:1 bilinear resize,
+exgest RGB24 (312x376 to 156x188). The kernel creates the arena with <code class="docutils literal notranslate"><span class="pre">make_pipeline_arena</span></code> and runs the
+whole pipeline in one <code class="docutils literal notranslate"><span class="pre">nppdx::execute_pipeline</span></code> call. The host takes the shared-memory size, block size,
+and launch grid from the composer (<code class="docutils literal notranslate"><span class="pre">shared_memory_size</span></code>, <code class="docutils literal notranslate"><span class="pre">suggested_block_dim</span></code>,
+<code class="docutils literal notranslate"><span class="pre">calculate_launch_grid_dim</span></code>).</p></li>
+<li><p><strong>multi_output_same_kernel_example.cu</strong>: One kernel, three outputs. Ingest and a 3x3 box blur form a
+common trunk in shared memory. From it the kernel writes a full-size SDR gamma image, a full-size HLG
+gamma image, and a 2:1 Lanczos3 downscale. Because <code class="docutils literal notranslate"><span class="pre">pipeline_composer</span></code> is linear, the branches are
+ordered by hand with three manually sliced <code class="docutils literal notranslate"><span class="pre">TileStorage</span></code> buffers
+(<code class="docutils literal notranslate"><span class="pre">slice_into_tile_storage</span></code>, <code class="docutils literal notranslate"><span class="pre">copy_tile_storage</span></code>). The composer supplies the execution types of the
+trunk and the resize branch (<code class="docutils literal notranslate"><span class="pre">pipeline_execution_t</span></code>) and the storage types
+(<code class="docutils literal notranslate"><span class="pre">pipeline_domain_storage_t</span></code>). The execution types of the full-size branches (both gammas and their
+exgest) are built by hand to reuse the trunk’s tile and halo. Since gamma is in-place, one extra copy
+of the blurred trunk output lets both gamma variants run.</p></li>
 </ul>
 </section>
 <section id="clang-ptx">
@@ -647,7 +744,7 @@ and launched from the host executable. Shows that NPPDx device code runs outside
 <p>Requires <code class="docutils literal notranslate"><span class="pre">NPPDX_BUILD_CLANG_PTX_EXAMPLES=ON</span></code>, Clang 21+ as <code class="docutils literal notranslate"><span class="pre">CMAKE_CXX_COMPILER</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">NPPDX_CLANG_PTX_COMPAT_INCLUDE_DIR</span></code>. Full configure steps are under Clang device
 compilation in <a class="reference internal" href="../get_started/installation.html#installation"><span class="std std-ref">Installation Guide</span></a>.</p>
-<p>Per-example walkthrough pages may be added later. Until then, use the sources above together with
+<p>Use the sources above together with
 <a class="reference internal" href="../get_started/introduction.html#intro"><span class="std std-ref">Image Processing Using NPPDx</span></a>, <a class="reference internal" href="../api/traits.html#traits-label"><span class="std std-ref">Traits</span></a>, <a class="reference internal" href="../api/operators.html#operators-label"><span class="std std-ref">Operators</span></a>, and <a class="reference internal" href="../api/processing_steps.html#processing-steps-label"><span class="std std-ref">Processing overview</span></a>.</p>
 </section>
 </section>
@@ -663,12 +760,12 @@ compilation in <a class="reference internal" href="../get_started/installation.h
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="../api/methods.html"
+       href="../api/pipeline_composer.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Execution Methods (Device API)</p>
+        <p class="prev-next-title">Pipeline Composer</p>
       </div>
     </a>
     <a class="right-next"
@@ -689,7 +786,7 @@ compilation in <a class="reference internal" href="../get_started/installation.h
 
 
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -707,6 +804,7 @@ compilation in <a class="reference internal" href="../get_started/installation.h
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fused-pointwise"><code class="docutils literal notranslate"><span class="pre">02_fused_pointwise/</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#area-operation"><code class="docutils literal notranslate"><span class="pre">03_area_operation/</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resize"><code class="docutils literal notranslate"><span class="pre">04_resize/</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-composer"><code class="docutils literal notranslate"><span class="pre">05_pipeline_composer/</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clang-ptx"><code class="docutils literal notranslate"><span class="pre">clang_ptx/</span></code></a></li>
 </ul>
   </nav></div>
@@ -726,8 +824,8 @@ compilation in <a class="reference internal" href="../get_started/installation.h
   
 
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
 
   <footer class="bd-footer">

@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 
 
@@ -28,29 +27,29 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
 
 
-    <script src="../_static/documentation_options.js?v=e5353d3f"></script>
+    <script src="../_static/documentation_options.js?v=1be0d999"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/methods';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.21.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/NPPDx/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -60,13 +59,14 @@
 
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Examples" href="../examples/index.html" />
+    <link rel="next" title="Pipeline Composer" href="pipeline_composer.html" />
     <link rel="prev" title="Traits" href="traits.html" />
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.2" />
+  <meta name="docsearch:version" content="0.2.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -119,7 +119,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -187,7 +187,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -198,15 +198,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -217,7 +217,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -226,7 +226,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -240,7 +240,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -310,15 +310,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -354,7 +354,8 @@
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="traits.html">Traits</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Execution Methods</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Execution Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pipeline_composer.html">Pipeline Composer</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul class="nav bd-sidenav">
@@ -404,7 +405,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Execution Methods (Device API)</span></li>
@@ -426,7 +427,7 @@
                   
   <section id="execution-methods-device-api">
 <span id="execution-methods-label"></span><h1>Execution Methods (Device API)<a class="headerlink" href="#execution-methods-device-api" title="Link to this heading">#</a></h1>
-<p>Each processing step – a composed operator expression such as <code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code> – exposes two
+<p>Each processing step (an operator expression such as <code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code>) exposes two
 surfaces:</p>
 <ul class="simple">
 <li><p><strong>Host-side launch traits</strong>: <code class="docutils literal notranslate"><span class="pre">block_dim</span></code>, <code class="docutils literal notranslate"><span class="pre">calculate_grid_dim</span></code>, <code class="docutils literal notranslate"><span class="pre">elements_per_thread</span></code>,
@@ -434,28 +435,28 @@ and related static members (see <a class="reference internal" href="traits.html#
 <li><p><strong>Device-side execution methods</strong>: <code class="docutils literal notranslate"><span class="pre">execute()</span></code> overloads called from CUDA device code.</p></li>
 </ul>
 <p>This page catalogs the device API: how to invoke <code class="docutils literal notranslate"><span class="pre">execute()</span></code> inside a kernel. Terminology
-(operator, compose, steps, fused kernel) is defined in <a class="reference internal" href="../get_started/introduction.html#terminology"><span class="std std-ref">Terminology</span></a>. For operator configuration, see
+(processing step, fused kernel) is defined in <a class="reference internal" href="../get_started/introduction.html#terminology"><span class="std std-ref">Terminology</span></a>. For operator configuration, see
 <a class="reference internal" href="operators.html#operators-label"><span class="std std-ref">Operators</span></a>.</p>
 <section id="calling-execute">
 <h2>Calling <code class="docutils literal notranslate"><span class="pre">execute()</span></code><a class="headerlink" href="#calling-execute" title="Link to this heading">#</a></h2>
-<p>Combine operators with <code class="docutils literal notranslate"><span class="pre">+</span></code> to form a complete expression for one processing step – for example
+<p>Combine operators with <code class="docutils literal notranslate"><span class="pre">+</span></code> to form a complete expression for one processing step, for example
 <code class="docutils literal notranslate"><span class="pre">IngestOperation</span></code>, or a <code class="docutils literal notranslate"><span class="pre">Function&lt;...&gt;</span></code> step between ingest and exgest. The expression must
 include <code class="docutils literal notranslate"><span class="pre">SM</span></code>, <code class="docutils literal notranslate"><span class="pre">Block()</span></code>, and either <code class="docutils literal notranslate"><span class="pre">Function&lt;...&gt;</span></code> with its parameter
-operator or <code class="docutils literal notranslate"><span class="pre">InputOutput</span></code> with the matching format operator. Use <code class="docutils literal notranslate"><span class="pre">BlockDim&lt;...&gt;</span></code> to set the
+operator (<code class="docutils literal notranslate"><span class="pre">function::pointwise</span></code> has none) or <code class="docutils literal notranslate"><span class="pre">InputOutput</span></code> with the matching format operator. Use <code class="docutils literal notranslate"><span class="pre">BlockDim&lt;...&gt;</span></code> to set the
 CUDA thread-block size (NPPDx uses 1D thread indexing: <code class="docutils literal notranslate"><span class="pre">Y</span></code> and <code class="docutils literal notranslate"><span class="pre">Z</span></code> must be <code class="docutils literal notranslate"><span class="pre">1</span></code>).
 In device code, default-construct that type and call <code class="docutils literal notranslate"><span class="pre">execute()</span></code>:</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">IngestOp</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">tile_data</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
 </pre></div>
 </div>
 <p>The example below fuses three processing steps into a fused kernel:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">Ingest</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">Convert</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">Exgest</span><span class="o">&gt;</span>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">IngestOp</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">ConvertOp</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">ExgestOp</span><span class="o">&gt;</span>
 <span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">convert_kernel</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">output</span><span class="p">,</span>
 <span class="w">                               </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">height</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">tile_data</span><span class="p">[</span><span class="n">Ingest</span><span class="o">::</span><span class="n">elements_per_thread</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">tile_data</span><span class="p">[</span><span class="n">IngestOp</span><span class="o">::</span><span class="n">elements_per_thread</span><span class="p">];</span>
 
-<span class="w">    </span><span class="n">Ingest</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">tile_data</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
-<span class="w">    </span><span class="n">Convert</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">tile_data</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
-<span class="w">    </span><span class="n">Exgest</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">tile_data</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="w">    </span><span class="n">IngestOp</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">tile_data</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="w">    </span><span class="n">ConvertOp</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">tile_data</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="w">    </span><span class="n">ExgestOp</span><span class="p">().</span><span class="n">execute</span><span class="p">(</span><span class="n">tile_data</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
 <span class="p">}</span>
 </pre></div>
 </div>
@@ -463,17 +464,17 @@ In device code, default-construct that type and call <code class="docutils liter
 <section id="common-arguments">
 <h2>Common arguments<a class="headerlink" href="#common-arguments" title="Link to this heading">#</a></h2>
 <p>Every <code class="docutils literal notranslate"><span class="pre">execute()</span></code> overload takes the full image <code class="docutils literal notranslate"><span class="pre">width</span></code> and <code class="docutils literal notranslate"><span class="pre">height</span></code> (in pixels), not
-just the nominal tile size. NPPDx maps CUDA blocks to tiles internally.</p>
-<p>Launch configuration is computed on the host from a processing step such as <code class="docutils literal notranslate"><span class="pre">Ingest</span></code>:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">dim3</span><span class="w"> </span><span class="n">grid</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">Ingest</span><span class="o">::</span><span class="n">calculate_grid_dim</span><span class="p">(</span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
-<span class="n">dim3</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Ingest</span><span class="o">::</span><span class="n">block_dim</span><span class="p">;</span>
-<span class="n">convert_kernel</span><span class="o">&lt;</span><span class="n">Ingest</span><span class="p">,</span><span class="w"> </span><span class="n">Convert</span><span class="p">,</span><span class="w"> </span><span class="n">Exgest</span><span class="o">&gt;</span>
+the nominal tile size. NPPDx maps CUDA blocks to tiles internally.</p>
+<p>Launch configuration is computed on the host from a processing step such as <code class="docutils literal notranslate"><span class="pre">IngestOp</span></code>:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">dim3</span><span class="w"> </span><span class="n">grid</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">IngestOp</span><span class="o">::</span><span class="n">calculate_grid_dim</span><span class="p">(</span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="n">dim3</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IngestOp</span><span class="o">::</span><span class="n">block_dim</span><span class="p">;</span>
+<span class="n">convert_kernel</span><span class="o">&lt;</span><span class="n">IngestOp</span><span class="p">,</span><span class="w"> </span><span class="n">ConvertOp</span><span class="p">,</span><span class="w"> </span><span class="n">ExgestOp</span><span class="o">&gt;</span>
 <span class="w">    </span><span class="o">&lt;&lt;&lt;</span><span class="n">grid</span><span class="p">,</span><span class="w"> </span><span class="n">block</span><span class="o">&gt;&gt;&gt;</span><span class="p">(</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
 </pre></div>
 </div>
 </section>
 <section id="register-only-api-execute-overloads">
-<h2>Register-only API <code class="docutils literal notranslate"><span class="pre">execute</span></code> overloads<a class="headerlink" href="#register-only-api-execute-overloads" title="Link to this heading">#</a></h2>
+<span id="register-only-execute-label"></span><h2>Register-only API <code class="docutils literal notranslate"><span class="pre">execute</span></code> overloads<a class="headerlink" href="#register-only-api-execute-overloads" title="Link to this heading">#</a></h2>
 <p>Use the Register-only API for the simplest ingest <span class="math notranslate nohighlight">\(\rightarrow\)</span> pointwise work <span class="math notranslate nohighlight">\(\rightarrow\)</span> exgest into a fused kernel.
 Size intermediate buffers with <code class="docutils literal notranslate"><span class="pre">Op::elements_per_thread</span></code> (typically <code class="docutils literal notranslate"><span class="pre">float</span></code> values).</p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -487,37 +488,81 @@ Size intermediate buffers with <code class="docutils literal notranslate"><span 
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Function&lt;...&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Function&lt;...&gt;</span></code> (color convert, color remap, gamma, affine channel map)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">execute(processing_type*</span> <span class="pre">data,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Ingest</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Function&lt;function::pointwise&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(processing_type*</span> <span class="pre">data,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height,</span> <span class="pre">const</span> <span class="pre">Functor&amp;</span> <span class="pre">fn)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Ingest</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">InputType*</span> <span class="pre">input,</span> <span class="pre">OutputType*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Ingest (planar)</p></td>
+<tr class="row-odd"><td><p>Ingest (planar)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">ImageLayout&lt;InputType,</span> <span class="pre">PlaneCount&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">OutputType*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Exgest</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">InputType*</span> <span class="pre">input,</span> <span class="pre">OutputType*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+<tr class="row-even"><td><p>Ingest (texture)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(TexObjT</span> <span class="pre">input,</span> <span class="pre">processing_type*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Exgest (planar)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">execute(InputType*</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">ImageLayout&lt;OutputType,</span> <span class="pre">PlaneCount&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+<tr class="row-odd"><td><p>Ingest (texture, planes)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TexObjPlanes&lt;NumPlanes&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">processing_type*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Ingest (crop)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">InputType*</span> <span class="pre">input,</span> <span class="pre">OutputType*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height,</span> <span class="pre">const</span> <span class="pre">region&amp;</span> <span class="pre">crop)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Ingest (crop, planar)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">ImageLayout&lt;InputType,</span> <span class="pre">PlaneCount&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">OutputType*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height,</span> <span class="pre">const</span> <span class="pre">region&amp;</span> <span class="pre">crop)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Exgest</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">InputType*</span> <span class="pre">input,</span> <span class="pre">OutputType*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Exgest (planar)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(InputType*</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">ImageLayout&lt;OutputType,</span> <span class="pre">PlaneCount&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Exgest (surface)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(processing_type*</span> <span class="pre">input,</span> <span class="pre">SurfObjT</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Exgest (multi-plane surface)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(processing_type*</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">SurfObjPlanes&lt;NumPlanes&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>With the Register-only API, <code class="docutils literal notranslate"><span class="pre">processing_type</span></code> is <code class="docutils literal notranslate"><span class="pre">float</span></code>. Function steps read and write the
-same register tile in place. Ingest writes the internal tile representation; exgest reads it
+same register tile in place. Ingest writes the internal tile representation. Exgest reads it
 and packs output.</p>
+<p><code class="docutils literal notranslate"><span class="pre">InputType</span></code> and <code class="docutils literal notranslate"><span class="pre">OutputType</span></code> are <code class="docutils literal notranslate"><span class="pre">uint8_t</span></code>: global memory is passed as bytes, so 16-bit data is passed as
+<code class="docutils literal notranslate"><span class="pre">reinterpret_cast&lt;const</span> <span class="pre">uint8_t*&gt;</span></code>.</p>
+<p>A pointwise <code class="docutils literal notranslate"><span class="pre">Function</span></code> step takes a callable <code class="docutils literal notranslate"><span class="pre">fn</span></code> (type <code class="docutils literal notranslate"><span class="pre">Functor</span></code>) as its last argument. The requirements on
+<code class="docutils literal notranslate"><span class="pre">fn</span></code> are described under <a class="reference internal" href="processing_steps_pointwise.html#pointwise-function-step"><span class="std std-ref">user-defined pointwise function</span></a>.</p>
+<p>A <a class="reference internal" href="processing_steps_io.html#crop-ingest-step"><span class="std std-ref">cropping ingest</span></a> (an ingest configured with <code class="docutils literal notranslate"><span class="pre">CoordMap</span></code>) takes the <code class="docutils literal notranslate"><span class="pre">nppdx::region</span></code> to read as its last argument.
+<code class="docutils literal notranslate"><span class="pre">width</span></code> and <code class="docutils literal notranslate"><span class="pre">height</span></code> still describe the full source image. The steps after the ingest operate on an image of the
+region’s size. A plain ingest rejects these overloads at compile time. Texture inputs (<code class="docutils literal notranslate"><span class="pre">TexObjT</span></code> and
+<code class="docutils literal notranslate"><span class="pre">TexObjPlanes</span></code>) have crop overloads with the same trailing argument.</p>
+<p>Every exgest <code class="docutils literal notranslate"><span class="pre">execute</span></code> overload, and every <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> overload (shared memory only), takes an optional trailing <a class="reference internal" href="processing_steps_io.html#exgest-alpha"><span class="std std-ref">alpha</span></a>:
+the value written to every pixel of a format with an alpha channel, such as <code class="docutils literal notranslate"><span class="pre">rgba</span></code>, in the output’s sample range. It
+saturates like the other channels, and a NaN alpha writes 0 (transparent). Without it, exgest writes
+<code class="docutils literal notranslate"><span class="pre">nppdx::alpha_max(depth)</span></code>, the opaque value of the output bit depth. <code class="docutils literal notranslate"><span class="pre">nppdx::alpha_min(depth)</span></code> is the transparent
+one. Formats without an alpha channel ignore it.
+A pipeline built with the <a class="reference internal" href="pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a> takes it per output, as <code class="docutils literal notranslate"><span class="pre">pipeline_output</span> <span class="pre">{data,</span> <span class="pre">size,</span> <span class="pre">alpha}</span></code>, or for a single output as
+<code class="docutils literal notranslate"><span class="pre">execute_pipeline&lt;Pipeline&gt;(arena,</span> <span class="pre">input,</span> <span class="pre">output,</span> <span class="pre">input_size,</span> <span class="pre">output_size,</span> <span class="pre">alpha)</span></code>.</p>
 </section>
 <section id="shared-memory-execute-overloads">
-<h2>Shared-memory <code class="docutils literal notranslate"><span class="pre">execute</span></code> overloads<a class="headerlink" href="#shared-memory-execute-overloads" title="Link to this heading">#</a></h2>
+<span id="shared-memory-execute-label"></span><h2>Shared-memory <code class="docutils literal notranslate"><span class="pre">execute</span></code> overloads<a class="headerlink" href="#shared-memory-execute-overloads" title="Link to this heading">#</a></h2>
 <p>Use the <code class="docutils literal notranslate"><span class="pre">shared_memory</span></code> API for neighborhood steps (blur, median, resize, and
 similar) in fused kernels that keep the working tile in shared memory. Query storage types
 with <code class="docutils literal notranslate"><span class="pre">input_storage_of_t</span></code>, <code class="docutils literal notranslate"><span class="pre">output_storage_of_t</span></code>, and <code class="docutils literal notranslate"><span class="pre">temp_storage_of_t</span></code> (see
-<a class="reference internal" href="traits.html#traits-storage"><span class="std std-ref">Shared-memory storage traits</span></a>). When one step’s layout covers the allocation, pass
-<code class="docutils literal notranslate"><span class="pre">Op::shared_memory_size</span></code> to the launch; when carving multiple tile buffers from one
+<a class="reference internal" href="traits.html#traits-storage"><span class="std std-ref">Storage Traits</span></a>). When one step’s layout covers the allocation, pass
+<code class="docutils literal notranslate"><span class="pre">Op::shared_memory_size</span></code> to the launch. When carving multiple tile buffers from one
 <code class="docutils literal notranslate"><span class="pre">extern</span> <span class="pre">__shared__</span></code> allocation, use <code class="docutils literal notranslate"><span class="pre">shared_memory::compute_total_tile_storage</span></code>. See
-<code class="docutils literal notranslate"><span class="pre">00_introduction/introduction_example_shared_memory.cu</span></code> and <code class="docutils literal notranslate"><span class="pre">03_area_operation/box_filter.cu</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">00_introduction/introduction_example_shared_memory.cu</span></code> and <code class="docutils literal notranslate"><span class="pre">03_area_operation/box_filter_fused_conversion.cu</span></code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">extern</span> <span class="pre">__shared__</span></code> buffer used for these tiles must be aligned to 16 bytes. Declare it with
+<code class="docutils literal notranslate"><span class="pre">__align__(16)</span></code>:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">extern</span><span class="w"> </span><span class="n">__shared__</span><span class="w"> </span><span class="nf">__align__</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">smem</span><span class="p">[];</span>
+</pre></div>
+</div>
+</div>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 22.0%" />
@@ -530,47 +575,90 @@ with <code class="docutils literal notranslate"><span class="pre">input_storage_
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Ingest</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">InputType*</span> <span class="pre">input,</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output_channels,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">InputType*</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output_channels,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Ingest (planar)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">ImageLayout&lt;...&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output_channels,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">ImageLayout&lt;...&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output_channels,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Ingest (texture)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(TexObjT</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output_channels,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Ingest (texture, planes)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TexObjPlanes&lt;NumPlanes&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output_channels,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Ingest (crop)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">InputType*</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output_channels,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height,</span> <span class="pre">const</span> <span class="pre">region&amp;</span> <span class="pre">crop)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Ingest (crop, planar)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">ImageLayout&lt;...&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output_channels,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height,</span> <span class="pre">const</span> <span class="pre">region&amp;</span> <span class="pre">crop)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Exgest</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input_channels,</span> <span class="pre">OutputType*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input_channels,</span> <span class="pre">OutputType*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Exgest (planar)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input_channels,</span> <span class="pre">const</span> <span class="pre">ImageLayout&lt;...&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input_channels,</span> <span class="pre">const</span> <span class="pre">ImageLayout&lt;...&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Exgest (surface)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input_channels,</span> <span class="pre">SurfObjT</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Exgest (multi-plane surface)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input_channels,</span> <span class="pre">const</span> <span class="pre">SurfObjPlanes&lt;NumPlanes&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input_channels,</span> <span class="pre">OutputType*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height,</span> <span class="pre">int</span> <span class="pre">out_width,</span> <span class="pre">int</span> <span class="pre">out_height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> (planar)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input_channels,</span> <span class="pre">const</span> <span class="pre">ImageLayout&lt;...&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height,</span> <span class="pre">int</span> <span class="pre">out_width,</span> <span class="pre">int</span> <span class="pre">out_height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> (with temp buffer)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input_channels,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">temp_channels,</span> <span class="pre">OutputType*</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height,</span> <span class="pre">int</span> <span class="pre">out_width,</span> <span class="pre">int</span> <span class="pre">out_height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> (with temp buffer, planar)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input_channels,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">temp_channels,</span> <span class="pre">const</span> <span class="pre">ImageLayout&lt;...&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height,</span> <span class="pre">int</span> <span class="pre">out_width,</span> <span class="pre">int</span> <span class="pre">out_height[,</span> <span class="pre">float</span> <span class="pre">alpha])</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Function&lt;...&gt;</span></code> (in-place)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">execute(TileStorage&lt;...&gt;&amp;</span> <span class="pre">channels,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">channels,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Function&lt;...&gt;</span></code> (out-of-place)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Function&lt;...&gt;</span></code> (with intermediate)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">intermediate,</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">intermediate,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Function&lt;function::pointwise&gt;</span></code> (in-place)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">channels,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height,</span> <span class="pre">const</span> <span class="pre">Functor&amp;</span> <span class="pre">fn)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Function&lt;function::pointwise&gt;</span></code> (out-of-place)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">execute(const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">input,</span> <span class="pre">const</span> <span class="pre">TileStorage&lt;...&gt;&amp;</span> <span class="pre">output,</span> <span class="pre">int</span> <span class="pre">width,</span> <span class="pre">int</span> <span class="pre">height,</span> <span class="pre">const</span> <span class="pre">Functor&amp;</span> <span class="pre">fn)</span></code></p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>The three-tile overload supports steps such as resize that need a separate
-temporary tile. Pointwise and many neighborhood steps use the in-place or two-tile forms.</p>
+temp buffer. It exists only when the step declares a temp buffer, and the temp buffer argument must be
+<code class="docutils literal notranslate"><span class="pre">temp_storage_of_t&lt;Description&gt;</span></code>. The built-in pointwise steps are in-place only, the user-defined pointwise step takes the in-place or two-tile form,
+the neighborhood steps use the two-tile form, and Resize is the only
+step with the three-tile form.</p>
 </section>
 <section id="device-api-rules">
 <h2>Device API rules<a class="headerlink" href="#device-api-rules" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><strong>Compile-time dispatch</strong>: each overload is enabled only for the matching processing step
-(<code class="docutils literal notranslate"><span class="pre">static_assert</span></code> rejects ingest signatures on function-only types, and vice versa).</p></li>
+(ingest signatures on function-only types are rejected at compile time, and vice versa).</p></li>
 <li><p><strong>Fused kernels</strong>: one <code class="docutils literal notranslate"><span class="pre">__global__</span></code> function fuses a kernel by chaining <code class="docutils literal notranslate"><span class="pre">execute()</span></code>
 calls in the sequence order. A fused kernel may include multiple ingest or exgest steps. Register-only API
-passes the same register tile between calls; Shared-memory API passes <code class="docutils literal notranslate"><span class="pre">TileStorage</span></code>
+passes the same register tile between calls. Shared-memory API passes <code class="docutils literal notranslate"><span class="pre">TileStorage</span></code>
 references.</p></li>
-<li><p><strong>Synchronization</strong>: execute() inserts <code class="docutils literal notranslate"><span class="pre">__syncthreads()</span></code> between shared-memory steps.</p></li>
-<li><p><strong>Halo and bounds</strong>: ingest loads the extended tile;
-function steps consume their local halo without reimplementing image boundaries. See
-<a class="reference internal" href="traits.html#traits-halos"><span class="std std-ref">Halos and step order</span></a> and <a class="reference internal" href="../get_started/performance.html#performance"><span class="std std-ref">Achieving High Performance</span></a>.</p></li>
-<li><p><strong>Matching processing steps</strong>: every <code class="docutils literal notranslate"><span class="pre">+</span></code> expression in a fused kernel must agree on
-<code class="docutils literal notranslate"><span class="pre">TileSize</span></code>, block layout, and <code class="docutils literal notranslate"><span class="pre">SM</span></code> architecture (see <a class="reference internal" href="../get_started/introduction.html#intro"><span class="std std-ref">Image Processing Using NPPDx</span></a>).</p></li>
+<li><p><strong>Synchronization</strong>: shared-memory ingest, function, and <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code> steps end with <code class="docutils literal notranslate"><span class="pre">__syncthreads()</span></code>. Exgest
+does not, so a step that overwrites a tile an exgest has read needs its own barrier.</p></li>
+<li><p><strong>Halo and bounds</strong>: ingest loads the extended tile.
+Function steps consume their local halo without reimplementing image boundaries. See
+<a class="reference internal" href="traits.html#traits-halos"><span class="std std-ref">Halo Traits</span></a> and <a class="reference internal" href="../get_started/performance.html#performance"><span class="std std-ref">Achieving High Performance</span></a>.</p></li>
+<li><p><strong>Matching processing steps</strong>: the steps of a fused kernel must agree on <code class="docutils literal notranslate"><span class="pre">SM</span></code> and on the tile size. Steps after a
+<code class="docutils literal notranslate"><span class="pre">Resize</span></code> work on the resized tile.</p></li>
+<li><p><strong>Block size</strong>: with the Register-only API, each thread holds one cell of the tile, so the kernel launches with at
+least as many threads as the tile has cells, which the default <code class="docutils literal notranslate"><span class="pre">block_dim</span></code> provides. With the Shared-memory API, the steps work
+with any block size.</p></li>
 </ul>
 </section>
 <section id="see-also">
@@ -579,6 +667,7 @@ function steps consume their local halo without reimplementing image boundaries.
 <li><p><a class="reference internal" href="traits.html#traits-label"><span class="std std-ref">Traits</span></a>: compile-time traits and host launch metadata.</p></li>
 <li><p><a class="reference internal" href="operators.html#operators-label"><span class="std std-ref">Operators</span></a>: operators that select which <code class="docutils literal notranslate"><span class="pre">execute</span></code> overload applies.</p></li>
 <li><p><a class="reference internal" href="processing_steps.html#processing-steps-label"><span class="std std-ref">Processing overview</span></a>: ingest, exgest, pointwise, and area step descriptions.</p></li>
+<li><p><a class="reference internal" href="pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a>: building a fused kernel from a list of steps.</p></li>
 <li><p><a class="reference internal" href="../get_started/introduction.html#intro"><span class="std std-ref">Image Processing Using NPPDx</span></a>: introduction examples and shared-memory tile setup.</p></li>
 </ul>
 </section>
@@ -604,11 +693,11 @@ function steps consume their local halo without reimplementing image boundaries.
       </div>
     </a>
     <a class="right-next"
-       href="../examples/index.html"
+       href="pipeline_composer.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Examples</p>
+        <p class="prev-next-title">Pipeline Composer</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -621,7 +710,7 @@ function steps consume their local halo without reimplementing image boundaries.
 
 
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -657,8 +746,8 @@ function steps consume their local halo without reimplementing image boundaries.
   
 
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
 
   <footer class="bd-footer">

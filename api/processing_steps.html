@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 
 
@@ -28,28 +27,28 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
 
 
-    <script src="../_static/documentation_options.js?v=e5353d3f"></script>
+    <script src="../_static/documentation_options.js?v=1be0d999"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/processing_steps';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.21.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/NPPDx/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -64,8 +63,9 @@
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.2" />
+  <meta name="docsearch:version" content="0.2.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -118,7 +118,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -186,7 +186,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -197,15 +197,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -216,7 +216,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -235,7 +235,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -305,15 +305,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -342,7 +342,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="operators.html">Operators</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">Processing overview</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Processing overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="processing_steps_io.html">I/O steps</a></li>
 <li class="toctree-l2"><a class="reference internal" href="processing_steps_pointwise.html">Pointwise processing steps</a></li>
 <li class="toctree-l2"><a class="reference internal" href="processing_steps_area.html">Area processing steps</a></li>
@@ -350,6 +350,7 @@
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="traits.html">Traits</a></li>
 <li class="toctree-l1"><a class="reference internal" href="methods.html">Execution Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pipeline_composer.html">Pipeline Composer</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul class="nav bd-sidenav">
@@ -399,7 +400,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -425,7 +426,7 @@
   <section id="processing-overview">
 <span id="processing-steps-label"></span><h1>Processing overview<a class="headerlink" href="#processing-overview" title="Link to this heading">#</a></h1>
 <p>A processing step is one stage in a fused kernel: ingest or exgest, a pointwise transform,
-or an area (neighborhood) step. Compose each step from MathDx <a class="reference internal" href="operators.html#operators-label"><span class="std std-ref">operators</span></a>
+or an area (neighborhood) step. Define each step by combining MathDx <a class="reference internal" href="operators.html#operators-label"><span class="std std-ref">operators</span></a>
 with <code class="docutils literal notranslate"><span class="pre">+</span></code>, then call <code class="docutils literal notranslate"><span class="pre">execute()</span></code> in sequence inside a user <code class="docutils literal notranslate"><span class="pre">__global__</span></code> function.</p>
 <p>This section describes the steps available in the current release. Operator catalogs and
 completeness rules remain on <a class="reference internal" href="operators.html#operators-label"><span class="std std-ref">Operators</span></a>.</p>
@@ -435,14 +436,18 @@ completeness rules remain on <a class="reference internal" href="operators.html#
 <li><p><a class="reference internal" href="processing_steps_io.html#processing-steps-io"><span class="std std-ref">I/O steps</span></a></p>
 <ul>
 <li><p><a class="reference internal" href="processing_steps_io.html#ingest-step"><span class="std std-ref">Ingest</span></a> (<code class="docutils literal notranslate"><span class="pre">input_output_direction::ingest</span></code>)</p></li>
+<li><p><a class="reference internal" href="processing_steps_io.html#crop-ingest-step"><span class="std std-ref">Crop at ingest</span></a> (<code class="docutils literal notranslate"><span class="pre">Ingest</span></code> with <code class="docutils literal notranslate"><span class="pre">CoordMap</span></code>)</p></li>
 <li><p><a class="reference internal" href="processing_steps_io.html#exgest-step"><span class="std std-ref">Exgest</span></a> (<code class="docutils literal notranslate"><span class="pre">input_output_direction::exgest</span></code>)</p></li>
+<li><p><a class="reference internal" href="processing_steps_io.html#exgest-resize-step"><span class="std std-ref">Exgest with resize</span></a> (<code class="docutils literal notranslate"><span class="pre">input_output_direction::exgest_resize</span></code>)</p></li>
 </ul>
 </li>
 <li><p><a class="reference internal" href="processing_steps_pointwise.html#processing-steps-pointwise"><span class="std std-ref">Pointwise processing steps</span></a></p>
 <ul>
+<li><p><a class="reference internal" href="processing_steps_pointwise.html#color-remap-step"><span class="std std-ref">Color remap</span></a> (<code class="docutils literal notranslate"><span class="pre">function::color_remap</span></code>)</p></li>
 <li><p><a class="reference internal" href="processing_steps_pointwise.html#color-convert-step"><span class="std std-ref">Color convert</span></a> (<code class="docutils literal notranslate"><span class="pre">function::color_convert</span></code>)</p></li>
 <li><p><a class="reference internal" href="processing_steps_pointwise.html#gamma-step"><span class="std std-ref">Gamma</span></a> (<code class="docutils literal notranslate"><span class="pre">function::gamma</span></code>)</p></li>
 <li><p><a class="reference internal" href="processing_steps_pointwise.html#affine-channel-map-step"><span class="std std-ref">Affine channel map</span></a> (<code class="docutils literal notranslate"><span class="pre">function::affine_channel_map</span></code>)</p></li>
+<li><p><a class="reference internal" href="processing_steps_pointwise.html#pointwise-function-step"><span class="std std-ref">User-defined pointwise function</span></a> (<code class="docutils literal notranslate"><span class="pre">function::pointwise</span></code>)</p></li>
 </ul>
 </li>
 <li><p><a class="reference internal" href="processing_steps_area.html#processing-steps-area"><span class="std std-ref">Area processing steps</span></a></p>
@@ -454,11 +459,12 @@ completeness rules remain on <a class="reference internal" href="operators.html#
 <li><p><a class="reference internal" href="processing_steps_area.html#resize-operator"><span class="std std-ref">Resize</span></a> (<code class="docutils literal notranslate"><span class="pre">function::resize</span></code>)</p></li>
 </ul>
 </li>
+<li><p><a class="reference internal" href="pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a>: builds a multi-stage fused kernel from a list of steps</p></li>
 </ul>
 </aside>
-<p>A fused kernel always includes ingest and exgest, and may include any mix of pointwise and
-area steps between them. When any step needs a halo, the whole fused kernel uses the
-<a class="reference internal" href="../get_started/introduction.html#shared-memory-tiles"><span class="std std-ref">Shared-memory API</span></a>; otherwise the
+<p>A fused kernel usually includes ingest and exgest, and may include any mix of pointwise and
+area steps between them. When the kernel contains any area step (including <code class="docutils literal notranslate"><span class="pre">Resize</span></code>), the whole fused kernel uses the
+<a class="reference internal" href="../get_started/introduction.html#shared-memory-tiles"><span class="std std-ref">Shared-memory API</span></a>. Otherwise, the
 <a class="reference internal" href="../get_started/introduction.html#register-only-api"><span class="std std-ref">Register-only API</span></a> is available. See <a class="reference internal" href="../get_started/introduction.html#intro"><span class="std std-ref">Image Processing Using NPPDx</span></a> for walkthroughs
 and <a class="reference internal" href="../get_started/performance.html#performance"><span class="std std-ref">Achieving High Performance</span></a> for fusion and tile-size guidance.</p>
 <p>As these pointwise and area processing steps are fused in the middle of the kernel,
@@ -519,8 +525,8 @@ risking significant changes to the rest of the library, or to an already existin
   
 
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
 
   <footer class="bd-footer">

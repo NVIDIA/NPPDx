@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 
 
@@ -28,28 +27,28 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
 
 
-    <script src="../_static/documentation_options.js?v=e5353d3f"></script>
+    <script src="../_static/documentation_options.js?v=1be0d999"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'get_started/requirement';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.21.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/NPPDx/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -64,8 +63,9 @@
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.2" />
+  <meta name="docsearch:version" content="0.2.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -118,7 +118,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -186,7 +186,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -197,15 +197,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -216,7 +216,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -225,7 +225,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -239,7 +239,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -309,15 +309,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -338,7 +338,7 @@
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Requirements and Functionality</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Requirements and Functionality</a></li>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introduction.html">Using NPPDx</a></li>
 <li class="toctree-l1"><a class="reference internal" href="performance.html">Achieving High Performance</a></li>
@@ -354,6 +354,7 @@
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../api/traits.html">Traits</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api/methods.html">Execution Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/pipeline_composer.html">Pipeline Composer</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul class="nav bd-sidenav">
@@ -403,7 +404,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Requirements and Functionality</span></li>
@@ -430,14 +431,13 @@
 <li><p><strong>CUDA Toolkit</strong>: 13.0 or newer</p></li>
 <li><p><strong>CUDA compiler</strong>: C++17 required</p></li>
 <li><p><strong>Host Compiler</strong>: C++17 required</p></li>
-<li><p><strong>CMake</strong> (Optional): 3.30 or newer – to build the shipped examples or consume the
-CMake package; not required for a manual <code class="docutils literal notranslate"><span class="pre">nvcc</span> <span class="pre">-I</span></code> build</p></li>
+<li><p><strong>CMake</strong> (Optional): 3.30 or newer (to build the shipped examples or consume the
+CMake package), not required for a manual <code class="docutils literal notranslate"><span class="pre">nvcc</span> <span class="pre">-I</span></code> build</p></li>
 </ul>
 <section id="supported-hardware-and-platforms">
 <h2>Supported Hardware and Platforms<a class="headerlink" href="#supported-hardware-and-platforms" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>CPU architecture</strong>: <code class="docutils literal notranslate"><span class="pre">x86_64</span></code> on Linux or <code class="docutils literal notranslate"><span class="pre">x64</span></code> on Windows. aarch64 is not
-officially supported.</p></li>
+<li><p><strong>CPU architecture</strong>: <code class="docutils literal notranslate"><span class="pre">x86_64</span></code> and <code class="docutils literal notranslate"><span class="pre">aarch64</span></code> on Linux or <code class="docutils literal notranslate"><span class="pre">x64</span></code> on Windows.</p></li>
 <li><p><strong>NVIDIA GPU architectures</strong>: <code class="docutils literal notranslate"><span class="pre">sm_75</span></code> (Turing) or newer.</p></li>
 </ul>
 </section>
@@ -450,10 +450,20 @@ officially supported.</p></li>
 </ul>
 <p><strong>Host / C++ compilers</strong> (C++17 required):</p>
 <ul class="simple">
-<li><p><strong>GCC 10</strong> or newer on Linux</p></li>
+<li><p><strong>GCC 8</strong> or newer (GCC 10+ recommended)</p></li>
 <li><p><strong>Clang 15</strong> or newer when using Clang as the host compiler on Linux</p></li>
 <li><p><strong>MSVC 1944</strong> or newer with Visual Studio 2022 on Windows</p></li>
 </ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>We recommend using GCC 10+ as the host compiler, and NVCC shipped with the latest
+<a class="reference external" href="https://developer.nvidia.com/cuda/toolkit">CUDA Toolkit</a> as the CUDA compiler.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>NPPDx emits errors for unsupported versions of compilers, which can be silenced by defining <code class="docutils literal notranslate"><span class="pre">NPPDX_IGNORE_DEPRECATED_COMPILER</span></code>
+during compilation. NPPDx is not guaranteed to work with versions of compilers that are not supported in NPPDx.</p>
+</div>
 </section>
 <section id="dependencies">
 <h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading">#</a></h2>
@@ -497,15 +507,45 @@ that can use the hardware accelerated (CUDA array) texture and surface path.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">rgb48le</span></code></p></td>
 <td></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bgr24</span></code></p></td>
+<td><p>8-bit packed BGR (B, G, R byte order)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bgr24</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rgba</span></code></p></td>
+<td><p>8-bit R, G, B, A bytes: ingest ignores A, exgest writes <code class="docutils literal notranslate"><span class="pre">alpha</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rgba</span></code></p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bgra</span></code></p></td>
+<td><p>8-bit B, G, R, A bytes, alpha as for <code class="docutils literal notranslate"><span class="pre">rgba</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bgra</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">argb</span></code></p></td>
+<td><p>8-bit A, R, G, B bytes, alpha as for <code class="docutils literal notranslate"><span class="pre">rgba</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">argb</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">abgr</span></code></p></td>
+<td><p>8-bit A, B, G, R bytes, alpha as for <code class="docutils literal notranslate"><span class="pre">rgba</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">abgr</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">a2bgr10</span></code></p></td>
+<td><p>10-bit packed RGB with 2-bit alpha (<code class="docutils literal notranslate"><span class="pre">uint32_t</span></code> (2A:10B:10G:10R))</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">x2bgr10le</span></code></p></td>
+<td></td>
+</tr>
 <tr class="row-even"><td colspan="4"><p><strong>Packed YUV 4:2:2</strong></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">y210</span></code></p></td>
-<td><p>10-bit packed Y0 U0 Y1 V0 in 16-bit samples</p></td>
+<td><p>10-bit packed Y0 U01 Y1 V01 in 16-bit samples</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">y210le</span></code></p></td>
 <td></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">uyvp</span></code></p></td>
-<td><p>10-bit MSB-first U01 Y0 V01 Y1 (5 bytes per 2 pixels; RFC 4175)</p></td>
+<td><p>10-bit MSB-first U01 Y0 V01 Y1 (5 bytes per 2 pixels, RFC 4175)</p></td>
 <td><p>n/a</p></td>
 <td></td>
 </tr>
@@ -515,8 +555,18 @@ that can use the hardware accelerated (CUDA array) texture and surface path.</p>
 <td></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">yuv2</span></code></p></td>
-<td><p>8-bit packed Y0 U01 Y1 V01 (4 bytes per 2 pixels; YUYV-style)</p></td>
+<td><p>8-bit packed Y0 U01 Y1 V01 (4 bytes per 2 pixels, YUYV-style)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">yuyv422</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">uyvy</span></code></p></td>
+<td><p>8-bit packed U01 Y0 V01 Y1 (4 bytes per 2 pixels, UYVY-style)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uyvy422</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">yvyu</span></code></p></td>
+<td><p>8-bit packed Y0 V01 Y1 U01 (4 bytes per 2 pixels, YVYU-style)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">yvyu422</span></code></p></td>
 <td></td>
 </tr>
 <tr class="row-odd"><td colspan="4"><p><strong>Semi-planar YUV</strong></p></td>
@@ -526,38 +576,58 @@ that can use the hardware accelerated (CUDA array) texture and surface path.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">nv12</span></code></p></td>
 <td><p>Yes</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p010</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nv21</span></code></p></td>
+<td><p>8-bit semi-planar 4:2:0, chroma plane V first</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nv21</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p010</span></code></p></td>
 <td><p>10-bit semi-planar 4:2:0</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">p010le</span></code></p></td>
 <td><p>Yes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p016</span></code></p></td>
+<td><p>16-bit semi-planar 4:2:0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p016le</span></code></p></td>
+<td></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nv16</span></code></p></td>
 <td><p>8-bit semi-planar 4:2:2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nv16</span></code></p></td>
 <td><p>Yes</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p216</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p210</span></code></p></td>
+<td><p>10-bit semi-planar 4:2:2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p210le</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">p216</span></code></p></td>
 <td><p>16-bit semi-planar 4:2:2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">p216le</span></code></p></td>
 <td><p>Yes</p></td>
 </tr>
-<tr class="row-even"><td colspan="4"><p><strong>Planar RGB/BGR</strong></p></td>
+<tr class="row-odd"><td colspan="4"><p><strong>Planar RGB/BGR</strong></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rgbp</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rgbp</span></code></p></td>
 <td><p>8-bit planar RGB (R, G, B plane order)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">gbrp</span></code></p></td>
 <td><p>Yes</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bgrp</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bgrp</span></code></p></td>
 <td><p>8-bit planar BGR (B, G, R plane order)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">gbrp</span></code></p></td>
 <td><p>Yes</p></td>
 </tr>
-<tr class="row-odd"><td colspan="4"><p><strong>Planar YUV</strong></p></td>
+<tr class="row-even"><td colspan="4"><p><strong>Planar YUV</strong></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">yuv420p</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">yuv420p</span></code></p></td>
 <td><p>8-bit planar 4:2:0</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">yuv420p</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">yv12</span></code></p></td>
+<td><p>8-bit planar 4:2:0 (Y, V, U plane order)</p></td>
+<td><p>n/a</p></td>
 <td></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">yuv420p10</span></code></p></td>
@@ -585,6 +655,28 @@ that can use the hardware accelerated (CUDA array) texture and surface path.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">yuv444p10le</span></code></p></td>
 <td><p>Yes</p></td>
 </tr>
+<tr class="row-even"><td colspan="4"><p><strong>Planar floating point</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rgbpf16</span></code></p></td>
+<td><p>16-bit float planar RGB (R, G, B plane order), 0.0–1.0</p></td>
+<td><p>n/a</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bgrpf16</span></code></p></td>
+<td><p>16-bit float planar BGR (B, G, R plane order), 0.0–1.0</p></td>
+<td><p>n/a</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rgbpf32</span></code></p></td>
+<td><p>32-bit float planar RGB (R, G, B plane order), 0.0–1.0</p></td>
+<td><p>n/a</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bgrpf32</span></code></p></td>
+<td><p>32-bit float planar BGR (B, G, R plane order), 0.0–1.0</p></td>
+<td><p>n/a</p></td>
+<td><p>Yes</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -602,8 +694,8 @@ that can use the hardware accelerated (CUDA array) texture and surface path.</p>
 <a class="reference internal" href="../api/processing_steps_area.html#sharpen-operator"><span class="std std-ref">sharpen</span></a>, <a class="reference internal" href="../api/processing_steps_area.html#resize-operator"><span class="std std-ref">resize</span></a> (nearest, bilinear,
 bicubic, Lanczos3)</p></li>
 </ul>
-<p>Use <a class="reference internal" href="../api/traits.html#traits-support"><span class="std std-ref">is_supported_v</span></a> or the shipped examples to verify that a specific
-processing step is valid for the tile size, format, and architecture combination.</p>
+<p>A processing step that is not valid for its tile size, format, and architecture fails to compile
+(see <a class="reference internal" href="../api/traits.html#traits-support"><span class="std std-ref">Other Traits</span></a>).</p>
 </section>
 </section>
 </section>
@@ -645,7 +737,7 @@ processing step is valid for the tile size, format, and architecture combination
 
 
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -683,8 +775,8 @@ processing step is valid for the tile size, format, and architecture combination
   
 
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
 
   <footer class="bd-footer">

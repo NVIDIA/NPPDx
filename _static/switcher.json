@@ -1,8 +1,13 @@
 [
     {
-        "name": "0.1.2 (current release)",
-        "version": "0.1.2",
+        "name": "0.2.0 (current release)",
+        "version": "0.2.0",
         "url": "https://nvidia.github.io/NPPDx/"
+    },
+    {
+        "name": "0.1.2",
+        "version": "0.1.2",
+        "url": "https://nvidia.github.io/NPPDx/0.1.2/"
     },
     {
         "name": "0.1.1",

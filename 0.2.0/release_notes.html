@@ -1,0 +1,700 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Release Notes &#8212; NPPDx</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+
+
+    <script src="_static/documentation_options.js?v=1be0d999"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'release_notes';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/NPPDx/_static/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+
+    <link rel="icon" href="_static/nvidia.ico"/>
+
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="License" href="license.html" />
+    <link rel="prev" title="Examples" href="examples/index.html" />
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.2.0" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+
+
+  </head>
+
+  <body data-default-mode="">
+
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="NPPDx - Home"/>
+    <img src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="NPPDx - Home"/>
+  
+  
+    <p class="title logo__title">NPPDx</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="NPPDx - Home"/>
+    <img src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="NPPDx - Home"/>
+  
+  
+    <p class="title logo__title">NPPDx</p>
+  
+</a>
+
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Table of Contents">
+  <p class="bd-links__title" role="heading" aria-level="1">Table of Contents</p>
+  <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">Home</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="get_started/requirement.html">Requirements and Functionality</a></li>
+<li class="toctree-l1"><a class="reference internal" href="get_started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="get_started/introduction.html">Using NPPDx</a></li>
+<li class="toctree-l1"><a class="reference internal" href="get_started/performance.html">Achieving High Performance</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="api/operators.html">Operators</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/processing_steps.html">Processing overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/processing_steps_io.html">I/O steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/processing_steps_pointwise.html">Pointwise processing steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/processing_steps_area.html">Area processing steps</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="api/traits.html">Traits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/methods.html">Execution Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/pipeline_composer.html">Pipeline Composer</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="examples/index.html">Examples List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">References</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/NVIDIA/NPPDx">GitHub Repository</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">MathDx</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference external" href="https://developer.nvidia.com/cublasdx-downloads">cuBLASDx</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://developer.nvidia.com/cufftdx-downloads">cuFFTDx</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://developer.nvidia.com/cusolverdx-downloads">cuSolverDx</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://developer.nvidia.com/curanddx-downloads">cuRANDDx</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://developer.nvidia.com/nvcompdx-downloads">nvCOMPDx</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Release Notes</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="release-notes">
+<span id="release-notes-label"></span><h1>Release Notes<a class="headerlink" href="#release-notes" title="Link to this heading">#</a></h1>
+<p>This section includes significant changes, new features, performance improvements, and various issues. Unless noted, listed issues
+should not impact functionality. When functionality is impacted, we offer a work-around to avoid the issue (if available).</p>
+<section id="id1">
+<h2>0.2.0<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>Second Early Access release, adding the Pipeline Composer, user-defined pointwise functions, cropping at ingest,
+resizing at exgest, range conversion, and new packing formats, including floating-point formats.</p>
+<section id="new-features">
+<h3>New Features<a class="headerlink" href="#new-features" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Introduced the Pipeline Composer. <code class="docutils literal notranslate"><span class="pre">pipeline_composer&lt;CommonArgs,</span> <span class="pre">PartialOps...&gt;</span></code> fuses several processing steps
+into one kernel from a list of partial operations. It derives the tile and halo of every stage, the shared-memory
+layout, the thread block, and the launch grid, and it reuses shared memory between stages. <code class="docutils literal notranslate"><span class="pre">execute_pipeline</span></code> runs
+the whole pipeline, and <code class="docutils literal notranslate"><span class="pre">execute_pipeline_stage&lt;I,</span> <span class="pre">Pipeline&gt;</span></code> runs one stage. See <a class="reference internal" href="api/pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a>.</p></li>
+<li><p>Pointwise processing now accepts user-defined functions. Using <code class="docutils literal notranslate"><span class="pre">Function&lt;function::pointwise&gt;()</span></code> applies a callable,
+passed as the trailing argument of <code class="docutils literal notranslate"><span class="pre">execute()</span></code>, to every pixel. See <a class="reference internal" href="api/processing_steps_pointwise.html#pointwise-function-step"><span class="std std-ref">User-defined pointwise function</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ColorConvert</span></code> has been superseded by <code class="docutils literal notranslate"><span class="pre">ColorRemap</span></code>, which simultaneously converts color space, bit depth, and
+range (limited or full). See <a class="reference internal" href="api/processing_steps_pointwise.html#color-remap-step"><span class="std std-ref">Color remap</span></a>.</p></li>
+<li><p>Renamed the ingest format operator to <code class="docutils literal notranslate"><span class="pre">Ingest&lt;Format&gt;</span></code>. <code class="docutils literal notranslate"><span class="pre">InputFormat&lt;Format&gt;</span></code> remains an alias of
+<code class="docutils literal notranslate"><span class="pre">Ingest&lt;Format&gt;</span></code>. See <a class="reference internal" href="api/processing_steps_io.html#ingest-step"><span class="std std-ref">Ingest</span></a>.</p></li>
+<li><p>The ingest step can now crop its source. <code class="docutils literal notranslate"><span class="pre">Ingest&lt;Format,</span> <span class="pre">CoordMap&lt;&gt;&gt;</span></code> reads only a region of the source, passed
+to <code class="docutils literal notranslate"><span class="pre">execute()</span></code> at run time as an <code class="docutils literal notranslate"><span class="pre">nppdx::region</span></code> in source pixels. The stages after the ingest, and the launch
+grid, work on an image of the region’s size. Cropping works with every packing format, with texture input, and with
+both the <a class="reference internal" href="api/methods.html#register-only-execute-label"><span class="std std-ref">Register-only API</span></a> and the
+<a class="reference internal" href="api/methods.html#shared-memory-execute-label"><span class="std std-ref">Shared-memory API</span></a>. See <a class="reference internal" href="api/processing_steps_io.html#crop-ingest-step"><span class="std std-ref">Crop at ingest</span></a>.</p></li>
+<li><p>Introduced resizing at exgest. <code class="docutils literal notranslate"><span class="pre">ExgestResize&lt;Format,</span> <span class="pre">J,</span> <span class="pre">K,</span> <span class="pre">Method&gt;</span></code> writes the tile, resized, to a separate output
+image with its own packing format, ratio, and interpolation method. A pipeline may contain several <code class="docutils literal notranslate"><span class="pre">ExgestResize</span></code>
+steps after the ingest. The optional <code class="docutils literal notranslate"><span class="pre">CellShape&lt;X,</span> <span class="pre">Y&gt;</span></code> operator tunes the output cell shape. See
+<a class="reference internal" href="api/processing_steps_io.html#exgest-resize-step"><span class="std std-ref">Exgest with resize</span></a>.</p></li>
+<li><p>Exgest steps can now output a constant alpha value. Every exgest or exgest-with-resize <code class="docutils literal notranslate"><span class="pre">execute()</span></code> overload takes an
+optional trailing <code class="docutils literal notranslate"><span class="pre">float</span> <span class="pre">alpha</span></code> which defaults to the fully opaque value. See <a class="reference internal" href="api/processing_steps_io.html#exgest-alpha"><span class="std std-ref">Alpha</span></a>.</p></li>
+<li><p>Added support for the following packing formats (see <a class="reference internal" href="api/operators.html#packing-formats-list"><span class="std std-ref">Available packing formats</span></a>):</p>
+<ul>
+<li><p>Packed RGB: <code class="docutils literal notranslate"><span class="pre">bgr24</span></code></p></li>
+<li><p>Packed RGB with alpha: <code class="docutils literal notranslate"><span class="pre">rgba</span></code>, <code class="docutils literal notranslate"><span class="pre">bgra</span></code>, <code class="docutils literal notranslate"><span class="pre">argb</span></code>, <code class="docutils literal notranslate"><span class="pre">abgr</span></code>, and <code class="docutils literal notranslate"><span class="pre">a2bgr10</span></code></p></li>
+<li><p>Packed YUV 4:2:2: <code class="docutils literal notranslate"><span class="pre">uyvy</span></code> and <code class="docutils literal notranslate"><span class="pre">yvyu</span></code></p></li>
+<li><p>Semi-planar YUV: <code class="docutils literal notranslate"><span class="pre">nv21</span></code>, <code class="docutils literal notranslate"><span class="pre">p016</span></code>, and <code class="docutils literal notranslate"><span class="pre">p210</span></code></p></li>
+<li><p>Planar YUV 4:2:0: <code class="docutils literal notranslate"><span class="pre">yv12</span></code></p></li>
+<li><p>Planar floating point: <code class="docutils literal notranslate"><span class="pre">rgbpf16</span></code>, <code class="docutils literal notranslate"><span class="pre">bgrpf16</span></code>, <code class="docutils literal notranslate"><span class="pre">rgbpf32</span></code>, and <code class="docutils literal notranslate"><span class="pre">bgrpf32</span></code></p></li>
+</ul>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bit_depth</span></code> parameters now accept a <code class="docutils literal notranslate"><span class="pre">normalized</span></code> value representing the <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> range. This is also the valid
+range of the newly added floating-point formats.</p></li>
+<li><p>Linux <code class="docutils literal notranslate"><span class="pre">aarch64</span></code> platforms are now officially supported.</p></li>
+</ul>
+</section>
+<section id="breaking-changes">
+<h3>Breaking Changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>GCC 7 is no longer supported as the host compiler. The minimum supported GCC version is now 8. Compiling with an older
+GCC is an error, which can be silenced by defining <code class="docutils literal notranslate"><span class="pre">NPPDX_IGNORE_DEPRECATED_COMPILER</span></code>. GCC 10 or newer is
+recommended.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">is_supported_v</span></code> has been removed. A processing step that is not valid for its tile size, packing format, and
+architecture fails to compile (see <a class="reference internal" href="api/traits.html#traits-support"><span class="std std-ref">Other Traits</span></a>).</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">input_format_of&lt;Description&gt;</span></code> struct has been removed in favour of the extended <code class="docutils literal notranslate"><span class="pre">ingest_data_of&lt;Description&gt;</span></code>.
+<code class="docutils literal notranslate"><span class="pre">input_format_of_v</span></code> is still available.</p></li>
+<li><p>Numeric values of the <code class="docutils literal notranslate"><span class="pre">packing_format</span></code> enumerators have changed due to new formats that were added among the
+existing ones. Code that stores packing formats as integers must be updated.</p></li>
+<li><p>The Resize step takes a temp buffer only when <code class="docutils literal notranslate"><span class="pre">temp_of_t&lt;Description&gt;</span></code> is not empty, which is the case for
+<code class="docutils literal notranslate"><span class="pre">lanczos3_separable</span></code> (except for 2x downscaling) and for <code class="docutils literal notranslate"><span class="pre">bicubic</span></code> with <code class="docutils literal notranslate"><span class="pre">K</span></code> &gt; 4. The temp buffer must be of type
+<code class="docutils literal notranslate"><span class="pre">temp_storage_of_t&lt;Description&gt;</span></code>. See <a class="reference internal" href="api/processing_steps_area.html#resize-operator"><span class="std std-ref">Resize</span></a>.</p></li>
+<li><p>The halo of the Resize step is now the exact filter window of the tile (see <code class="docutils literal notranslate"><span class="pre">resize_halo</span></code>), so its shared-memory
+size can differ from version 0.1.</p></li>
+<li><p>The conversion factor between 8-bit and 10-bit full-range values has changed from exactly <code class="docutils literal notranslate"><span class="pre">4</span></code> to <code class="docutils literal notranslate"><span class="pre">1023</span> <span class="pre">/</span> <span class="pre">255</span></code>, and
+from <code class="docutils literal notranslate"><span class="pre">0.25</span></code> to <code class="docutils literal notranslate"><span class="pre">255</span> <span class="pre">/</span> <span class="pre">1023</span></code> in the converse direction.</p></li>
+</ul>
+</section>
+<section id="resolved-issues">
+<h3>Resolved Issues<a class="headerlink" href="#resolved-issues" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Fixed several ingest and exgest issues:</p>
+<ul>
+<li><p>4:2:2 planar formats with one-row cells could write out of bounds.</p></li>
+<li><p>4:2:0 planar formats with cells taller than two rows could write the wrong chroma rows.</p></li>
+<li><p>Packed RGB formats could fault when the row stride was not a multiple of the sample size.</p></li>
+</ul>
+</li>
+<li><p>Pointwise steps on shared memory now correctly process all cells. They could previously skip cells at the edges of an
+extended tile when the cells did not fit in the thread block.</p></li>
+<li><p>Fixed downscale resize kernel sampling. Previously, downscale resizes sampled the resize kernel at stretched
+positions for antialiasing purposes, but did not stretch the kernel itself, resulting in many samples evaluating to
+zero.</p></li>
+</ul>
+</section>
+</section>
+<section id="id2">
+<h2>0.1.2<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>Patch release with fixes on UYVP format.</p>
+<section id="id3">
+<h3>Resolved Issues<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Corrected UYVP format to follow SMPTE ST 2110-20.</p></li>
+</ul>
+</section>
+</section>
+<section id="id4">
+<h2>0.1.1<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>Patch release with improvements to how the NPPDx package is imported in a CMake project.</p>
+<section id="id5">
+<h3>Resolved Issues<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Removed unused empty variable <code class="docutils literal notranslate"><span class="pre">nppdx_LIBRARY_DIRS</span></code> from the NPPDx CMake package configuration file. This was treated as a path and checked for existence, causing an error when importing NPPDx in a CMake project.</p></li>
+<li><p>Added the required <code class="docutils literal notranslate"><span class="pre">--expt-relaxed-constexpr</span></code> CUDA flag as an INTERFACE compilation option to the imported <code class="docutils literal notranslate"><span class="pre">nppdx::nppdx</span></code> target so that the user no longer has to manually specify it in their CMake project.</p></li>
+</ul>
+</section>
+</section>
+<section id="id6">
+<h2>0.1.0<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p>First Early Access release. Please consult the v0.1.0 <a class="reference external" href="https://nvidia.github.io/NPPDx/0.1.0/">documentation</a> for more information.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="examples/index.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Examples</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="license.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">License</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+
+
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">0.2.0</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#new-features">New Features</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#breaking-changes">Breaking Changes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#resolved-issues">Resolved Issues</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">0.1.2</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Resolved Issues</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">0.1.1</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Resolved Issues</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">0.1.0</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+<a class="footer-brand logo" href="https://www.nvidia.com">
+  <img src="_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" class="logo__image only-light" alt="NVIDIA"/>
+  <img src="_static/nvidia-logo-horiz-rgb-1c-wht-for-screen.svg" class="logo__image only-dark" alt="NVIDIA"/>
+</a></div>
+      
+        <div class="footer-item">
+
+<div class="footer-links">
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/">Privacy Policy</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/privacy-center/">Your Privacy Choices</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/">Terms of Service</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/accessibility/">Accessibility</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/company-policies/">Corporate Policies</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/product-security/">Product Security</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/contact/">Contact</a>
+  
+  
+  
+</div>
+</div>
+      
+        <div class="footer-item">
+
+
+
+
+  <p class="copyright">
+    
+      Copyright © 2025-2026, NVIDIA Corporation &amp; Affiliates. All rights reserved.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

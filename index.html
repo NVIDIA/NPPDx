@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 
 
@@ -28,29 +27,29 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
 
 
-    <script src="_static/documentation_options.js?v=e5353d3f"></script>
+    <script src="_static/documentation_options.js?v=1be0d999"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.21.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/NPPDx/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -64,8 +63,9 @@
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.2" />
+  <meta name="docsearch:version" content="0.2.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -118,7 +118,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -186,7 +186,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -197,15 +197,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -216,7 +216,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -225,7 +225,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -239,7 +239,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -309,15 +309,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -334,7 +334,7 @@
      aria-label="Table of Contents">
   <p class="bd-links__title" role="heading" aria-level="1">Table of Contents</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Home</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Home</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul class="nav bd-sidenav">
@@ -354,6 +354,7 @@
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="api/traits.html">Traits</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api/methods.html">Execution Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/pipeline_composer.html">Pipeline Composer</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul class="nav bd-sidenav">
@@ -404,7 +405,7 @@
 <p>NVIDIA Pipeline Processing Device Extensions (<a class="reference external" href="https://github.com/NVIDIA/NPPDx">NPPDx</a>) is a header-only CUDA C++ library for
 fused image-processing kernels. It uses the same
 <a class="reference internal" href="api/operators.html#operators-label"><span class="std std-ref">operator programming model</span></a> as other
-MathDx libraries: compose operators with <code class="docutils literal notranslate"><span class="pre">+</span></code> at compile time, then call <code class="docutils literal notranslate"><span class="pre">execute()</span></code> from a
+MathDx libraries: combine operators with <code class="docutils literal notranslate"><span class="pre">+</span></code> at compile time, then call <code class="docutils literal notranslate"><span class="pre">execute()</span></code> from a
 user <code class="docutils literal notranslate"><span class="pre">__global__</span></code> function.</p>
 <p>Goal: Minimize global memory traffic and keep data as close to the chip as possible.</p>
 <section id="fusion">
@@ -419,8 +420,8 @@ user <code class="docutils literal notranslate"><span class="pre">__global__</sp
 </ul>
 <p>NPPDx is able to fuse all of these categories of processing steps, but any fused kernel that uses an area process
 requires halo management.  At compile time the halo requirements for each step are available as
-<a class="reference internal" href="api/traits.html#traits-label"><span class="std std-ref">traits</span></a> (see also <a class="reference internal" href="api/traits.html#traits-halos"><span class="std std-ref">Halos and step order</span></a>).</p>
-<p>Fused kernels that do not require halo management have the option of being built with the faster
+<a class="reference internal" href="api/traits.html#traits-label"><span class="std std-ref">traits</span></a> (see also <a class="reference internal" href="api/traits.html#traits-halos"><span class="std std-ref">Halo Traits</span></a>).</p>
+<p>Fused kernels without area steps have the option of being built with the faster
 <a class="reference internal" href="get_started/introduction.html#register-only-api"><span class="std std-ref">Register-only API</span></a>.</p>
 <p>NPPDx is not limited to a single ingest or exgest step.</p>
 <figure class="align-center" id="id1">
@@ -437,21 +438,21 @@ processing steps consume halo so the valid interior shrinks from 7x7 to 3x3 to 1
 <h2>NPPDx Library Highlights<a class="headerlink" href="#nppdx-library-highlights" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><strong>Header-only API</strong>: CUDA C++ with C++17 support.</p></li>
-<li><p><strong>Composable operators</strong>: MathDx-style <code class="docutils literal notranslate"><span class="pre">+</span></code> assembly for image-processing fused kernels.</p></li>
+<li><p><strong>Combinable operators</strong>: MathDx-style <code class="docutils literal notranslate"><span class="pre">+</span></code> assembly for image-processing fused kernels.</p></li>
 <li><p><strong>Ingest/exgest</strong>: reading image data into registers or shared memory and writing
 processed data back to image buffers.</p></li>
 <li><p><strong>Tile processing</strong>: Register-only API and Shared-memory API.</p></li>
 <li><p><strong>Texture/surfaces buffer</strong>: hardware acceleration ingest and exgest for CUDA array-based workflows.</p></li>
 <li><p><strong>Color conversion</strong>: between RGB and YUV color spaces.</p></li>
-<li><p><strong>Pointwise process</strong>: gamma transforms and affine channel mapping.</p></li>
+<li><p><strong>Pointwise process</strong>: gamma transforms, affine channel mapping, color remap, and user-defined pointwise functions.</p></li>
 <li><p><strong>Area process</strong>: box blur, Gaussian blur, sharpen, and median.</p></li>
-<li><p><strong>Resize</strong>: methods available are nearest neighbor, bilinear, bicubic, and Lanczos3 interpolation.</p></li>
+<li><p><strong>Resize</strong>: methods available are nearest neighbor, bilinear, bicubic, and Lanczos3 (radial and separable) interpolation.</p></li>
 <li><p><strong>CMake integration</strong>: through <code class="docutils literal notranslate"><span class="pre">find_package(nppdx</span> <span class="pre">CONFIG)</span></code>.</p></li>
 </ul>
 <p>The documentation also includes the sections <a class="reference internal" href="get_started/requirement.html#requirements"><span class="std std-ref">Requirements and Functionality</span></a>,
 <a class="reference internal" href="get_started/installation.html#installation"><span class="std std-ref">Installation Guide</span></a>, <a class="reference internal" href="get_started/introduction.html#intro"><span class="std std-ref">Using NPPDx</span></a>, <a class="reference internal" href="get_started/performance.html#performance"><span class="std std-ref">Achieving High Performance</span></a>,
 <a class="reference internal" href="api/operators.html#operators-label"><span class="std std-ref">Operators</span></a>, <a class="reference internal" href="api/processing_steps.html#processing-steps-label"><span class="std std-ref">Processing overview</span></a>, <a class="reference internal" href="api/traits.html#traits-label"><span class="std std-ref">Traits</span></a>,
-<a class="reference internal" href="api/methods.html#execution-methods-label"><span class="std std-ref">Execution Methods</span></a>, and <a class="reference internal" href="examples/index.html#examples"><span class="std std-ref">Examples</span></a>.</p>
+<a class="reference internal" href="api/methods.html#execution-methods-label"><span class="std std-ref">Execution Methods</span></a>, <a class="reference internal" href="api/pipeline_composer.html#pipeline-composer"><span class="std std-ref">Pipeline Composer</span></a>, and <a class="reference internal" href="examples/index.html#examples"><span class="std std-ref">Examples</span></a>.</p>
 <p>The NPPDx GitHub repository is available at <a class="github reference external" href="https://github.com/NVIDIA/NPPDx">NVIDIA/NPPDx</a>.</p>
 <div class="toctree-wrapper compound">
 </div>
@@ -496,7 +497,7 @@ processed data back to image buffers.</p></li>
 
 
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -530,8 +531,8 @@ processed data back to image buffers.</p></li>
   
 
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
 
   <footer class="bd-footer">

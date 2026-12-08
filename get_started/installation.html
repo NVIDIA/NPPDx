@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 
 
@@ -28,28 +27,28 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
 
 
-    <script src="../_static/documentation_options.js?v=e5353d3f"></script>
+    <script src="../_static/documentation_options.js?v=1be0d999"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'get_started/installation';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.21.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/NPPDx/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -64,8 +63,9 @@
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.2" />
+  <meta name="docsearch:version" content="0.2.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -118,7 +118,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -186,7 +186,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -197,15 +197,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -216,7 +216,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -225,7 +225,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -239,7 +239,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -309,15 +309,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -339,7 +339,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="requirement.html">Requirements and Functionality</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Installation</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introduction.html">Using NPPDx</a></li>
 <li class="toctree-l1"><a class="reference internal" href="performance.html">Achieving High Performance</a></li>
 </ul>
@@ -354,6 +354,7 @@
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../api/traits.html">Traits</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api/methods.html">Execution Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/pipeline_composer.html">Pipeline Composer</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
 <ul class="nav bd-sidenav">
@@ -403,7 +404,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Installation Guide</span></li>
@@ -535,23 +536,27 @@ definitions. The CMake build force-includes that header for device-only PTX comp
 uses. When providing a custom compatibility header, ensure it defines (directly or through
 headers it includes):</p>
 <ul class="simple">
-<li><p><strong>Qualifiers and attributes</strong>: <code class="docutils literal notranslate"><span class="pre">__global__</span></code>, <code class="docutils literal notranslate"><span class="pre">__device__</span></code>, <code class="docutils literal notranslate"><span class="pre">__host__</span></code>,
-<code class="docutils literal notranslate"><span class="pre">__forceinline__</span></code>, <code class="docutils literal notranslate"><span class="pre">__shared__</span></code>, <code class="docutils literal notranslate"><span class="pre">__device_builtin__</span></code>, <code class="docutils literal notranslate"><span class="pre">__align__</span></code>, <code class="docutils literal notranslate"><span class="pre">__inline__</span></code></p></li>
-<li><p><strong>Launch built-ins</strong>: <code class="docutils literal notranslate"><span class="pre">blockIdx</span></code>, <code class="docutils literal notranslate"><span class="pre">blockDim</span></code>, <code class="docutils literal notranslate"><span class="pre">threadIdx</span></code>, and a <code class="docutils literal notranslate"><span class="pre">dim3</span></code>-compatible type</p></li>
-<li><p><strong>Vector and handle types</strong>: <code class="docutils literal notranslate"><span class="pre">cudaTextureObject_t</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaSurfaceObject_t</span></code>, <code class="docutils literal notranslate"><span class="pre">uchar2</span></code>,
-<code class="docutils literal notranslate"><span class="pre">ushort2</span></code>, <code class="docutils literal notranslate"><span class="pre">float2</span></code>, <code class="docutils literal notranslate"><span class="pre">int2</span></code>, <code class="docutils literal notranslate"><span class="pre">uint3</span></code>, <code class="docutils literal notranslate"><span class="pre">uchar4</span></code>, <code class="docutils literal notranslate"><span class="pre">ushort4</span></code>, <code class="docutils literal notranslate"><span class="pre">int4</span></code>, <code class="docutils literal notranslate"><span class="pre">float4</span></code></p></li>
-<li><p><strong>Vector constructors</strong>: <code class="docutils literal notranslate"><span class="pre">make_int2</span></code>, <code class="docutils literal notranslate"><span class="pre">make_uchar2</span></code>, <code class="docutils literal notranslate"><span class="pre">make_ushort2</span></code>, <code class="docutils literal notranslate"><span class="pre">make_float2</span></code>,
-<code class="docutils literal notranslate"><span class="pre">make_int4</span></code>, <code class="docutils literal notranslate"><span class="pre">make_uchar4</span></code>, <code class="docutils literal notranslate"><span class="pre">make_ushort4</span></code>, <code class="docutils literal notranslate"><span class="pre">make_float4</span></code></p></li>
-<li><p><strong>Texture and surface APIs</strong>: <code class="docutils literal notranslate"><span class="pre">tex2D&lt;T&gt;(cudaTextureObject_t,</span> <span class="pre">float,</span> <span class="pre">float)</span></code>,
+<li><p><strong>Qualifiers and attributes</strong> include <code class="docutils literal notranslate"><span class="pre">__global__</span></code>, <code class="docutils literal notranslate"><span class="pre">__device__</span></code>, <code class="docutils literal notranslate"><span class="pre">__host__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__forceinline__</span></code>, <code class="docutils literal notranslate"><span class="pre">__shared__</span></code>, <code class="docutils literal notranslate"><span class="pre">__device_builtin__</span></code>, <code class="docutils literal notranslate"><span class="pre">__align__</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">__inline__</span></code>.</p></li>
+<li><p><strong>Launch built-ins</strong> include <code class="docutils literal notranslate"><span class="pre">blockIdx</span></code>, <code class="docutils literal notranslate"><span class="pre">blockDim</span></code>, <code class="docutils literal notranslate"><span class="pre">threadIdx</span></code>, and a
+<code class="docutils literal notranslate"><span class="pre">dim3</span></code>-compatible type.</p></li>
+<li><p><strong>Vector and handle types</strong> include <code class="docutils literal notranslate"><span class="pre">cudaTextureObject_t</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaSurfaceObject_t</span></code>,
+<code class="docutils literal notranslate"><span class="pre">uchar2</span></code>, <code class="docutils literal notranslate"><span class="pre">ushort2</span></code>, <code class="docutils literal notranslate"><span class="pre">float2</span></code>, <code class="docutils literal notranslate"><span class="pre">int2</span></code>, <code class="docutils literal notranslate"><span class="pre">uint3</span></code>, <code class="docutils literal notranslate"><span class="pre">uchar4</span></code>, <code class="docutils literal notranslate"><span class="pre">ushort4</span></code>,
+<code class="docutils literal notranslate"><span class="pre">int4</span></code>, and <code class="docutils literal notranslate"><span class="pre">float4</span></code>.</p></li>
+<li><p><strong>Vector constructors</strong> include <code class="docutils literal notranslate"><span class="pre">make_int2</span></code>, <code class="docutils literal notranslate"><span class="pre">make_uchar2</span></code>, <code class="docutils literal notranslate"><span class="pre">make_ushort2</span></code>,
+<code class="docutils literal notranslate"><span class="pre">make_float2</span></code>, <code class="docutils literal notranslate"><span class="pre">make_int4</span></code>, <code class="docutils literal notranslate"><span class="pre">make_uchar4</span></code>, <code class="docutils literal notranslate"><span class="pre">make_ushort4</span></code>, and <code class="docutils literal notranslate"><span class="pre">make_float4</span></code>.</p></li>
+<li><p><strong>Texture and surface APIs</strong> include <code class="docutils literal notranslate"><span class="pre">tex2D&lt;T&gt;(cudaTextureObject_t,</span> <span class="pre">float,</span> <span class="pre">float)</span></code>,
 <code class="docutils literal notranslate"><span class="pre">cudaSurfaceBoundaryMode</span></code>, and <code class="docutils literal notranslate"><span class="pre">surf2Dwrite</span></code> overloads for <code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">char</span></code>,
-<code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">short</span></code>, <code class="docutils literal notranslate"><span class="pre">uchar2</span></code>, <code class="docutils literal notranslate"><span class="pre">ushort2</span></code>, and <code class="docutils literal notranslate"><span class="pre">uchar4</span></code></p></li>
-<li><p><strong>Atomics and control</strong>: <code class="docutils literal notranslate"><span class="pre">atomicAdd</span></code>, <code class="docutils literal notranslate"><span class="pre">atomicCAS</span></code> (16-, 32-, and 64-bit unsigned), and
-<code class="docutils literal notranslate"><span class="pre">__trap</span></code></p></li>
-<li><p><strong>Device math and utilities</strong>: <code class="docutils literal notranslate"><span class="pre">floor</span></code>, <code class="docutils literal notranslate"><span class="pre">floorf</span></code>, <code class="docutils literal notranslate"><span class="pre">ceil</span></code>, <code class="docutils literal notranslate"><span class="pre">ceilf</span></code>, <code class="docutils literal notranslate"><span class="pre">trunc</span></code>,
-<code class="docutils literal notranslate"><span class="pre">truncf</span></code>, <code class="docutils literal notranslate"><span class="pre">fabs</span></code>, <code class="docutils literal notranslate"><span class="pre">fabsf</span></code>, <code class="docutils literal notranslate"><span class="pre">sqrtf</span></code>, <code class="docutils literal notranslate"><span class="pre">rintf</span></code>, <code class="docutils literal notranslate"><span class="pre">fminf</span></code>, <code class="docutils literal notranslate"><span class="pre">fmaxf</span></code>, <code class="docutils literal notranslate"><span class="pre">__saturatef</span></code>,
-<code class="docutils literal notranslate"><span class="pre">__sinf</span></code>, <code class="docutils literal notranslate"><span class="pre">__cosf</span></code>, <code class="docutils literal notranslate"><span class="pre">__expf</span></code>, <code class="docutils literal notranslate"><span class="pre">__powf</span></code>, <code class="docutils literal notranslate"><span class="pre">__logf</span></code>,
-<code class="docutils literal notranslate"><span class="pre">__byte_perm(unsigned</span> <span class="pre">int,</span> <span class="pre">unsigned</span> <span class="pre">int,</span> <span class="pre">unsigned</span> <span class="pre">int)</span></code> for YUV byte reordering, and
-device <code class="docutils literal notranslate"><span class="pre">printf</span></code></p></li>
+<code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">short</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">uchar2</span></code>, <code class="docutils literal notranslate"><span class="pre">ushort2</span></code>, and <code class="docutils literal notranslate"><span class="pre">uchar4</span></code>.</p></li>
+<li><p><strong>Atomics and control</strong> include <code class="docutils literal notranslate"><span class="pre">atomicAdd</span></code>, <code class="docutils literal notranslate"><span class="pre">atomicCAS</span></code> for 16-, 32-, and 64-bit
+unsigned types, and <code class="docutils literal notranslate"><span class="pre">__trap</span></code>.</p></li>
+<li><p><strong>Device math and utilities</strong> include <code class="docutils literal notranslate"><span class="pre">floor</span></code>, <code class="docutils literal notranslate"><span class="pre">floorf</span></code>, <code class="docutils literal notranslate"><span class="pre">ceil</span></code>, <code class="docutils literal notranslate"><span class="pre">ceilf</span></code>,
+<code class="docutils literal notranslate"><span class="pre">trunc</span></code>, <code class="docutils literal notranslate"><span class="pre">truncf</span></code>, <code class="docutils literal notranslate"><span class="pre">fabs</span></code>, <code class="docutils literal notranslate"><span class="pre">fabsf</span></code>, <code class="docutils literal notranslate"><span class="pre">sqrtf</span></code>, <code class="docutils literal notranslate"><span class="pre">rintf</span></code>, <code class="docutils literal notranslate"><span class="pre">fminf</span></code>, <code class="docutils literal notranslate"><span class="pre">fmaxf</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fmaf</span></code>, <code class="docutils literal notranslate"><span class="pre">__saturatef</span></code>, <code class="docutils literal notranslate"><span class="pre">__sinf</span></code>, <code class="docutils literal notranslate"><span class="pre">__cosf</span></code>, <code class="docutils literal notranslate"><span class="pre">__expf</span></code>, <code class="docutils literal notranslate"><span class="pre">__powf</span></code>, <code class="docutils literal notranslate"><span class="pre">__logf</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__byte_perm(unsigned</span> <span class="pre">int,</span> <span class="pre">unsigned</span> <span class="pre">int,</span> <span class="pre">unsigned</span> <span class="pre">int)</span></code> for YUV byte reordering,
+<code class="docutils literal notranslate"><span class="pre">__funnelshift_l</span></code> and <code class="docutils literal notranslate"><span class="pre">__funnelshift_r</span></code> for packed 10-bit formats,
+<code class="docutils literal notranslate"><span class="pre">__uint_as_float</span></code>, and device <code class="docutils literal notranslate"><span class="pre">printf</span></code>.</p></li>
 </ul>
 </section>
 <section id="build-examples">
@@ -560,8 +565,8 @@ device <code class="docutils literal notranslate"><span class="pre">printf</span
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">NPPDX_BUILD_CUDA_EXAMPLES</span></code>: build CUDA examples (default <code class="docutils literal notranslate"><span class="pre">ON</span></code>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">NPPDX_BUILD_CLANG_PTX_EXAMPLES</span></code>: build Clang device-only PTX examples (default <code class="docutils literal notranslate"><span class="pre">OFF</span></code>)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">NPPDX_CUDA_ARCHITECTURES</span></code>: CUDA architectures for example builds (for example <code class="docutils literal notranslate"><span class="pre">80-real</span></code>,
-<code class="docutils literal notranslate"><span class="pre">90-real</span></code>, or <code class="docutils literal notranslate"><span class="pre">80-real;90-real</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NPPDX_CUDA_ARCHITECTURES</span></code>: CUDA architectures for example builds (e.g., <code class="docutils literal notranslate"><span class="pre">80-real</span></code>,
+<code class="docutils literal notranslate"><span class="pre">90-real</span></code>, <code class="docutils literal notranslate"><span class="pre">107-real</span></code>, or <code class="docutils literal notranslate"><span class="pre">80-real;90-real</span></code>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">NPPDX_CLANG_PTX_COMPAT_INCLUDE_DIR</span></code>: compatibility include directory providing
 <code class="docutils literal notranslate"><span class="pre">cuda_runtime.h</span></code> for Clang PTX examples</p></li>
 </ul>
@@ -625,7 +630,7 @@ ctest --test-dir build-nppdx-examples -C Release --output-on-failure
 
 
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -663,8 +668,8 @@ ctest --test-dir build-nppdx-examples -C Release --output-on-failure
   
 
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
 
   <footer class="bd-footer">
