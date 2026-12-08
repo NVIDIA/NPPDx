@@ -18,18 +18,53 @@
 #ifndef NPPDX_TYPES_HPP
 #define NPPDX_TYPES_HPP
 
-#include <nppdx/detail/config.hpp>
+#include "nppdx/detail/config.hpp"
+#include "nppdx/detail/apply.hpp"
+#include "nppdx/detail/ctad_decl.hpp"
 #include "nppdx/detail/decl.hpp"
 #include "nppdx/utils.hpp"
 
 #include NPPDX_STD_INCLUDE_CSTDDEF
 #include NPPDX_STD_INCLUDE_CSTDINT
+#include NPPDX_STD_INCLUDE_NUMERIC
+#include NPPDX_STD_INCLUDE_TUPLE
+#include NPPDX_STD_INCLUDE_TYPE_TRAITS
+
 namespace nppdx {
 
+    template<typename T, int SizeV>
+    struct Array;
+
+    template<typename T, int SizeV>
+    NPPDX_CTAD_DECL_HD Array(const T (&)[SizeV]) -> Array<T, SizeV>;
+
+    namespace detail {
+        template<auto VP, typename T>
+        NPPDX_DECL_NCFHD T tmpl_copy(T value) {
+            return value;
+        }
+
+        template<auto FirstVP, auto... RestVP>
+        NPPDX_DECL_CI auto FirstV = FirstVP;
+    } // namespace detail
+
+    template<int I = -1, class CallableTP, class... T, int... N>
+    NPPDX_DECL_CFHD auto array_apply(CallableTP&& fn, const Array<T, N>&... arrays) {
+        static_assert(((N == detail::FirstV<N...>) && ...), "array_apply requires arrays of equal length");
+        if constexpr (I == -1) {
+            return detail::do_apply_until<detail::FirstV<N...>>([&](auto... a) {
+                return Array{{array_apply<a.value>(fn, arrays...)...}};
+            });
+        } else {
+            return fn(arrays[I]...);
+        }
+    }
+
     // Simple array wrapper, useful for passing arrays by value.
-    template<typename T, int Size>
+    template<typename T, int SizeV>
     struct Array {
-        T value[Size];
+        NPPDX_DECL_SC int Size = SizeV;
+        T                 value[Size];
 
 #define NPPDX_PRIVATE_ARRAY_GET_BODY(SizeRef, ValRef) \
     if constexpr (SizeRef == 1) {                     \
@@ -42,10 +77,14 @@ namespace nppdx {
         constexpr auto get() const {NPPDX_PRIVATE_ARRAY_GET_BODY(Size, value)}
 #undef NPPDX_PRIVATE_ARRAY_GET_BODY
 
-        NPPDX_DECL_NCFHD T& operator[](int index) {
-            return value[index];
-        }
+        NPPDX_DECL_NCFHD       T& operator[](int index)       { return value[index]; }
         NPPDX_DECL_NCFHD const T& operator[](int index) const { return value[index]; }
+
+        NPPDX_DECL_NSCFHD Array uniform(T val) {
+            return detail::do_apply_until<Size>([&](auto... a) {
+                return Array{{detail::tmpl_copy<a.value>(val)...}};
+            });
+        }
 
         template<typename Functor>
         NPPDX_DECL_CHD auto transform(Functor&& functor) const {
@@ -62,6 +101,33 @@ namespace nppdx {
             return transform([](const T& val) { return U(val); });
         }
 
+        template<typename Predicate>
+        [[nodiscard]] friend NPPDX_DECL_CHD unsigned int count(const Array& array, Predicate&& pred) {
+            unsigned int result = 0;
+            for (const T& value : array) {
+                result += static_cast<unsigned int>(pred(value));
+            }
+            return result;
+        }
+
+        template<typename Predicate>
+        [[nodiscard]] friend NPPDX_DECL_CHD bool for_any(const Array& array, Predicate&& pred) {
+            for (const T& value : array) {
+                if (pred(value))
+                    return true;
+            }
+            return false;
+        }
+
+        template<typename Predicate>
+        [[nodiscard]] friend NPPDX_DECL_CHD bool for_all(const Array& array, Predicate&& pred) {
+            for (const T& value : array) {
+                if (!pred(value))
+                    return false;
+            }
+            return true;
+        }
+
         NPPDX_DECL_NCHD T*       begin() { return value; }
         NPPDX_DECL_NCHD const T* begin() const { return value; }
         NPPDX_DECL_NCHD T*       end() { return value + Size; }
@@ -72,6 +138,58 @@ namespace nppdx {
     NPPDX_DECL_NCFHD Array<T, int(sizeof...(Args))> make_array(Args&&... args) {
         return {{args...}};
     }
+
+    namespace detail {
+        template<class Tuple, bool IsEmpty = (NPPDX_STD::tuple_size_v<Tuple> == 0)>
+        struct first_tuple_element_or_void {
+            using type = void;
+        };
+
+        template<class Tuple>
+        struct first_tuple_element_or_void<Tuple, false> {
+            using type = typename NPPDX_STD::tuple_element<0, Tuple>::type;
+        };
+
+        template<class Tuple>
+        using first_tuple_element_or_void_t = typename first_tuple_element_or_void<Tuple>::type;
+
+        template<class... Tuples>
+        struct tuple_concat;
+
+        template<>
+        struct tuple_concat<> {
+            using type = NPPDX_STD::tuple<>;
+        };
+
+        template<class... Ts>
+        struct tuple_concat<NPPDX_STD::tuple<Ts...>> {
+            using type = NPPDX_STD::tuple<Ts...>;
+        };
+
+        template<class... Lhs, class... Rhs, class... Rest>
+        struct tuple_concat<NPPDX_STD::tuple<Lhs...>, NPPDX_STD::tuple<Rhs...>, Rest...> {
+            using type = typename tuple_concat<NPPDX_STD::tuple<Lhs..., Rhs...>, Rest...>::type;
+        };
+
+        template<class... Tuples>
+        using tuple_concat_t = typename tuple_concat<Tuples...>::type;
+
+        template<class StorageType, bool IsVoid = NPPDX_STD::is_same_v<StorageType, void>>
+        struct storage_single_tuple {
+            using type = NPPDX_STD::tuple<StorageType>;
+        };
+
+        template<class StorageType>
+        struct storage_single_tuple<StorageType, true> {
+            using type = NPPDX_STD::tuple<>;
+        };
+
+        template<class StorageType>
+        using storage_single_tuple_t = typename storage_single_tuple<StorageType>::type;
+
+        template<class StorageType>
+        using storage_pair_tuple_t = NPPDX_STD::tuple<StorageType, StorageType>;
+    } // namespace detail
 
     // Image layout structure. Note that it does not include the size, only
     // the base pointers and strides.
@@ -107,12 +225,14 @@ namespace nppdx {
     // reconfigure them, so a mismatch silently produces wrong results.
     //   Textures: normalizedCoords = 0 (unnormalized, integer pixel coordinates),
     //             readMode    = cudaReadModeElementType,
-    //             filterMode  = cudaFilterModePoint,
+    //             filterMode  = cudaFilterModePoint (half and float arrays also allow linear
+    //                           filtering, which would average neighbouring samples),
     //             addressMode = cudaAddressModeClamp (edge replication supplies the halo).
     //   Surfaces: backing cudaArray created with the cudaArraySurfaceLoadStore flag.
     //   Both:     the array's channel format must match the packing_format's element type
-    //             per plane — rgb24 = uchar4, nv12 = uchar + uchar2,
-    //             p010 = ushort + ushort2.
+    //             per plane — rgb24 and rgba = uchar4, nv12 = uchar + uchar2,
+    //             p010 = ushort + ushort2, rgbpf16 / bgrpf16 = half (cudaCreateChannelDescHalf()),
+    //             rgbpf32 / bgrpf32 = float.
     using TexObjT  = unsigned long long;
     using SurfObjT = unsigned long long;
 
@@ -210,6 +330,27 @@ namespace nppdx {
     }
     NPPDX_DECL_NCFHD bool any(const bool2& a) {
         return a.x || a.y;
+    }
+
+    // gcd and lcm, also per component. Not std's (NPPDX_STD under nvcc is libstdc++): from GCC 11 they use builtins
+    // nvcc mishandles, so std::lcm is not a constant expression and std::gcd silently returns 0 in device code at run
+    // time. MSVC's std::lcm does not compile in device code under clang either.
+    NPPDX_DECL_NCFHD uint gcd(uint a, uint b) {
+        while (b != 0) {
+            const uint r = a % b;
+            a            = b;
+            b            = r;
+        }
+        return a;
+    }
+    NPPDX_DECL_NCFHD uint lcm(uint a, uint b) {
+        return a / gcd(a, b) * b;
+    }
+    NPPDX_DECL_NCFHD uint2 gcd(const uint2& a, const uint2& b) {
+        return {gcd(a.x, b.x), gcd(a.y, b.y)};
+    }
+    NPPDX_DECL_NCFHD uint2 lcm(const uint2& a, const uint2& b) {
+        return {lcm(a.x, b.x), lcm(a.y, b.y)};
     }
 
     // Emulate dim3 from CUDA runtime.

@@ -109,8 +109,7 @@ namespace common {
                                       nppdx::InputFormat<nppdx::packing_format::rgb24> {} + BaseOp {});
 
             using CCOp           = nppdx::ColorConvert<nppdx::color_space::rgb, out_format_traits.default_color_space,
-                                                       nppdx::bit_depth::bpp_8u,
-                                                       nppdx::bit_depth_from_int(out_format_traits.bits_per_channel)>;
+                                                       nppdx::bit_depth::bpp_8u, nppdx::bit_depth_from_format(OutFormat)>;
             using ColorConvertOp = decltype(nppdx::Function<nppdx::function::color_convert> {} + CCOp {} + BaseOp {});
 
             using ExgestOp = decltype(nppdx::InputOutput<nppdx::input_output_direction::exgest> {} +

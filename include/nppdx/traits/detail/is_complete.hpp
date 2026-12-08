@@ -66,13 +66,15 @@ namespace nppdx {
                 static constexpr bool has_this_input_output_format =
                     this_input_output_direction::value == input_output_direction::ingest
                         ? has_operator_v<operator_type::input_format, description_type>
+                    : this_input_output_direction::value == input_output_direction::exgest_resize
+                        ? has_operator_v<operator_type::exgest_resize, description_type>
                         : has_operator_v<operator_type::output_format, description_type>;
 
                 // Complete if:
                 // - Has SM (always required)
                 // - Has an execution-kind operator (currently only Block() is supported)
                 // - AND either:
-                //   - Is a function operation (has function operator)
+                //   - Is a function operation
                 //   - OR is an input/output operation (has input_output and appropriate format)
                 static constexpr bool value =
                     has_this_sm && has_this_block &&

@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <cstring>
 #include <iostream>
+#include <type_traits>
 #include <vector>
 
 #include "../common.hpp"
@@ -30,11 +31,11 @@ namespace {
     constexpr int tile_height = 32;
 
     template<typename IngestOp, typename Map0, typename Map1, typename ExgestOp>
-    __global__ void affine_range_kernel(const uint8_t* input, uint8_t* output, int width, int height) {
+    __global__ void range_kernel(const uint8_t* input, uint8_t* output, int width, int height) {
         float data[IngestOp::elements_per_thread];
 
         // The range conversion is represented as ordinary NPPDx operators:
-        // ingest samples, apply one or two affine maps, then exgest.
+        // ingest samples, apply one or two range maps (AffineChannelMap or ColorRemap), then exgest.
         IngestOp().execute(input, data, width, height);
         Map0().execute(data, width, height);
         Map1().execute(data, width, height);
@@ -60,11 +61,6 @@ namespace {
             decltype(nppdx::InputOutput<nppdx::input_output_direction::exgest>() + nppdx::OutputFormat<Format>() +
                      nppdx::TileSize<tile_width, tile_height>() + nppdx::SM<Arch>() + nppdx::Block());
 
-        static_assert(nppdx::is_supported_v<IngestOp, Arch>);
-        static_assert(nppdx::is_supported_v<Map0, Arch>);
-        static_assert(nppdx::is_supported_v<Map1, Arch>);
-        static_assert(nppdx::is_supported_v<ExgestOp, Arch>);
-
         const std::vector<uint8_t> h_input = make_source<Format, ToLimited>(width, height);
         std::vector<uint8_t>       h_output(h_input.size(), 0);
 
@@ -77,7 +73,7 @@ namespace {
         constexpr dim3 block_dim = IngestOp::block_dim;
         const dim3     grid_dim  = IngestOp::calculate_grid_dim(width, height);
 
-        affine_range_kernel<IngestOp, Map0, Map1, ExgestOp>
+        range_kernel<IngestOp, Map0, Map1, ExgestOp>
             <<<grid_dim, block_dim>>>(d_input.d_buf, d_output.d_buf, width, height);
         CUDA_CHECK_AND_EXIT(cudaGetLastError());
         CUDA_CHECK_AND_EXIT(cudaDeviceSynchronize());
@@ -95,7 +91,15 @@ namespace {
         return in_range;
     }
 
-    template<nppdx::bit_depth Depth, int Arch>
+    // Full <-> limited range conversion within one color space as a single ColorRemap operator.
+    template<nppdx::color_space ColorSpace, nppdx::bit_depth Depth, nppdx::color_range InRange,
+             nppdx::color_range OutRange, int Arch>
+    using RangeRemap = decltype(nppdx::Function<nppdx::function::color_remap>() +
+                                nppdx::ColorRemap<nppdx::PixelSpec<ColorSpace, Depth, InRange>,
+                                                  nppdx::PixelSpec<ColorSpace, Depth, OutRange>>() +
+                                nppdx::TileSize<tile_width, tile_height>() + nppdx::SM<Arch>() + nppdx::Block());
+
+    template<nppdx::bit_depth Depth, int Arch, bool UseRemap>
     bool run_rgb_cases(const char* depth_label, int width, int height) {
         constexpr auto format =
             (Depth == nppdx::bit_depth::bpp_8u) ? nppdx::packing_format::rgb24 : nppdx::packing_format::rgb10;
@@ -113,14 +117,23 @@ namespace {
                                                           nppdx::affine_channel_mask::channels_all>() +
                                   nppdx::TileSize<tile_width, tile_height>() + nppdx::SM<Arch>() + nppdx::Block());
 
+        constexpr auto rgb     = nppdx::color_space::rgb;
+        constexpr auto full    = nppdx::color_range::full;
+        constexpr auto limited = nppdx::color_range::limited;
+        using ToLimitedOp   = std::conditional_t<UseRemap, RangeRemap<rgb, Depth, full, limited, Arch>, ToLimited>;
+        using FromLimitedOp = std::conditional_t<UseRemap, RangeRemap<rgb, Depth, limited, full, Arch>, FromLimited>;
+        // ColorRemap between identical pixel specs is a no-op.
+        using IdentityOp = std::conditional_t<UseRemap, RangeRemap<rgb, Depth, full, full, Arch>, Identity>;
+
         std::cout << "\nRGB " << depth_label << std::endl;
         bool verified = true;
-        verified &= run_range_case<format, ToLimited, Identity, Arch, true>("  full -> limited", width, height);
-        verified &= run_range_case<format, FromLimited, Identity, Arch, false>("  limited -> full", width, height);
+        verified &= run_range_case<format, ToLimitedOp, IdentityOp, Arch, true>("  full -> limited", width, height);
+        verified &=
+            run_range_case<format, FromLimitedOp, IdentityOp, Arch, false>("  limited -> full", width, height);
         return verified;
     }
 
-    template<nppdx::bit_depth Depth, int Arch>
+    template<nppdx::bit_depth Depth, int Arch, bool UseRemap>
     bool run_yuv_bt709_cases(const char* depth_label, int width, int height) {
         // Once samples are already in YUV, full/limited range mapping is independent of the YUV matrix.
         constexpr auto format =
@@ -144,12 +157,26 @@ namespace {
             decltype(nppdx::Function<nppdx::function::affine_channel_map>() + nppdx::FromLimitedChroma<Depth>() +
                      nppdx::TileSize<tile_width, tile_height>() + nppdx::SM<Arch>() + nppdx::Block());
 
+        // ColorRemap handles Y and UV in a single operator; the second map is then a no-op.
+        constexpr auto yuv     = nppdx::color_space::yuv_bt709;
+        constexpr auto full    = nppdx::color_range::full;
+        constexpr auto limited = nppdx::color_range::limited;
+        using ToLimitedFirst =
+            std::conditional_t<UseRemap, RangeRemap<yuv, Depth, full, limited, Arch>, ToLimitedY>;
+        using ToLimitedSecond =
+            std::conditional_t<UseRemap, RangeRemap<yuv, Depth, limited, limited, Arch>, ToLimitedUV>;
+        using FromLimitedFirst =
+            std::conditional_t<UseRemap, RangeRemap<yuv, Depth, limited, full, Arch>, FromLimitedY>;
+        using FromLimitedSecond =
+            std::conditional_t<UseRemap, RangeRemap<yuv, Depth, full, full, Arch>, FromLimitedUV>;
+
         std::cout << "\nYUV BT.709 4:4:4 " << depth_label << std::endl;
-        // Y and UV are separate affine ops, which is the intended channel-mask usage.
+        // With AffineChannelMap, Y and UV are separate ops, which is the intended channel-mask usage.
         bool verified = true;
-        verified &= run_range_case<format, ToLimitedY, ToLimitedUV, Arch, true>("  full -> limited", width, height);
         verified &=
-            run_range_case<format, FromLimitedY, FromLimitedUV, Arch, false>("  limited -> full", width, height);
+            run_range_case<format, ToLimitedFirst, ToLimitedSecond, Arch, true>("  full -> limited", width, height);
+        verified &= run_range_case<format, FromLimitedFirst, FromLimitedSecond, Arch, false>("  limited -> full",
+                                                                                             width, height);
         return verified;
     }
 
@@ -354,9 +381,10 @@ namespace {
 
 } // namespace
 
-template<int Arch>
+template<int Arch, bool UseRemap>
 int limited_range_example() {
-    std::cout << "=== NPPDx Limited Range Example (SM" << Arch << ") ===" << std::endl;
+    std::cout << "=== NPPDx Limited Range Example (SM" << Arch << ", "
+              << (UseRemap ? "ColorRemap" : "AffineChannelMap") << ") ===" << std::endl;
 
     constexpr int width  = 64;
     constexpr int height = 32;
@@ -365,10 +393,10 @@ int limited_range_example() {
               << std::endl;
 
     bool verified = true;
-    verified &= run_rgb_cases<nppdx::bit_depth::bpp_8u, Arch>("8-bit", width, height);
-    verified &= run_rgb_cases<nppdx::bit_depth::bpp_10u, Arch>("10-bit", width, height);
-    verified &= run_yuv_bt709_cases<nppdx::bit_depth::bpp_8u, Arch>("8-bit", width, height);
-    verified &= run_yuv_bt709_cases<nppdx::bit_depth::bpp_10u, Arch>("10-bit", width, height);
+    verified &= run_rgb_cases<nppdx::bit_depth::bpp_8u, Arch, UseRemap>("8-bit", width, height);
+    verified &= run_rgb_cases<nppdx::bit_depth::bpp_10u, Arch, UseRemap>("10-bit", width, height);
+    verified &= run_yuv_bt709_cases<nppdx::bit_depth::bpp_8u, Arch, UseRemap>("8-bit", width, height);
+    verified &= run_yuv_bt709_cases<nppdx::bit_depth::bpp_10u, Arch, UseRemap>("10-bit", width, height);
 
     std::cout << "\nExample complete: " << (verified ? "SUCCESS" : "FAILED") << std::endl;
     return verified ? 0 : 1;
@@ -376,7 +404,11 @@ int limited_range_example() {
 
 template<int Arch>
 struct limited_range_example_functor {
-    int operator()() const { return limited_range_example<Arch>(); }
+    int operator()() const {
+        const int status1 = limited_range_example<Arch, false>();
+        const int status2 = limited_range_example<Arch, true>();
+        return status1 + status2;
+    }
 };
 
 int main() {

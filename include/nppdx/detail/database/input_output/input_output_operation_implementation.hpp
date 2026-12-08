@@ -36,16 +36,17 @@ namespace nppdx {
     namespace detail {
 
         template<bool Ingest, packing_format Format, typename T>
-        NPPDX_DECL_D auto get_minimum_image_layout(T* gmem, uint2 img_size) {
+        NPPDX_DECL_FD auto get_minimum_image_layout(T* gmem, uint2 img_size) {
             using GMemT    = NPPDX_STD::conditional_t<Ingest, NPPDX_STD::add_const_t<T>, T>;
             using GMemPtrT = GMemT*;
 
             return packing_format_helper<Format>::minimum_image_layout(GMemPtrT(gmem), size2(img_size));
         }
 
+        // alpha is what an exgest writes to an alpha channel, in the format's sample range; ingest ignores it.
         template<bool Ingest, packing_format Format, typename CellCfg, typename T, int N, typename U>
-        NPPDX_DECL_D auto process_gmem_cell(const ImageLayout<T, N>& gmem_layout, U* regs, uint2 img_size,
-                                            int2 cell_pos) {
+        NPPDX_DECL_FD auto process_gmem_cell(const ImageLayout<T, N>& gmem_layout, U* regs, uint2 img_size,
+                                             int2 cell_pos, [[maybe_unused]] float alpha) {
             static_assert(packing_format_helper<Format>::props.planes == N, "Number of planes must match the format");
             using GMemT = NPPDX_STD::conditional_t<Ingest, NPPDX_STD::add_const_t<T>, T>;
             using RegsT = NPPDX_STD::conditional_t<Ingest, U, NPPDX_STD::add_const_t<U>>;
@@ -68,7 +69,7 @@ namespace nppdx {
             if constexpr (Ingest) {
                 npp_funcs::safe_load_cell(ptrs.value, strides.value, cell_data, cell_idx, img_size);
             } else {
-                npp_funcs::safe_save_cell(ptrs.value, strides.value, cell_data, cell_idx, img_size);
+                npp_funcs::safe_save_cell(ptrs.value, strides.value, cell_data, cell_idx, img_size, alpha);
             }
             return cell_data;
         }
@@ -102,20 +103,23 @@ namespace nppdx {
             using grid_helper_t =
                 NPPDX_STD::conditional_t<is_ingest(), grid_helper<generic_cell_grid>, grid_helper<aligned_cell_grid>>;
 
-            NPPDX_DECL_NSFD grid_helper_t get_grid_helper() {
+            // An ingest through a crop passes the crop origin: the tile is in cropped coordinates, and the grid moves
+            // it into source coordinates, with its first cell floored onto the source's cell grid. Exgest ignores it.
+            NPPDX_DECL_NSFD grid_helper_t get_grid_helper(int2 crop_origin = int2::zero()) {
                 const int2     tile_idx        = thread_utils::get_tile_idx();
                 constexpr auto layout_         = copy(layout);
                 constexpr auto cell_size_      = copy(cell_size);
                 constexpr auto padding_offset_ = copy(padding_offset);
 
                 if constexpr (is_ingest()) {
-                    const region            nominal_tile {tile_idx * int2(layout_.nominal_size), layout_.nominal_size};
+                    const region            nominal_tile {layout_.tile_origin(tile_idx), layout_.nominal_size};
                     const region            extended_tile = nominal_tile + layout_.cumulative_halo;
-                    const generic_cell_grid grid {extended_tile, cell_size_};
+                    const generic_cell_grid grid {{crop_origin + extended_tile.offset, extended_tile.size}, cell_size_};
                     return grid_helper<generic_cell_grid> {grid, padding_offset_, int2::zero()};
                 } else {
+                    (void)crop_origin;
                     constexpr aligned_cell_grid grid {layout_.nominal_size, cell_size_};
-                    const int2                  image_offset = -tile_idx * int2(layout_.nominal_size);
+                    const int2                  image_offset = -layout_.tile_origin(tile_idx);
                     return grid_helper<aligned_cell_grid> {grid, padding_offset_, image_offset};
                 }
             }
@@ -161,6 +165,10 @@ namespace nppdx {
             using executor_type = decltype(get_executor_type<T>());
         };
 
+        // Defined in coord_map_ingest.hpp.
+        template<packing_format Format, typename Layout, typename CellCfg>
+        struct coord_map_ingest;
+
         template<packing_format Format, typename Layout, typename CellCfg, int SM, int BlockThreads>
         class generic_ingest
         {
@@ -169,7 +177,7 @@ namespace nppdx {
 
             // Register-based (global memory -> registers)
             template<typename T>
-            NPPDX_DECL_SD void execute(const uint8_t* input, T* output, int width, int height) {
+            NPPDX_DECL_SFD void execute(const uint8_t* input, T* output, int width, int height) {
                 // Calling the register-based ingest function implies that the
                 // initial cumulative halo is zero and that there are no area
                 // operations following it. Shared memory will not be accessed
@@ -185,7 +193,110 @@ namespace nppdx {
             }
 
             template<typename T, int N>
-            NPPDX_DECL_SD void execute(const ImageLayout<const uint8_t, N>& input, T* output, int width, int height) {
+            NPPDX_DECL_SFD void execute(const ImageLayout<const uint8_t, N>& input, T* output, int width, int height) {
+                check_register_ingest();
+
+                using executor = typename traits::template executor_type<T>;
+                executor::template for_each_cell_idx</*Strided=*/false>([&](InnerCellIdx cell_idx) {
+                    const auto grid_helper = traits::get_grid_helper();
+                    (void)process_gmem_cell</*Ingest=*/true, Format, CellCfg>(
+                        input, output, uint2 {uint(width), uint(height)}, grid_helper.global_pos(cell_idx),
+                        alpha_min(Format));
+                });
+            }
+
+            // Shared memory variant (global memory -> shared memory tile)
+            NPPDX_DECL_SFD void execute(const uint8_t* input, const typename traits::TileStorageType& output_tile,
+                                        int width, int height) {
+                const auto img_size = uint2 {uint(width), uint(height)};
+                const auto layout   = get_minimum_image_layout</*Ingest=*/true, Format>(input, img_size);
+                execute(layout, output_tile, width, height);
+            }
+
+            // Shared memory variant (multi-plane global memory -> shared memory tile)
+            template<int N>
+            NPPDX_DECL_SFD void execute(const ImageLayout<const uint8_t, N>&    input,
+                                        const typename traits::TileStorageType& output_tile, int width, int height) {
+                using internal_processing_type = typename traits::processing_type;
+                using executor                 = typename traits::template executor_type<internal_processing_type>;
+
+                executor::template for_each_cell_idx</*Strided=*/true>([&](InnerCellIdx cell_idx) {
+                    internal_processing_type cell_registers[traits::cell_cfg.elements_per_cell()];
+                    const auto               grid_helper = traits::get_grid_helper();
+                    auto                     cell_data   = process_gmem_cell</*Ingest=*/true, Format, CellCfg>(
+                        input, cell_registers, uint2 {uint(width), uint(height)}, grid_helper.global_pos(cell_idx),
+                        alpha_min(Format));
+                    uint2 clip_size = Layout::value.memory_size();
+                    store_cell_to_tile_clipped(cell_data, output_tile, grid_helper.smem_pos(cell_idx), clip_size);
+                });
+
+                __syncthreads();
+            }
+
+            // Register-based ingest through a CoordMap (global memory -> registers). For a crop each thread assembles
+            // its cell of the cropped image from the one, two or four source cells it overlaps, one at a time.
+            template<typename T, typename MapParams>
+            NPPDX_DECL_SD void execute(const uint8_t* input, T* output, int width, int height, const MapParams& map) {
+                const auto img_size = uint2 {uint(width), uint(height)};
+                const auto layout   = get_minimum_image_layout</*Ingest=*/true, Format>(input, img_size);
+                execute(layout, output, width, height, map);
+            }
+
+            template<typename T, int N, typename MapParams>
+            NPPDX_DECL_SD void execute(const ImageLayout<const uint8_t, N>& input, T* output, int width, int height,
+                                       const MapParams& map) {
+                check_register_ingest();
+                coord_map::crop_to_registers(input, output, width, height, map);
+            }
+
+            // Shared memory ingest through a CoordMap (global memory -> shared memory tile). For a crop, source cells
+            // go into the tile whole and are clipped to it, so an origin off the cell grid reads one more cell per
+            // axis.
+            template<typename MapParams>
+            NPPDX_DECL_SD void execute(const uint8_t* input, const typename traits::TileStorageType& output_tile,
+                                       int width, int height, const MapParams& map) {
+                const auto img_size = uint2 {uint(width), uint(height)};
+                const auto layout   = get_minimum_image_layout</*Ingest=*/true, Format>(input, img_size);
+                execute(layout, output_tile, width, height, map);
+            }
+
+            template<int N, typename MapParams>
+            NPPDX_DECL_SD void execute(const ImageLayout<const uint8_t, N>&    input,
+                                       const typename traits::TileStorageType& output_tile, int width, int height,
+                                       const MapParams& map) {
+                coord_map::crop_to_tile(input, output_tile, width, height, map);
+            }
+
+            // Texture ingest through a CoordMap, as above with the source cells read from the textures.
+            template<int NumHandles, typename T, typename MapParams>
+            NPPDX_DECL_SD void execute(const TexObjPlanes<NumHandles>& input, T* output, int width, int height,
+                                       const MapParams& map) {
+                check_register_ingest();
+                coord_map::crop_to_registers(input, output, width, height, map);
+            }
+
+            template<int NumHandles, typename MapParams>
+            NPPDX_DECL_SD void execute(const TexObjPlanes<NumHandles>&         input,
+                                       const typename traits::TileStorageType& output_tile, int width, int height,
+                                       const MapParams& map) {
+                coord_map::crop_to_tile(input, output_tile, width, height, map);
+            }
+
+            template<typename T, typename MapParams>
+            NPPDX_DECL_SD void execute(TexObjT input, T* output, int width, int height, const MapParams& map) {
+                execute(TexObjPlanes<1> {input}, output, width, height, map);
+            }
+
+            template<typename MapParams>
+            NPPDX_DECL_SD void execute(TexObjT input, const typename traits::TileStorageType& output_tile, int width,
+                                       int height, const MapParams& map) {
+                execute(TexObjPlanes<1> {input}, output_tile, width, height, map);
+            }
+
+        private:
+            using coord_map = coord_map_ingest<Format, Layout, CellCfg>;
+
+            NPPDX_DECL_SCHD void check_register_ingest() {
                 static_assert(traits::layout.cumulative_halo.empty(),
                               "Initial cumulative halo must be zero for register-based ingest");
                 static_assert((traits::get_first_image_offset() % int2(traits::cell_size)).is_zero(),
@@ -194,50 +305,16 @@ namespace nppdx {
                               "Tile size must be a multiple of the cell size for register-based ingest");
                 static_assert(traits::extra_max_cell_count().is_zero(),
                               "Extra max cell count must be zero for register-based ingest");
-
-                using executor = typename traits::template executor_type<T>;
-                executor::template for_each_cell_idx</*Strided=*/false>([&](InnerCellIdx cell_idx) {
-                    const auto grid_helper = traits::get_grid_helper();
-                    (void)process_gmem_cell</*Ingest=*/true, Format, CellCfg>(
-                        input, output, uint2 {uint(width), uint(height)}, grid_helper.global_pos(cell_idx));
-                });
             }
 
-            // Shared memory variant (global memory -> shared memory tile)
-            NPPDX_DECL_SD void execute(const uint8_t* input, typename traits::TileStorageType& output_tile, int width,
-                                       int height) {
-                const auto img_size = uint2 {uint(width), uint(height)};
-                const auto layout   = get_minimum_image_layout</*Ingest=*/true, Format>(input, img_size);
-                execute(layout, output_tile, width, height);
-            }
-
-            // Shared memory variant (multi-plane global memory -> shared memory tile)
-            template<int N>
-            NPPDX_DECL_SD void execute(const ImageLayout<const uint8_t, N>& input,
-                                       typename traits::TileStorageType& output_tile, int width, int height) {
-                using internal_processing_type = typename traits::processing_type;
-                using executor                 = typename traits::template executor_type<internal_processing_type>;
-
-                executor::template for_each_cell_idx</*Strided=*/true>([&](InnerCellIdx cell_idx) {
-                    internal_processing_type cell_registers[traits::cell_cfg.elements_per_cell()];
-                    const auto               grid_helper = traits::get_grid_helper();
-                    auto                     cell_data   = process_gmem_cell</*Ingest=*/true, Format, CellCfg>(
-                        input, cell_registers, uint2 {uint(width), uint(height)}, grid_helper.global_pos(cell_idx));
-                    uint2 clip_size = Layout::value.memory_size();
-                    store_cell_to_tile_clipped(cell_data, output_tile, grid_helper.smem_pos(cell_idx), clip_size);
-                });
-
-                __syncthreads();
-            }
-
+        public:
             // Texture ingest: N cuArray handles -> registers. texture_handle_backend maps the handle
             // count to the topology (1 = packed/stacked single array, N = one array per plane), so a
             // single code path serves both.
             template<int NumHandles, typename T>
-            NPPDX_DECL_SD void execute(const TexObjPlanes<NumHandles>& input, T* output, int width, int height) {
+            NPPDX_DECL_SFD void execute(const TexObjPlanes<NumHandles>& input, T* output, int width, int height) {
                 using Backend = backend::texture_handle_backend<Format, NumHandles>;
-                static_assert(Backend::is_implemented,
-                              "Texture ingest not implemented for this format/topology");
+                static_assert(Backend::is_implemented, "Texture ingest not implemented for this format/topology");
                 static_assert(NumHandles == packing_format_helper<Format>::props.planes || NumHandles == 1,
                               "Handle count must equal the plane count (per-plane) or 1 (stacked/packed)");
                 using executor = typename traits::template executor_type<T>;
@@ -257,11 +334,10 @@ namespace nppdx {
 
             // Shared memory variant: N cuArray handles -> shared memory tile.
             template<int NumHandles>
-            NPPDX_DECL_SD void execute(const TexObjPlanes<NumHandles>& input,
-                                       typename traits::TileStorageType& output_tile, int width, int height) {
+            NPPDX_DECL_SFD void execute(const TexObjPlanes<NumHandles>&         input,
+                                        const typename traits::TileStorageType& output_tile, int width, int height) {
                 using Backend = backend::texture_handle_backend<Format, NumHandles>;
-                static_assert(Backend::is_implemented,
-                              "Texture ingest not implemented for this format/topology");
+                static_assert(Backend::is_implemented, "Texture ingest not implemented for this format/topology");
                 static_assert(NumHandles == packing_format_helper<Format>::props.planes || NumHandles == 1,
                               "Handle count must equal the plane count (per-plane) or 1 (stacked/packed)");
                 using PT       = typename traits::processing_type;
@@ -287,11 +363,11 @@ namespace nppdx {
             // Convenience: a bare single handle is TexObjPlanes<1> (packed single-plane, or a
             // multi-plane format stacked in one cuArray).
             template<typename T>
-            NPPDX_DECL_SD void execute(TexObjT input, T* output, int width, int height) {
+            NPPDX_DECL_SFD void execute(TexObjT input, T* output, int width, int height) {
                 execute(TexObjPlanes<1> {input}, output, width, height);
             }
-            NPPDX_DECL_SD void execute(TexObjT input, typename traits::TileStorageType& output_tile, int width,
-                                       int height) {
+            NPPDX_DECL_SFD void execute(TexObjT input, const typename traits::TileStorageType& output_tile, int width,
+                                        int height) {
                 execute(TexObjPlanes<1> {input}, output_tile, width, height);
             }
         };
@@ -304,35 +380,36 @@ namespace nppdx {
 
             // Register-based (registers -> global memory)
             template<typename T>
-            NPPDX_DECL_SD void execute(T* input, uint8_t* output, int width, int height) {
+            NPPDX_DECL_SFD void execute(T* input, uint8_t* output, int width, int height, float alpha) {
                 const auto img_size = uint2 {uint(width), uint(height)};
                 const auto layout   = get_minimum_image_layout</*Ingest=*/false, Format>(output, img_size);
-                execute(input, layout, width, height);
+                execute(input, layout, width, height, alpha);
             }
 
             // Register-based (registers -> multi-plane global memory)
             template<typename T, int N>
-            NPPDX_DECL_SD void execute(T* input, const ImageLayout<uint8_t, N>& output, int width, int height) {
+            NPPDX_DECL_SFD void execute(T* input, const ImageLayout<uint8_t, N>& output, int width, int height,
+                                        float alpha) {
                 using executor = typename traits::template executor_type<T>;
                 executor::template for_each_cell_idx</*Strided=*/false>([&](InnerCellIdx cell_idx) {
                     const auto grid_helper = traits::get_grid_helper();
                     (void)process_gmem_cell</*Ingest=*/false, Format, CellCfg>(
-                        output, input, uint2 {uint(width), uint(height)}, grid_helper.global_pos(cell_idx));
+                        output, input, uint2 {uint(width), uint(height)}, grid_helper.global_pos(cell_idx), alpha);
                 });
             }
 
             // Shared memory variant (shared memory tile -> global memory)
-            NPPDX_DECL_SD void execute(const typename traits::TileStorageType& input_tile, uint8_t* output, int width,
-                                       int height) {
+            NPPDX_DECL_SFD void execute(const typename traits::TileStorageType& input_tile, uint8_t* output, int width,
+                                        int height, float alpha) {
                 const auto img_size = uint2 {uint(width), uint(height)};
                 const auto layout   = get_minimum_image_layout</*Ingest=*/false, Format>(output, img_size);
-                execute(input_tile, layout, width, height);
+                execute(input_tile, layout, width, height, alpha);
             }
 
             // Shared memory variant (shared memory tile -> multi-plane global memory)
             template<int N>
-            NPPDX_DECL_SD void execute(const typename traits::TileStorageType& input_tile,
-                                       const ImageLayout<uint8_t, N>& output, int width, int height) {
+            NPPDX_DECL_SFD void execute(const typename traits::TileStorageType& input_tile,
+                                        const ImageLayout<uint8_t, N>& output, int width, int height, float alpha) {
                 using internal_processing_type = typename traits::processing_type;
                 using executor                 = typename traits::template executor_type<internal_processing_type>;
 
@@ -343,7 +420,7 @@ namespace nppdx {
                     load_cell_from_tile(input_tile, cell_registers, cell_idx, int2(grid_helper.padding_offset));
                     (void)process_gmem_cell</*Ingest=*/false, Format, CellCfg>(output, cell_registers_data,
                                                                                uint2 {uint(width), uint(height)},
-                                                                               grid_helper.global_pos(cell_idx));
+                                                                               grid_helper.global_pos(cell_idx), alpha);
                 });
             }
 
@@ -351,10 +428,10 @@ namespace nppdx {
             // count to the topology (1 = packed/stacked single array, N = one array per plane), so a
             // single code path serves both.
             template<typename T, int NumHandles>
-            NPPDX_DECL_SD void execute(T* input, const SurfObjPlanes<NumHandles>& output, int width, int height) {
+            NPPDX_DECL_SFD void execute(T* input, const SurfObjPlanes<NumHandles>& output, int width, int height,
+                                        float alpha) {
                 using Backend = backend::texture_handle_backend<Format, NumHandles>;
-                static_assert(Backend::is_implemented,
-                              "Surface exgest not implemented for this format/topology");
+                static_assert(Backend::is_implemented, "Surface exgest not implemented for this format/topology");
                 static_assert(NumHandles == packing_format_helper<Format>::props.planes || NumHandles == 1,
                               "Handle count must equal the plane count (per-plane) or 1 (stacked/packed)");
                 using executor = typename traits::template executor_type<T>;
@@ -368,17 +445,16 @@ namespace nppdx {
                     const auto              grid_helper = traits::get_grid_helper();
                     const int2              cell_pos    = grid_helper.global_pos(cell_idx) / int2(cell_size);
                     NPPCellData<CellCfg, T> cell_data(input);
-                    Backend::surf_save(surf, cell_data, cell_pos.x, cell_pos.y, uint(width), uint(height));
+                    Backend::surf_save(surf, alpha, cell_data, cell_pos.x, cell_pos.y, uint(width), uint(height));
                 });
             }
 
             // Shared memory variant: shared memory tile -> N cuArray handles.
             template<int NumHandles>
-            NPPDX_DECL_SD void execute(const typename traits::TileStorageType& input_tile,
-                                       const SurfObjPlanes<NumHandles>& output, int width, int height) {
+            NPPDX_DECL_SFD void execute(const typename traits::TileStorageType& input_tile,
+                                        const SurfObjPlanes<NumHandles>& output, int width, int height, float alpha) {
                 using Backend = backend::texture_handle_backend<Format, NumHandles>;
-                static_assert(Backend::is_implemented,
-                              "Surface exgest not implemented for this format/topology");
+                static_assert(Backend::is_implemented, "Surface exgest not implemented for this format/topology");
                 static_assert(NumHandles == packing_format_helper<Format>::props.planes || NumHandles == 1,
                               "Handle count must equal the plane count (per-plane) or 1 (stacked/packed)");
                 using PT       = typename traits::processing_type;
@@ -395,61 +471,33 @@ namespace nppdx {
                     load_cell_from_tile(input_tile, cell_registers, cell_idx, int2(grid_helper.padding_offset));
                     constexpr uint2 cell_size = CellCfg::value.size;
                     const int2      cell_pos  = grid_helper.global_pos(cell_idx) / int2(cell_size);
-                    Backend::surf_save(surf, cell_registers, cell_pos.x, cell_pos.y, uint(width), uint(height));
+                    Backend::surf_save(surf, alpha, cell_registers, cell_pos.x, cell_pos.y, uint(width), uint(height));
                 });
             }
 
             // Convenience: a bare single handle is SurfObjPlanes<1> (packed single-plane, or a
             // multi-plane format stacked in one cuArray).
             template<typename T>
-            NPPDX_DECL_SD void execute(T* input, SurfObjT output, int width, int height) {
-                execute(input, SurfObjPlanes<1> {output}, width, height);
+            NPPDX_DECL_SFD void execute(T* input, SurfObjT output, int width, int height, float alpha) {
+                execute(input, SurfObjPlanes<1> {output}, width, height, alpha);
             }
-            NPPDX_DECL_SD void execute(const typename traits::TileStorageType& input_tile, SurfObjT output, int width,
-                                       int height) {
-                execute(input_tile, SurfObjPlanes<1> {output}, width, height);
+            NPPDX_DECL_SFD void execute(const typename traits::TileStorageType& input_tile, SurfObjT output, int width,
+                                        int height, float alpha) {
+                execute(input_tile, SurfObjPlanes<1> {output}, width, height, alpha);
             }
         };
 
-        //==========================================================================
-        // Macro to instantiate operation implementations for all formats
-        //==========================================================================
+        template<packing_format Format, typename CoordMapT, typename Layout, typename CellCfg, int SM, int BlockThreads>
+        class op_impl<Ingest<Format, CoordMapT>, Layout, CellCfg, SM, BlockThreads>:
+            public generic_ingest<Format, Layout, CellCfg, SM, BlockThreads>
+        {
+        };
+        template<packing_format Format, typename Layout, typename CellCfg, int SM, int BlockThreads>
+        class op_impl<OutputFormat<Format>, Layout, CellCfg, SM, BlockThreads>:
+            public generic_exgest<Format, Layout, CellCfg, SM, BlockThreads>
+        {
+        };
 
-#define NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(FORMAT)                                \
-    template<typename Layout, typename CellCfg, int SM, int BlockThreads>                   \
-    class op_impl<InputFormat<packing_format::FORMAT>, Layout, CellCfg, SM, BlockThreads>:  \
-        public generic_ingest<packing_format::FORMAT, Layout, CellCfg, SM, BlockThreads>    \
-    {                                                                                       \
-    };                                                                                      \
-    template<typename Layout, typename CellCfg, int SM, int BlockThreads>                   \
-    class op_impl<OutputFormat<packing_format::FORMAT>, Layout, CellCfg, SM, BlockThreads>: \
-        public generic_exgest<packing_format::FORMAT, Layout, CellCfg, SM, BlockThreads>    \
-    {                                                                                       \
-    };
-
-        //==========================================================================
-        // Format specific operations
-        //==========================================================================
-
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(yuv420p);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(yuv420p10);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(yuv422p);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(yuv422p10);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(nv12);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(p010);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(nv16);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(p216);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(rgb24);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(rgb10);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(rgb16);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(y210);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(uyvp);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(v210);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(yuv2);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(rgbp);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(bgrp);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(yuv444p);
-        NPPDX_INSTANTIATE_GENERIC_INGEST_EXGEST_IMPL(yuv444p10);
     } // namespace detail
 } // namespace nppdx
 

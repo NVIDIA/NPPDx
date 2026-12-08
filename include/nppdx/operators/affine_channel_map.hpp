@@ -57,8 +57,16 @@ namespace nppdx {
         NPPDX_DECL_CHD int chroma_scale() const { return chroma_max() - chroma_min(); }
     };
 
+    namespace detail {
+        template<bit_depth Depth>
+        struct integer_range_values {
+            static_assert(Depth != bit_depth::normalized, "Limited-range maps need an integer bit depth.");
+            static constexpr range_values_t value {static_cast<int>(Depth)};
+        };
+    } // namespace detail
+
     template<bit_depth Depth>
-    NPPDX_DECL_CI range_values_t range_values = range_values_t {static_cast<int>(Depth)};
+    NPPDX_DECL_CI range_values_t range_values = detail::integer_range_values<Depth>::value;
 
     // RGB limited range uses the luma scaling on R, G, and B; pass channels_rgb as the mask.
     template<bit_depth Depth, uint32_t ChannelMask = affine_channel_mask::channel_luma>

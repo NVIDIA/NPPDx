@@ -32,49 +32,49 @@ namespace common {
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_70)
         static constexpr bool sm_70 = true;
 #else
-        static constexpr bool sm_70  = false;
+        static constexpr bool sm_70 = false;
 #endif
 
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_72)
         static constexpr bool sm_72 = true;
 #else
-        static constexpr bool sm_72  = false;
+        static constexpr bool sm_72 = false;
 #endif
 
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_75)
         static constexpr bool sm_75 = true;
 #else
-        static constexpr bool sm_75  = false;
+        static constexpr bool sm_75 = false;
 #endif
 
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_80)
         static constexpr bool sm_80 = true;
 #else
-        static constexpr bool sm_80  = false;
+        static constexpr bool sm_80 = false;
 #endif
 
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_86)
         static constexpr bool sm_86 = true;
 #else
-        static constexpr bool sm_86  = false;
+        static constexpr bool sm_86 = false;
 #endif
 
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_87)
         static constexpr bool sm_87 = true;
 #else
-        static constexpr bool sm_87  = false;
+        static constexpr bool sm_87 = false;
 #endif
 
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_89)
         static constexpr bool sm_89 = true;
 #else
-        static constexpr bool sm_89  = false;
+        static constexpr bool sm_89 = false;
 #endif
 
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_90)
         static constexpr bool sm_90 = true;
 #else
-        static constexpr bool sm_90  = false;
+        static constexpr bool sm_90 = false;
 #endif
 
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_100)
@@ -93,6 +93,12 @@ namespace common {
         static constexpr bool sm_103 = true;
 #else
         static constexpr bool sm_103 = false;
+#endif
+
+#if defined(NPPDX_EXAMPLE_ENABLE_SM_107)
+        static constexpr bool sm_107 = true;
+#else
+        static constexpr bool sm_107 = false;
 #endif
 
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_110)
@@ -150,6 +156,9 @@ namespace common {
         }
         if constexpr (EnableSM::sm_103) {
             stream << "- SM 1030" << std::endl;
+        }
+        if constexpr (EnableSM::sm_107) {
+            stream << "- SM 1070" << std::endl;
         }
         if constexpr (EnableSM::sm_110) {
             stream << "- SM 1100" << std::endl;
@@ -213,6 +222,9 @@ namespace common {
 #endif
 #ifdef NPPDX_EXAMPLE_ENABLE_SM_103
             case 1030: return Functor<1030>()(std::forward<Args>(args)...);
+#endif
+#ifdef NPPDX_EXAMPLE_ENABLE_SM_107
+            case 1070: return Functor<1070>()(std::forward<Args>(args)...);
 #endif
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_110) && (CUDA_VERSION >= 13000)
             case 1100: return Functor<1100>()(std::forward<Args>(args)...);
@@ -279,6 +291,9 @@ namespace common {
 #endif
 #ifdef NPPDX_EXAMPLE_ENABLE_SM_103
                 NPPDX_PRIVATE_CASE(1030);
+#endif
+#ifdef NPPDX_EXAMPLE_ENABLE_SM_107
+                NPPDX_PRIVATE_CASE(1070);
 #endif
 #if defined(NPPDX_EXAMPLE_ENABLE_SM_110) && (CUDA_VERSION >= 13000)
                 NPPDX_PRIVATE_CASE(1100);

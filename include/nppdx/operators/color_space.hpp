@@ -20,6 +20,7 @@
 
 #include <nppdx/utils.hpp>
 #include "nppdx/detail/config.hpp"
+#include "nppdx/detail/decl.hpp"
 
 #include NPPDX_STD_INCLUDE_UTILITY
 
@@ -36,8 +37,7 @@ namespace nppdx {
     // update NPPDX_FOR_COLOR_SPACES at the bottom of this header accordingly,
     // as well as color_conversion_supported() below.
 
-    constexpr __forceinline__ __host__ __device__ bool color_conversion_supported(color_space input,
-                                                                                  color_space output) {
+    NPPDX_DECL_CFHD bool color_conversion_supported(color_space input, color_space output) {
         return (input == output || input == color_space::rgb || output == color_space::rgb);
     }
 
@@ -71,8 +71,6 @@ namespace nppdx {
 #undef NPPDX_PRIVATE_CASE_CS
         }
 
-        // Even though the code below is unreachable, it appears to be a
-        // necessary workaround for GCC 7 to correctly infer the return type.
         return NPPDX_PRIVATE_CASE_BODY_CS(C<color_space::rgb>);
 
 #undef NPPDX_PRIVATE_CASE_BODY_CS

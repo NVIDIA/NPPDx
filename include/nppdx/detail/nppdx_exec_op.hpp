@@ -24,6 +24,7 @@
 #include "nppdx/utils.hpp"
 #include "nppdx/operators/function.hpp"
 #include "nppdx/operators/input_output.hpp"
+#include "nppdx/operators/exgest_resize.hpp"
 #include "nppdx/operators/halo.hpp"
 #include "nppdx/operators/tile_layout.hpp"
 #include "nppdx/traits/nppdx_traits.hpp"

@@ -65,7 +65,8 @@ namespace common {
     ErrorStats check_error_detailed(const ResultType* data, const ReferenceType* reference, std::size_t total_length,
                                     int abs_error_threshold = 2, int max_abs_error_limit = 40,
                                     double avg_abs_error_limit = 3.0, const int total_batches = 1,
-                                    const int correctness_batches = 1, bool print = false, bool verbose = false);
+                                    const int correctness_batches = 1, bool print = false, bool verbose = false,
+                                    bool include_infinite_relative_error = true);
 
     struct ErrorCheckConfig {
         int abs_error_threshold = 2;
@@ -75,6 +76,9 @@ namespace common {
         int correctness_batches = 1;
         bool print = false;
         bool verbose = false;
+        // Relative error is not defined when real value is 0.
+        // if false these cases are not taken into account
+        bool include_infinite_relative_error = true;
     };
 
     template<typename ResultType, typename ReferenceType>
@@ -83,14 +87,15 @@ namespace common {
     {
         return check_error_detailed(data, reference, total_length,
             config.abs_error_threshold, config.max_abs_error_limit, config.avg_abs_error_limit,
-            config.total_batches, config.correctness_batches, config.print, config.verbose);
+            config.total_batches, config.correctness_batches, config.print, config.verbose,
+            config.include_infinite_relative_error);
     }
 
     // Legacy function signatures (backward compatibility)
     template<typename ResultType, typename ReferenceType>
     double check_error(const ResultType* data, const ReferenceType* reference, std::size_t total_length,
                        const int total_batches = 1, const int correctness_batches = 1, bool print = false,
-                       bool verbose = false);
+                       bool verbose = false, bool include_infinite_relative_error = true);
 
     // Convenience typedef for color conversion
     using ColorConversionStats = ErrorStats;

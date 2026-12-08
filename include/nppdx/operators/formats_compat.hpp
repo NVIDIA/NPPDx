@@ -35,10 +35,11 @@ namespace nppdx {
     template<bool is_floating_point>
     using pixel_type = NPPDX_STD::conditional_t<is_floating_point, float, uint8_t>;
 
+    // External formats are addressed as bytes, whatever their sample type (packing_format_helper::element_type).
     template<packing_format Format>
     struct packing_format_traits {
         static constexpr packing_format_props props = get_packing_format_props(Format);
-        using pixel_type                            = pixel_type<props.is_floating_point>;
+        using pixel_type                            = pixel_type<Format == packing_format::internal>;
         static constexpr int  channels              = props.channels;
         static constexpr int  bits_per_channel      = props.bits_per_channel;
         static constexpr bool is_planar             = props.is_planar();

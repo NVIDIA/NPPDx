@@ -65,19 +65,21 @@
 #    endif
 #    define NPPDX_STD_INCLUDE_CSTDIO      <cstdio>
 #    define NPPDX_STD_INCLUDE_NEW         <new>
-#    define NPPDX_STD_INCLUDE_NUMERIC     <numeric>
+#    ifdef NPPDX_CLANG_CUDA_COMPAT
+#        define NPPDX_STD_INCLUDE_NUMERIC "nppdx/detail/clang_cuda_compat/numeric.hpp"
+#    else
+#        define NPPDX_STD_INCLUDE_NUMERIC <numeric>
+#    endif
 #    define NPPDX_STD_INCLUDE_TUPLE       <tuple>
 #    define NPPDX_STD_INCLUDE_TYPE_TRAITS <type_traits>
 #    define NPPDX_STD_INCLUDE_UTILITY     <utility>
 #endif
 // clang-format on
 
-
 #if defined(__CUDACC__) || defined(NPPDX_CLANG_CUDA_COMPAT)
 #    define NPPDX_HOST_DEVICE_FORCEINLINE_FUNC __host__ __device__ __forceinline__
 #else
 #    define NPPDX_HOST_DEVICE_FORCEINLINE_FUNC
 #endif
-
 
 #endif // NPPDX_DETAIL_CONFIG_HPP

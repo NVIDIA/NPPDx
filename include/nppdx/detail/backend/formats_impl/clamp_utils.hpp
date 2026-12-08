@@ -25,33 +25,18 @@ namespace nppdx {
     namespace detail {
         namespace backend {
 
-            // Template function for clamping with different bit depths
-            // Primary template - should not be instantiated
+            // Clamps a value to the range of its bit depth before it is stored. Integer depths (up to 16 bits) also
+            // add 0.5, so the truncating conversion that follows rounds to nearest. The normalized depth has no
+            // offset: the conversion to half precision rounds to nearest, and single precision is stored as is.
             template<bit_depth Depth>
             __forceinline__ __device__ float fclampf(const float value) {
-                static_assert(Depth == bit_depth::bpp_8u || Depth == bit_depth::bpp_10u || Depth == bit_depth::bpp_16u,
-                              "Unsupported bit depth");
-                return value; // This should never be reached due to static_assert
-            }
-
-            // For 8-bit formats: just clamp to 8-bit range, no scaling (work in native 8-bit)
-            template<>
-            __forceinline__ __device__ float fclampf<bit_depth::bpp_8u>(const float value) {
-                // Input and output are both 8-bit (0-255), no scaling needed
-                return fminf(fmaxf(value + 0.5f, 0.0f), 255.0f);
-            }
-
-            // For 10-bit formats: just clamp, no scaling
-            template<>
-            __forceinline__ __device__ float fclampf<bit_depth::bpp_10u>(const float value) {
-                return fminf(fmaxf(value + 0.5f, 0.0f), 1023.0f);
-            }
-
-            // For 16-bit formats: just clamp to 16-bit range, no scaling (work in native 16-bit)
-            template<>
-            __forceinline__ __device__ float fclampf<bit_depth::bpp_16u>(const float value) {
-                // Input and output are both 16-bit (0-65535), no scaling needed
-                return fminf(fmaxf(value + 0.5f, 0.0f), 65535.0f);
+                constexpr auto bits = NPPDX_STD::int32_t(Depth);
+                static_assert(Depth == bit_depth::normalized || (bits > 0 && bits <= 16), "Unsupported bit depth");
+                if constexpr (Depth == bit_depth::normalized) {
+                    return fminf(fmaxf(value, 0.0f), 1.0f);
+                } else {
+                    return fminf(fmaxf(value + 0.5f, 0.0f), float((1 << bits) - 1));
+                }
             }
 
         } // namespace backend

@@ -38,13 +38,27 @@ namespace nppdx {
         // PACKED RGB FORMATS
         //----------------------------------------------------------------------------
         rgb24, // 8-bit packed rgb format
-        rgb10, // 10-bit packed format. A 10-bit value is stored in the most
-               // significant bits of uint16_t type. Little endian.
+        rgb10, // 10-bit packed RGB, one little-endian uint32 per pixel:
+               // [31:30] unused, [29:20] R, [19:10] G, [9:0] B. FFmpeg x2rgb10le.
+               // Not r210, which carries the same fields big-endian.
+        a2bgr10, // 10-bit packed RGB with 2-bit alpha, one little-endian uint32 per pixel:
+                 // [31:30] A, [29:20] B, [19:10] G, [9:0] R. Named from the high bits down,
+                 // like rgb10: FFmpeg x2bgr10le with alpha in the X bits, Vulkan
+                 // A2B10G10R10. DXGI R10G10B10A2_UNORM and OpenGL RGB10_A2 name it from
+                 // the low bits up.
+                 // Ingest does not read alpha; exgest scales the 10-bit alpha passed to
+                 // execute() to the field's four levels, rounding to nearest: 800 -> 2.
         rgb16, // 16-bit packed format. Little endian.
+        rgba,  // 8-bit packed, 4 bytes per pixel: R G B A. Ingest does not read alpha;
+               // exgest writes the alpha passed to execute().
+        argb,  // 8-bit packed, 4 bytes per pixel: A R G B. Alpha as for rgba.
 
         //----------------------------------------------------------------------------
         // BGR variants
         //----------------------------------------------------------------------------
+        bgr24, // 8-bit packed, 3 bytes per pixel: B G R.
+        bgra,  // 8-bit packed, 4 bytes per pixel: B G R A. Alpha as for rgba.
+        abgr,  // 8-bit packed, 4 bytes per pixel: A B G R. Alpha as for rgba.
 
         //----------------------------------------------------------------------------
         // PACKED YUV FORMATS
@@ -55,21 +69,29 @@ namespace nppdx {
         uyvp, // 10-bit packed into 5 bytes per 2 pixels
         v210, // 10-bit broadcast V210: 16 bytes per 6 pixels (4 LE uint32_t words)
         yuv2, // 8-bit packed into 4 bytes per 2 pixels. The channels' order is
-              // Y0 U0 Y1 V0.
+              // Y0 U01 Y1 V01.
+        uyvy, // 8-bit packed into 4 bytes per 2 pixels. The channels' order is
+              // U01 Y0 V01 Y1 (GStreamer / FFmpeg uyvy422).
+        yvyu, // 8-bit packed into 4 bytes per 2 pixels. The channels' order is
+              // Y0 V01 Y1 U01 (FFmpeg yvyu422).
 
         //----------------------------------------------------------------------------
         // SEMI-PLANAR FORMATS
         // YUV 4:2:0
         //----------------------------------------------------------------------------
         nv12, // 8-bit format
+        nv21, // 8-bit format. As nv12 with the chroma plane interleaved V first.
         p010, // 10-bit format. A 10-bit value is stored in the most significant bits
               // of uint16_t type. Little endian.
+        p016, // 16-bit format. Little endian.
 
         //----------------------------------------------------------------------------
         // SEMI-PLANAR FORMATS
         // YUV 4:2:2
         //----------------------------------------------------------------------------
         nv16, // 8-bit format
+        p210, // 10-bit format. A 10-bit value is stored in the most significant bits
+              // of uint16_t type. Little endian.
         p216, // 16-bit format
 
         //----------------------------------------------------------------------------
@@ -77,15 +99,21 @@ namespace nppdx {
         //----------------------------------------------------------------------------
         rgbp,      // 8-bit format
         bgrp,      // 8-bit format
-        yuv420p,   // 8-bit format with 4:2:0 subsampling
+        yuv420p,   // 8-bit format with 4:2:0 subsampling. Planes Y, U, V (I420).
+        yv12,      // 8-bit format with 4:2:0 subsampling. Planes Y, V, U.
         yuv420p10, // 10-bit format with 4:2:0 subsampling. A 10-bit value is stored
                    // in the least significant bits of uint16_t type. Little endian.
         yuv422p,   // 8-bit format with 4:2:2 subsampling
         yuv422p10, // 10-bit format with 4:2:2 subsampling. A 10-bit value is stored
                    // in the least significant bits of uint16_t type. Little endian.
         yuv444p,   // 8-bit format without subsampling
-        yuv444p10  // 10-bit format without subsampling. A 10-bit value is stored
+        yuv444p10, // 10-bit format without subsampling. A 10-bit value is stored
                    // in the least significant bits of uint16_t type. Little endian.
+        rgbpf16,   // 16-bit float (IEEE binary16) format. Little endian. Values are
+                   // normalized to 0.0-1.0; exgest clips to that range.
+        bgrpf16,   // As rgbpf16, with the planes in B, G, R order.
+        rgbpf32,   // As rgbpf16, with 32-bit float (IEEE binary32) samples.
+        bgrpf32    // As rgbpf32, with the planes in B, G, R order.
     };
 
     // Note for developers: Whenever adding or removing packing_format enumerators,
@@ -105,6 +133,7 @@ namespace nppdx {
                                         // special-cases them.
         color_space default_color_space;
         bool        is_floating_point = false;
+        bool        has_alpha         = false; // exgest writes an alpha channel
 
         NPPDX_DECL_NCHD bool is_planar() const { return channels == planes; }
 
@@ -129,15 +158,10 @@ namespace nppdx {
                 return width * bytes_per_pixel;
             }
 
-            // Semi-planar NV-family interleaves U and V in the chroma plane (2 samples per chroma
-            // column), so the row holds 2 * (width / subsampling.x) samples. The 4:2:0 (nv12/p010)
-            // and 4:2:2 (nv16/p216) variants share this packing; they differ only in vertical
-            // subsampling, which affects the chroma plane height, not its row stride.
-            const size_t sub_packing_factor =
-                (format == nppdx::packing_format::nv12 || format == nppdx::packing_format::p010 ||
-                 format == nppdx::packing_format::nv16 || format == nppdx::packing_format::p216)
-                    ? 2
-                    : 1;
+            // Every two-plane format is semi-planar: the chroma plane interleaves U and V (2 samples per
+            // chroma column), so its row holds 2 * (width / subsampling.x) samples. The 4:2:0 and 4:2:2
+            // variants differ only in vertical subsampling, which sets the chroma plane height, not its stride.
+            const size_t sub_packing_factor = planes == 2 ? 2 : 1;
             return sub_packing_factor * (width / size_t(subsampling.x)) * bytes_per_pixel;
         }
 
@@ -184,6 +208,16 @@ namespace nppdx {
                                              /*planes=*/1,
                                              /*bytes_per_pixel=*/4,
                                              /*default_color_space=*/color_space::rgb};
+            case packing_format::a2bgr10:
+                return packing_format_props {/*format=*/packing_format::a2bgr10,
+                                             /*channels=*/3,
+                                             /*bits_per_channel=*/10,
+                                             /*subsampling=*/int2 {1, 1},
+                                             /*planes=*/1,
+                                             /*bytes_per_pixel=*/4,
+                                             /*default_color_space=*/color_space::rgb,
+                                             /*is_floating_point=*/false,
+                                             /*has_alpha=*/true};
             case packing_format::rgb16:
                 return packing_format_props {/*format=*/packing_format::rgb16,
                                              /*channels=*/3,
@@ -191,6 +225,28 @@ namespace nppdx {
                                              /*subsampling=*/int2 {1, 1},
                                              /*planes=*/1,
                                              /*bytes_per_pixel=*/6,
+                                             /*default_color_space=*/color_space::rgb};
+            case packing_format::rgba:
+            case packing_format::argb:
+            case packing_format::bgra:
+            case packing_format::abgr:
+                // 3 color channels: alpha is not carried through the pipeline, only written on exgest.
+                return packing_format_props {/*format=*/format,
+                                             /*channels=*/3,
+                                             /*bits_per_channel=*/8,
+                                             /*subsampling=*/int2 {1, 1},
+                                             /*planes=*/1,
+                                             /*bytes_per_pixel=*/4,
+                                             /*default_color_space=*/color_space::rgb,
+                                             /*is_floating_point=*/false,
+                                             /*has_alpha=*/true};
+            case packing_format::bgr24:
+                return packing_format_props {/*format=*/packing_format::bgr24,
+                                             /*channels=*/3,
+                                             /*bits_per_channel=*/8,
+                                             /*subsampling=*/int2 {1, 1},
+                                             /*planes=*/1,
+                                             /*bytes_per_pixel=*/3,
                                              /*default_color_space=*/color_space::rgb};
             case packing_format::y210:
                 return packing_format_props {/*format=*/packing_format::y210,
@@ -224,8 +280,25 @@ namespace nppdx {
                                              /*planes=*/1,
                                              /*bytes_per_pixel=*/2, // YUY2: 4 bytes per 2-pixel pair = 2 bytes/pixel
                                              /*default_color_space=*/color_space::yuv_bt601};
+            case packing_format::uyvy:
+                return packing_format_props {/*format=*/packing_format::uyvy,
+                                             /*channels=*/3,
+                                             /*bits_per_channel=*/8,
+                                             /*subsampling=*/int2 {2, 1},
+                                             /*planes=*/1,
+                                             /*bytes_per_pixel=*/2, // UYVY: 4 bytes per 2-pixel pair = 2 bytes/pixel
+                                             /*default_color_space=*/color_space::yuv_bt601};
+            case packing_format::yvyu:
+                return packing_format_props {/*format=*/packing_format::yvyu,
+                                             /*channels=*/3,
+                                             /*bits_per_channel=*/8,
+                                             /*subsampling=*/int2 {2, 1},
+                                             /*planes=*/1,
+                                             /*bytes_per_pixel=*/2, // YVYU: 4 bytes per 2-pixel pair = 2 bytes/pixel
+                                             /*default_color_space=*/color_space::yuv_bt601};
             case packing_format::nv12:
-                return packing_format_props {/*format=*/packing_format::nv12,
+            case packing_format::nv21:
+                return packing_format_props {/*format=*/format,
                                              /*channels=*/3,
                                              /*bits_per_channel=*/8,
                                              /*subsampling=*/int2 {2, 2},
@@ -240,6 +313,14 @@ namespace nppdx {
                                              /*planes=*/2,
                                              /*bytes_per_pixel=*/2,
                                              /*default_color_space=*/color_space::yuv_bt601};
+            case packing_format::p016:
+                return packing_format_props {/*format=*/packing_format::p016,
+                                             /*channels=*/3,
+                                             /*bits_per_channel=*/16,
+                                             /*subsampling=*/int2 {2, 2},
+                                             /*planes=*/2,
+                                             /*bytes_per_pixel=*/2,
+                                             /*default_color_space=*/color_space::yuv_bt601};
             case packing_format::nv16:
                 return packing_format_props {/*format=*/packing_format::nv16,
                                              /*channels=*/3,
@@ -247,6 +328,14 @@ namespace nppdx {
                                              /*subsampling=*/int2 {2, 1},
                                              /*planes=*/2,
                                              /*bytes_per_pixel=*/1,
+                                             /*default_color_space=*/color_space::yuv_bt601};
+            case packing_format::p210:
+                return packing_format_props {/*format=*/packing_format::p210,
+                                             /*channels=*/3,
+                                             /*bits_per_channel=*/10,
+                                             /*subsampling=*/int2 {2, 1},
+                                             /*planes=*/2,
+                                             /*bytes_per_pixel=*/2,
                                              /*default_color_space=*/color_space::yuv_bt601};
             case packing_format::p216:
                 return packing_format_props {/*format=*/packing_format::p216,
@@ -272,8 +361,23 @@ namespace nppdx {
                                              /*planes=*/3,
                                              /*bytes_per_pixel=*/1,
                                              /*default_color_space=*/color_space::rgb};
+            case packing_format::rgbpf16:
+            case packing_format::bgrpf16:
+            case packing_format::rgbpf32:
+            case packing_format::bgrpf32: {
+                const int bits = (format == packing_format::rgbpf16 || format == packing_format::bgrpf16) ? 16 : 32;
+                return packing_format_props {/*format=*/format,
+                                             /*channels=*/3,
+                                             /*bits_per_channel=*/bits,
+                                             /*subsampling=*/int2 {1, 1},
+                                             /*planes=*/3,
+                                             /*bytes_per_pixel=*/bits / 8,
+                                             /*default_color_space=*/color_space::rgb,
+                                             /*is_floating_point=*/true};
+            }
             case packing_format::yuv420p:
-                return packing_format_props {/*format=*/packing_format::yuv420p,
+            case packing_format::yv12:
+                return packing_format_props {/*format=*/format,
                                              /*channels=*/3,
                                              /*bits_per_channel=*/8,
                                              /*subsampling=*/int2 {2, 2},
@@ -324,11 +428,16 @@ namespace nppdx {
         }
     }
 
+    NPPDX_DECL_NCFHD bool has_alpha(packing_format format) {
+        return get_packing_format_props(format).has_alpha;
+    }
+
     template<packing_format Format>
     struct packing_format_helper {
         NPPDX_DECL_SC packing_format_props props = get_packing_format_props(Format);
 
-        using element_type = NPPDX_STD::conditional_t<props.is_floating_point, float, NPPDX_STD::uint8_t>;
+        // External formats are addressed as bytes, whatever their sample type.
+        using element_type = NPPDX_STD::uint8_t;
 
         template<typename T>
         NPPDX_DECL_NSCHD auto minimum_image_layout(T* ptr, size2 size) {
@@ -370,23 +479,39 @@ namespace nppdx {
 #define NPPDX_FOR_PACKING_FORMATS(MACRO, ...) \
     MACRO(rgb24, __VA_ARGS__)                 \
     MACRO(rgb10, __VA_ARGS__)                 \
+    MACRO(a2bgr10, __VA_ARGS__)               \
     MACRO(rgb16, __VA_ARGS__)                 \
+    MACRO(rgba, __VA_ARGS__)                  \
+    MACRO(argb, __VA_ARGS__)                  \
+    MACRO(bgr24, __VA_ARGS__)                 \
+    MACRO(bgra, __VA_ARGS__)                  \
+    MACRO(abgr, __VA_ARGS__)                  \
     MACRO(y210, __VA_ARGS__)                  \
     MACRO(uyvp, __VA_ARGS__)                  \
     MACRO(v210, __VA_ARGS__)                  \
     MACRO(nv12, __VA_ARGS__)                  \
+    MACRO(nv21, __VA_ARGS__)                  \
     MACRO(p010, __VA_ARGS__)                  \
+    MACRO(p016, __VA_ARGS__)                  \
     MACRO(nv16, __VA_ARGS__)                  \
+    MACRO(p210, __VA_ARGS__)                  \
     MACRO(p216, __VA_ARGS__)                  \
     MACRO(rgbp, __VA_ARGS__)                  \
     MACRO(bgrp, __VA_ARGS__)                  \
+    MACRO(rgbpf16, __VA_ARGS__)               \
+    MACRO(bgrpf16, __VA_ARGS__)               \
+    MACRO(rgbpf32, __VA_ARGS__)               \
+    MACRO(bgrpf32, __VA_ARGS__)               \
     MACRO(yuv420p, __VA_ARGS__)               \
+    MACRO(yv12, __VA_ARGS__)                  \
     MACRO(yuv420p10, __VA_ARGS__)             \
     MACRO(yuv422p, __VA_ARGS__)               \
     MACRO(yuv422p10, __VA_ARGS__)             \
     MACRO(yuv444p, __VA_ARGS__)               \
     MACRO(yuv444p10, __VA_ARGS__)             \
-    MACRO(yuv2, __VA_ARGS__)
+    MACRO(yuv2, __VA_ARGS__)                  \
+    MACRO(uyvy, __VA_ARGS__)                  \
+    MACRO(yvyu, __VA_ARGS__)
 
     template<bool IncludeInternal = false, bool IncludeNone = false, typename FormatCarrierT, typename FunctorT,
              typename... ArgsT>
@@ -423,8 +548,6 @@ namespace nppdx {
 #undef NPPDX_PRIVATE_CASE_PF
         }
 
-        // Even though the code below is unreachable, it appears to be a
-        // necessary workaround for GCC 7 to correctly infer the return type.
         return NPPDX_PRIVATE_CASE_BODY_PF(C<packing_format::rgb24>);
 
 #undef NPPDX_PRIVATE_CASE_BODY_PF

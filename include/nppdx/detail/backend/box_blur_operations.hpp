@@ -26,8 +26,8 @@ namespace nppdx {
 
                 template<unsigned int KernelW, unsigned int KernelH, typename TileStorageType, unsigned int NumChannels,
                          int HaloLeft, int HaloTop, typename ProcessingType = float>
-                __device__ void compute_NxM_blur(const TileStorageType& channels, int px, int py,
-                                                 ProcessingType* result) {
+                NPPDX_DECL_FD void compute_NxM_blur(const TileStorageType& channels, int px, int py,
+                                                    ProcessingType* result) {
                     static_assert(KernelW >= 1 && (KernelW % 2) == 1, "Kernel width must be odd");
                     static_assert(KernelH >= 1 && (KernelH % 2) == 1, "Kernel height must be odd");
 
@@ -56,9 +56,10 @@ namespace nppdx {
                 // Cell-based box blur (separable implementation; details internal to this function).
                 // Uses 1D array (CellW + KernelW - 1 elements) for register efficiency.
                 template<unsigned int KernelW, unsigned int KernelH, unsigned int CellW, unsigned int CellH,
-                         typename TileStorageType, unsigned int NumChannels, typename CellType, typename ProcessingType = float>
-                __device__ void compute_NxM_blur_cell(const TileStorageType& input_channels, int cell_smem_x, int cell_smem_y,
-                                                      CellType& output_cell) {
+                         typename TileStorageType, unsigned int NumChannels, typename CellType,
+                         typename ProcessingType = float>
+                NPPDX_DECL_FD void compute_NxM_blur_cell(const TileStorageType& input_channels, int cell_smem_x,
+                                                         int cell_smem_y, CellType& output_cell) {
                     static_assert(KernelW >= 1 && (KernelW % 2) == 1, "Kernel width must be odd");
                     static_assert(KernelH >= 1 && (KernelH % 2) == 1, "Kernel height must be odd");
 

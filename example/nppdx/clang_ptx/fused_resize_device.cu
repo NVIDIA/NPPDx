@@ -61,10 +61,9 @@ namespace nppdx_clang_fused_resize_detail {
     using Resize = decltype(ResizePre() + NPPDX_MAKE_HALO(nppdx::MemoryHalo, total_halo)() +
                             NPPDX_MAKE_HALO(nppdx::CumulativeHalo, resize_halo)());
 
-    using InputTileStorageType        = nppdx::input_storage_of_t<Ingest>;
-    using BlurredTileStorageType      = nppdx::output_storage_of_t<BoxBlur>;
-    using IntermediateTileStorageType = nppdx::temp_storage_of_t<Resize>;
-    using ResizedTileStorageType      = nppdx::output_storage_of_t<Resize>;
+    using InputTileStorageType   = nppdx::input_storage_of_t<Ingest>;
+    using BlurredTileStorageType = nppdx::output_storage_of_t<BoxBlur>;
+    using ResizedTileStorageType = nppdx::output_storage_of_t<Resize>;
 
     constexpr unsigned int out_tile_x = ResizedTileStorageType::ChannelSliceType::width;
     constexpr unsigned int out_tile_y = ResizedTileStorageType::ChannelSliceType::height;
@@ -91,7 +90,7 @@ namespace nppdx_clang_fused_resize_detail {
 
     constexpr unsigned int smem_size =
         nppdx::shared_memory::compute_total_tile_storage<InputTileStorageType, BlurredTileStorageType,
-                                                         IntermediateTileStorageType, ResizedTileStorageType>();
+                                                         ResizedTileStorageType>();
 
 } // namespace nppdx_clang_fused_resize_detail
 
@@ -111,19 +110,18 @@ extern "C" __global__ void nppdx_clang_fused_resize(const uint8_t* input, uint8_
 
     using namespace nppdx_clang_fused_resize_detail;
 
-    extern __shared__ unsigned char smem[];
+    extern __shared__ __align__(16) unsigned char smem[];
 
     auto tile_storage =
         nppdx::shared_memory::slice_into_tile_storage<InputTileStorageType, BlurredTileStorageType,
-                                                      IntermediateTileStorageType, ResizedTileStorageType>(smem);
-    auto input_tile        = std::get<0>(tile_storage);
-    auto blurred_tile      = std::get<1>(tile_storage);
-    auto intermediate_tile = std::get<2>(tile_storage);
-    auto resized_tile      = std::get<3>(tile_storage);
+                                                      ResizedTileStorageType>(smem);
+    auto input_tile   = std::get<0>(tile_storage);
+    auto blurred_tile = std::get<1>(tile_storage);
+    auto resized_tile = std::get<2>(tile_storage);
 
     Ingest().execute(input, input_tile, input_width, input_height);
     BoxBlur().execute(input_tile, blurred_tile, input_width, input_height);
-    Resize().execute(blurred_tile, intermediate_tile, resized_tile, input_width, input_height);
+    Resize().execute(blurred_tile, resized_tile, input_width, input_height);
     ColorConvert().execute(resized_tile, output_width, output_height);
     Exgest().execute(resized_tile, output, output_width, output_height);
 }

@@ -49,15 +49,15 @@ namespace nppdx {
             template<typename CellCfg>
             __forceinline__ __device__ static void safe_save_cell(uint8_t** dst, const size_t* stride,
                                                                   const NPPCellData<CellCfg, const float>& cell_data,
-                                                                  int2 cell_coord, uint2 image_size) {
+                                                                  int2 cell_coord, uint2 image_size, float alpha) {
 
                 static_assert(
                     backend::format_backend<Format>::is_implemented,
                     "Backend not implemented for this format - check which packing_format enum value is being used");
 
                 // clip=true: 8-bit exgest applies fclampf (same contract as NPP color paths that saturate to valid
-                // range). Used for all benchmarks including rgb24 identity vs NPP.
-                backend::format_backend<Format>::safe_save(dst, stride, true, 1.0f, cell_data, cell_coord.x,
+                // range).
+                backend::format_backend<Format>::safe_save(dst, stride, true, alpha, cell_data, cell_coord.x,
                                                            cell_coord.y, image_size.x, image_size.y);
             }
         };

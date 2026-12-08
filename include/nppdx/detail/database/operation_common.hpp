@@ -34,6 +34,9 @@ namespace nppdx {
             static_assert(!NPPDX_STD::is_same_v<OpDesc, OpDesc>, "unspecialized op_impl instantiated");
         };
 
+        // The temp parameter type of an operation that has no temp, so its execute-with-temp still declares.
+        struct no_temp_storage {};
+
         struct OpImplHelperBase {
             using processing_type                   = float;
             NPPDX_DECL_SC unsigned int num_channels = packing_format_traits<packing_format::internal>::channels;
@@ -64,7 +67,9 @@ namespace nppdx {
             using temp = NPPDX_MAKE_SLOT_STORAGE(processing_type,
                                                  op_traits::get_storage_config(Operation::value, Layout::value).temp);
 
-            using TileStorageType = NPPDX_STD::tuple_element_t<0, inputs>;
+            using TileStorageType     = NPPDX_STD::tuple_element_t<0, inputs>;
+            using TempTileStorageType = NPPDX_STD::conditional_t<NPPDX_STD::tuple_size_v<temp> == 0, no_temp_storage,
+                                                                 first_tuple_element_or_void_t<temp>>;
         };
     } // namespace detail
 } // namespace nppdx

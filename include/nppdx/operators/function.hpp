@@ -25,8 +25,10 @@
 #include "commondx/traits/detail/get_operator_fd.hpp"
 #include "nppdx/operators/operator_type.hpp"
 #include "nppdx/operators/color_space.hpp"
+#include "nppdx/operators/formats.hpp"
 #include "nppdx/operators/operation_operator_traits.hpp"
-#include "nppdx/detail/backend/resize_geometry.hpp"
+#include "nppdx/detail/backend/resize/resize_geometry.hpp"
+#include "nppdx/detail/database/cell_config.hpp"
 #include "nppdx/detail/database/region.hpp"
 #include "nppdx/detail/database/storage_config.hpp"
 #include "nppdx/detail/decl.hpp"
@@ -43,13 +45,15 @@ namespace nppdx {
     {
         none,
         color_convert,
+        color_remap,
         gamma,
         affine_channel_map, //affine means linear mapping, so 0..255 -> 16..240 or other transformations
         sharpen,
         box_blur,      // NxM average filter - requires halo {(N-1)/2, (N-1)/2, (M-1)/2, (M-1)/2}
         gaussian_blur, // Discrete separable Gaussian FIR; odd tap count 3..21 by radius band (see gaussian_blur_params)
         median,        // Median filter - shape/radius from Median<median_radius> operator
-        resize         //Rational resize
+        resize,        //Rational resize
+        pointwise      // User-provided pointwise function
     };
 
     template<function TagValue>
@@ -68,16 +72,22 @@ namespace nppdx {
         r2_0  // full 5x5, halo 2
     };
 
+    template<median_radius Radius>
+    NPPDX_DECL_CI bool is_valid_median_radius_v = Radius == median_radius::r0_5 || Radius == median_radius::r1_0 ||
+                                                  Radius == median_radius::r1_5 || Radius == median_radius::r2_0;
 
-    // Bit depth types for color conversion
+
+    // Bit depth types for color conversion. Integer depths use their bit count as the value.
     enum class bit_depth : NPPDX_STD::int32_t
     {
-        bpp_8u  = 8,  // 8-bit unsigned (0-255)
-        bpp_10u = 10, // 10-bit unsigned (0-1023) - default internal format
-        bpp_16u = 16  // 16-bit unsigned (0-65535)
+        normalized = -1, // Floating point (0.0-1.0), stored as fp16 or fp32
+        bpp_8u     = 8,  // 8-bit unsigned (0-255)
+        bpp_10u    = 10, // 10-bit unsigned (0-1023) - default internal format
+        bpp_16u    = 16  // 16-bit unsigned (0-65535)
     };
 
-    // Utility for converting an integer to a bit_depth.
+    // Utility for converting an integer bit count to a bit_depth. For a packing format, use bit_depth_from_format:
+    // a float format's bits_per_channel would read as an integer depth (16 as bpp_16u).
     NPPDX_DECL_NCIHD bit_depth bit_depth_from_int(NPPDX_STD::int32_t int_value) {
         switch (int_value) {
             case 8: return bit_depth::bpp_8u;
@@ -87,6 +97,44 @@ namespace nppdx {
                 assert(false);
                 return bit_depth::bpp_8u;
         }
+    }
+
+    // Bit depth of a packing format's values, as ingest produces them and exgest expects them.
+    NPPDX_DECL_NCIHD bit_depth bit_depth_from_format(packing_format format) {
+        if (format == packing_format::none || format == packing_format::internal) {
+            fatal_error("bit_depth_from_format: not an external packing format");
+        }
+        const packing_format_props props = get_packing_format_props(format);
+        if (props.is_floating_point) {
+            return bit_depth::normalized;
+        }
+        return bit_depth_from_int(props.bits_per_channel);
+    }
+
+    namespace detail {
+        // bit_depth_from_format without its asserts, which Clang rejects in device code: an integer format's bit
+        // count is its bit_depth value.
+        NPPDX_DECL_NCIHD bit_depth alpha_bit_depth(packing_format format) {
+            const packing_format_props props = get_packing_format_props(format);
+            return props.is_floating_point ? bit_depth::normalized : static_cast<bit_depth>(props.bits_per_channel);
+        }
+    } // namespace detail
+
+    // The alpha of an opaque and of a transparent pixel at a bit depth, in its sample range, as an exgest's execute
+    // takes it. An exgest writes alpha_max of its output format's bit depth unless given another alpha.
+    NPPDX_DECL_NCIHD float alpha_max(bit_depth depth) {
+        return depth == bit_depth::normalized ? 1.0f : float((1 << static_cast<int>(depth)) - 1);
+    }
+    NPPDX_DECL_NCIHD float alpha_min(bit_depth) {
+        return 0.0f;
+    }
+
+    // The alpha an exgest to a format writes unless given another, and the lowest one.
+    NPPDX_DECL_NCIHD float default_alpha(packing_format format) {
+        return alpha_max(detail::alpha_bit_depth(format));
+    }
+    NPPDX_DECL_NCIHD float alpha_min(packing_format format) {
+        return nppdx::alpha_min(detail::alpha_bit_depth(format));
     }
 
     // Direction of gamma function
@@ -109,9 +157,11 @@ namespace nppdx {
     MACRO(nearest, __VA_ARGS__)                     \
     MACRO(bilinear, __VA_ARGS__)                    \
     MACRO(bicubic, __VA_ARGS__)                     \
-    MACRO(lanczos3, __VA_ARGS__)
+    MACRO(lanczos3, __VA_ARGS__)                    \
+    MACRO(lanczos3_separable, __VA_ARGS__)
 
-    // Interpolation methods
+    // Interpolation methods. lanczos3 is the radial 2D kernel, L(sqrt(x^2 + y^2)); lanczos3_separable is the
+    // product L(x) L(y). They differ off the axes. Every other method is a product of 1D kernels.
     enum class interpolation_method
     {
 #define NPPDX_INTERPOLATION_METHOD_ENUM_ENTRY(name, ...) name,
@@ -123,12 +173,26 @@ namespace nppdx {
     template<function FunctionType>
     struct Function: public commondx::detail::operator_expression {
         static_assert(FunctionType == function::none || (FunctionType == function::color_convert) ||
+                          (FunctionType == function::color_remap) ||
                           (FunctionType == function::gamma) || (FunctionType == function::affine_channel_map) ||
                           (FunctionType == function::sharpen) || (FunctionType == function::box_blur) ||
                           (FunctionType == function::gaussian_blur) || (FunctionType == function::median) ||
-                          (FunctionType == function::resize),
+                          (FunctionType == function::resize) || (FunctionType == function::pointwise),
                       "Unsupported function type");
         static constexpr function value = FunctionType;
+        using tag_type                  = function_tag<FunctionType>;
+    };
+
+    template<>
+    struct operation_operator_traits<function_tag<function::pointwise>> {
+        using value_type                        = function;
+        NPPDX_DECL_SC operator_type op_type_val = operator_type::function;
+        NPPDX_DECL_NSCHD Halo4      get_local_halo(const value_type&) { return Halo4::make_empty(); }
+        NPPDX_DECL_NSCHD detail::storage_config get_storage_config(const value_type&, const layout_props& layout) {
+            return detail::make_inplace_storage_config(layout);
+        }
+        NPPDX_DECL_NSCHD uint2 get_output_nominal_tile(const value_type&, uint2 input_nominal) { return input_nominal; }
+        using default_op = Function<function::pointwise>;
     };
 
     // BoxBlur parameter operator with configurable kernel size
@@ -292,10 +356,12 @@ namespace nppdx {
         return detail::make_unary_storage_config(layout);
     }
 
-    // Median parameter operator: shape by effective radius. Use with: Function<function::median>() + Median<median_radius::r1_0>().
-    // Only r1_0 (3x3) is implemented initially; others reserved.
+    // Median parameter operator: shape by effective radius. Use with:
+    // Function<function::median>() + Median<median_radius::r1_0>().
     template<median_radius Radius>
     struct Median: public commondx::detail::operator_expression {
+        static_assert(is_valid_median_radius_v<Radius>, "Unsupported median radius");
+
         static constexpr median_radius value = Radius;
 
         static constexpr median_radius radius = Radius;
@@ -424,6 +490,61 @@ namespace nppdx {
         using default_op = ColorConvert<color_space::rgb, color_space::rgb, bit_depth::bpp_10u, bit_depth::bpp_10u>;
     };
 
+    // The range of a pixel's channel values. n-bit full range values go from 0 to 2**n - 1, both ends inclusive.
+    // Limited range is based on specifications such as BT.601, BT.709 and BT.2020, is the usual range of decoded video,
+    // and implies a luma/rgb range of 16-235 and a chroma range of 16-240, both multiplied by 2**(n - 8).
+    enum class color_range {
+        full,
+        limited
+    };
+
+    struct PixelProps {
+        color_space cs;
+        bit_depth range_depth;
+        color_range range;
+    };
+
+    struct ColorRemapData {
+        PixelProps input_props;
+        PixelProps output_props;
+    };
+
+    // Standard PixelInterp specification, specific color spaces may define their own specialized versions.
+    template<color_space ColorSpaceVP, bit_depth RangeDepthVP, color_range RangeVP>
+    struct PixelSpec {
+        static constexpr PixelProps value = {ColorSpaceVP, RangeDepthVP, RangeVP};
+
+        static constexpr color_space ColorSpace = ColorSpaceVP;
+        static constexpr bit_depth   RangeDepth = RangeDepthVP;
+        static constexpr color_range Range      = RangeVP;
+    };
+
+    template<typename InPixelInterpTP, typename OutPixelInterpTP>
+    struct ColorRemap: public commondx::detail::operator_expression {
+        static constexpr ColorRemapData value = {InPixelInterpTP::value, OutPixelInterpTP::value};
+
+        using InputPixelInterp = InPixelInterpTP;
+        using OutputPixelInterp = OutPixelInterpTP;
+
+        using tag_type = function_tag<function::color_remap>;
+    };
+
+    NPPDX_DECL_NCFHD Halo4 compute_local_halo(const ColorRemapData&) {
+        return Halo4::make_empty();
+    }
+
+    NPPDX_DECL_NCHD detail::storage_config compute_storage_config(const ColorRemapData&, const layout_props& layout) {
+        return detail::make_inplace_storage_config(layout);
+    }
+
+    template<>
+    struct operation_operator_traits<function_tag<function::color_remap>> :
+        public standard_operation_operator_traits<
+            ColorRemapData, operator_type::color_remap,
+            ColorRemap<PixelSpec<color_space::rgb, bit_depth::bpp_10u, color_range::full>,
+                       PixelSpec<color_space::rgb, bit_depth::bpp_10u, color_range::full>>
+        > {};
+
     struct GammaTransformData {
         bit_depth               input_output_bit_depth;
         gamma_dir               transform_direction;
@@ -527,7 +648,10 @@ namespace nppdx {
     // Resize operator
     // J input samples -> K output samples
     // Upscale: J < K (e.g., J=1, K=2 for 2x upscale)
-    // Downscale: J > K (e.g., J=2, K=1 for 2x downscale)
+    // Downscale: J > K (e.g., J=2, K=1 for 2x downscale); the kernel is stretched by J/K to antialias.
+    //
+    // The interpolation method fixes the output; get_resize_pass_plan picks how it is computed and whether a temp
+    // is needed.
     template<unsigned int J, unsigned int K, interpolation_method Method>
     struct Resize: public commondx::detail::operator_expression {
         static constexpr ResizeData value = {J, K, Method};
@@ -571,28 +695,76 @@ namespace nppdx {
             case interpolation_method::bilinear: return filter_props {1, 1};
             case interpolation_method::bicubic: return filter_props {2, 1};
             case interpolation_method::lanczos3: return filter_props {3, 1};
+            case interpolation_method::lanczos3_separable: return filter_props {3, 1};
             default: fatal_error("Invalid interpolation method");
         }
     }
 
-    NPPDX_DECL_NCFHD Halo4 compute_local_halo(const ResizeData& val) {
-        return Halo4::make_uniform(get_filter_props(val.method).radius_ceil(val.input_samples, val.output_samples));
+    // How a resize runs. compute_storage_config and the execute both ask this, so the temp that is allocated is
+    // the temp that is used.
+    //   single:           no temp; only the execute without a temp exists.
+    //   two_pass:         vertical pass into a temp of in_w x out_h, then horizontal pass. Product kernels only.
+    //   generic_two_pass: the per-pixel separable code, out_w x input rows, for ratios with a large K.
+    // lanczos3 is radial, so it has no two-pass form.
+    enum class resize_pass_plan
+    {
+        single,
+        two_pass,
+        generic_two_pass
+    };
+
+    NPPDX_DECL_NCFHD resize_pass_plan get_resize_pass_plan(const ResizeData& val) {
+        const bool small_k = val.output_samples <= 4;
+        if (val.method == interpolation_method::lanczos3_separable) {
+            if (val.input_samples == 2 && val.output_samples == 1) {
+                return resize_pass_plan::single;
+            }
+            return small_k ? resize_pass_plan::two_pass : resize_pass_plan::generic_two_pass;
+        }
+        if (val.method == interpolation_method::bicubic && !small_k) {
+            return resize_pass_plan::generic_two_pass;
+        }
+        return resize_pass_plan::single;
     }
 
+    // Exactly the source a resize reads around a tile, per side: the filter windows of the cell clusters the tile
+    // computes.
+    NPPDX_DECL_NCFHD Halo4 resize_halo(const ResizeData& val, uint2 input_nominal, uint2 cell) {
+        return detail::backend::resize::resize_window_halo(
+            input_nominal, cell, val.input_samples, val.output_samples,
+            int(get_filter_props(val.method).taps(val.input_samples, val.output_samples)));
+    }
+
+    // The halo of a tile whose every output starts a phase period; the composer adds the tile's cell clusters with
+    // resize_halo.
+    NPPDX_DECL_NCFHD Halo4 compute_local_halo(const ResizeData& val) {
+        return resize_halo(val, {val.input_samples, val.input_samples}, {1, 1});
+    }
+
+    NPPDX_DECL_NCHD uint2 resize_cell_size() { return detail::get_cell_config(0, packing_format::internal).size; }
+
     NPPDX_DECL_NCHD uint2 compute_output_nominal_tile(const ResizeData& val, uint2 input_nominal) {
-        return detail::backend::resize::compute_resize_output_nominal_tile(input_nominal, val.input_samples,
-                                                                           val.output_samples);
+        return detail::backend::resize::compute_resize_output_nominal_tile(input_nominal, resize_cell_size(),
+                                                                           val.input_samples, val.output_samples);
     }
 
     NPPDX_DECL_NCHD detail::storage_config compute_storage_config(const ResizeData& val, const layout_props& layout) {
         const uint2 nominal     = layout.nominal_size;
         const uint2 input_size  = layout.memory_size();
         const uint2 output_size = compute_output_nominal_tile(val, nominal);
-        const uint2 inter_size  = {output_size.x, detail::make_input_region(layout).size.y};
 
-        const unsigned int n = detail::storage_num_channels;
-        return {detail::tile_shape {input_size, n}, detail::tile_shape {output_size, n},
-                detail::tile_shape {inter_size, n}};
+        const unsigned int n    = detail::storage_num_channels;
+        detail::tile_shape temp = detail::make_empty_tile_shape();
+        switch (get_resize_pass_plan(val)) {
+            // Odd pitch, so the horizontal pass can put consecutive output rows on consecutive lanes without bank
+            // conflicts.
+            case resize_pass_plan::two_pass: temp = {{input_size.x | 1u, output_size.y}, n}; break;
+            case resize_pass_plan::generic_two_pass:
+                temp = {{output_size.x, detail::make_input_region(layout).size.y}, n};
+                break;
+            default: break;
+        }
+        return {detail::tile_shape {input_size, n}, detail::tile_shape {output_size, n}, temp};
     }
 
     template<>
@@ -637,6 +809,18 @@ namespace commondx::detail {
     struct get_operator_type<nppdx::operator_type,
                              nppdx::ColorConvert<InputColorSpace, OutputColorSpace, InputBitDepth, OutputBitDepth>> {
         static constexpr nppdx::operator_type value = nppdx::operator_type::color_convert;
+    };
+
+    template<typename InPixelInterpTP, typename OutPixelInterpTP>
+    struct is_operator<nppdx::operator_type, nppdx::operator_type::color_remap,
+                       nppdx::ColorRemap<InPixelInterpTP, OutPixelInterpTP>>:
+        NPPDX_STD::true_type {
+    };
+
+    template<typename InPixelInterpTP, typename OutPixelInterpTP>
+    struct get_operator_type<nppdx::operator_type,
+                             nppdx::ColorRemap<InPixelInterpTP, OutPixelInterpTP>> {
+        static constexpr nppdx::operator_type value = nppdx::operator_type::color_remap;
     };
 
     template<nppdx::bit_depth InputOutputBitDepth, nppdx::gamma_dir TransformDirection,
@@ -697,6 +881,10 @@ namespace commondx::detail {
 
     template<nppdx::function FunctionType>
     struct is_median: COMMONDX_STL_NAMESPACE::integral_constant<bool, (FunctionType == nppdx::function::median)> {
+    };
+
+    template<nppdx::function FunctionType>
+    struct is_pointwise: COMMONDX_STL_NAMESPACE::integral_constant<bool, (FunctionType == nppdx::function::pointwise)> {
     };
 
     // BoxBlur operator specializations (parameter operator, like ColorConvert)

@@ -33,6 +33,7 @@ namespace commondx {
             switch (sm) {
                 case 1210: return 99;
                 case 1200: return 99;
+                case 1070: return 327;
                 case 1030: return 227;
                 case 1100: return 227;
                 case 1010: return 227;

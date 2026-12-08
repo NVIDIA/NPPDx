@@ -47,6 +47,17 @@ namespace nppdx {
                     return result;
                 }
 
+                constexpr double sqrt(double x) {
+                    if (x <= 0.0) {
+                        return 0.0;
+                    }
+                    double r = x > 1.0 ? x : 1.0;
+                    for (int i = 0; i < 24; ++i) {
+                        r = 0.5 * (r + x / r);
+                    }
+                    return r;
+                }
+
                 constexpr float factorial(int n) {
                     float result = 1.0f;
                     for (int i = 2; i <= n; ++i) {

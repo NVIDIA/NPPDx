@@ -27,7 +27,7 @@
 #include "nppdx/detail/nppdx_description.hpp"
 #include "nppdx/detail/nppdx_execution.hpp"
 #include "nppdx/detail/nppdx_description_arithmetic.hpp"
-#include "nppdx/detail/nppdx_is_supported.hpp"
 #include "nppdx/detail/system_checks.hpp"
+#include "nppdx/pipeline.hpp"
 
 #endif // NPPDX_NPPDX_HPP

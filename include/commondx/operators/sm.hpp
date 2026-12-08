@@ -81,6 +81,9 @@ namespace commondx {
     struct SM<1030>: public detail::constant_operator_expression<unsigned int, 1030> {};
 
     template<>
+    struct SM<1070>: public detail::constant_operator_expression<unsigned int, 1070> {};
+
+    template<>
     struct SM<1200>: public detail::constant_operator_expression<unsigned int, 1200> {};
 
     template<>

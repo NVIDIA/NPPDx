@@ -29,6 +29,7 @@
 #include "nppdx/operators/tile_size.hpp"
 #include "nppdx/operators/halo.hpp"
 #include "nppdx/operators/function.hpp"
+#include "nppdx/operators/exgest_resize.hpp"
 
 //Additional aliases for operators
 #include "nppdx/operators/affine_channel_map.hpp"

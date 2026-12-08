@@ -110,21 +110,38 @@ namespace nppdx {
                 return ChannelSlice(channel_data);
             }
 
-            NPPDX_DECL_FD value_type& operator()(int2 pos) { return data[pos.y * Width + pos.x]; }
+            // A view, like std::span: a const view still writes its data; only a const value_type makes it read-only.
+            NPPDX_DECL_FD value_type& operator()(int2 pos) const { return data[pos.y * Width + pos.x]; }
 
-            NPPDX_DECL_FD const value_type& operator()(int2 pos) const { return data[pos.y * Width + pos.x]; }
+            NPPDX_DECL_FD value_type& operator()(int y, int x) const { return data[y * Width + x]; }
 
-            NPPDX_DECL_FD value_type& operator()(int y, int x) { return data[y * Width + x]; }
+            NPPDX_DECL_FD value_type& operator[](int idx) const { return data[idx]; }
 
-            NPPDX_DECL_FD const value_type& operator()(int y, int x) const { return data[y * Width + x]; }
-
-            NPPDX_DECL_FD value_type& operator[](int idx) { return data[idx]; }
-
-            NPPDX_DECL_FD const value_type& operator[](int idx) const { return data[idx]; }
-
-            NPPDX_DECL_FD value_type*       ptr() { return data; }
-            NPPDX_DECL_FD const value_type* ptr() const { return data; }
+            NPPDX_DECL_FD value_type* ptr() const { return data; }
         };
+
+        namespace detail {
+            // from_pointer without the run-time rounding, for a ptr already aligned to the slice alignment.
+            // Inlining does not remove that rounding, and it hides the shared-memory base plus constant offset
+            // that the compiler needs to merge neighboring loads into vector loads.
+            template<class Storage>
+            NPPDX_DECL_FD Storage slice_aligned_tile_storage(typename Storage::ChannelSliceType::value_type* ptr) {
+                using slice_t    = typename Storage::ChannelSliceType;
+                using value_type = typename slice_t::value_type;
+                static_assert(slice_t::alignment % sizeof(value_type) == 0,
+                              "Alignment must be a multiple of the value_type size");
+                constexpr uint element_alignment = slice_t::alignment / sizeof(value_type);
+
+                Storage result;
+                uint    offset = 0;
+                for (uint i = 0; i < Storage::num_channels; ++i) {
+                    offset             = round_up(offset, element_alignment);
+                    result.channels[i] = slice_t(ptr + offset);
+                    offset += slice_t::size;
+                }
+                return result;
+            }
+        } // namespace detail
 
         template<typename ChannelSliceType_, unsigned int NumChannels>
         struct TileStorage {
@@ -168,10 +185,14 @@ namespace nppdx {
                 return result;
             }
 
-            template<unsigned int Channel>
-            NPPDX_DECL_FD ChannelSliceType& channel() {
-                static_assert(Channel < NumChannels, "Channel index out of bounds");
-                return channels[Channel];
+            // Slices channels from ptr without constructing objects there; ptr must point into a live
+            // value_type array. An unaligned ptr is rounded up to ChannelSliceType::alignment, so leave that
+            // much slack after it.
+            static NPPDX_DECL_FD TileStorage from_pointer(typename ChannelSliceType::value_type* ptr) {
+                ptr += dir_rem<-1>(reinterpret_cast<NPPDX_STD::uintptr_t>(ptr),
+                                   NPPDX_STD::uintptr_t {ChannelSliceType::alignment}) /
+                       sizeof(typename ChannelSliceType::value_type);
+                return detail::slice_aligned_tile_storage<TileStorage>(ptr);
             }
 
             template<unsigned int Channel>
@@ -179,8 +200,6 @@ namespace nppdx {
                 static_assert(Channel < NumChannels, "Channel index out of bounds");
                 return channels[Channel];
             }
-
-            NPPDX_DECL_FD ChannelSliceType& channel(unsigned int idx) { return channels[idx]; }
 
             NPPDX_DECL_FD const ChannelSliceType& channel(unsigned int idx) const { return channels[idx]; }
 
@@ -192,9 +211,7 @@ namespace nppdx {
                                                 ChannelSliceType::alignment);
             }
 
-            NPPDX_DECL_FD auto& operator()(int2 pos, int ch_idx) { return channel(uint(ch_idx))(pos); }
-
-            NPPDX_DECL_FD const auto& operator()(int2 pos, int ch_idx) const { return channel(uint(ch_idx))(pos); }
+            NPPDX_DECL_FD auto& operator()(int2 pos, int ch_idx) const { return channel(uint(ch_idx))(pos); }
         };
 
         namespace detail {
@@ -264,7 +281,7 @@ namespace nppdx {
         // Must be called by all threads in a block: the copy ends with a block-wide barrier.
 #if defined(__CUDA_ARCH__) || (defined(__CUDACC__) && !defined(NPPDX_CLANG_CUDA_COMPAT_HOST))
         template<typename TileStorage>
-        NPPDX_DECL_FD void copy_tile_storage(const TileStorage& src, TileStorage& dst) {
+        NPPDX_DECL_FD void copy_tile_storage(const TileStorage& src, const TileStorage& dst) {
             constexpr unsigned int elements_per_channel = TileStorage::ChannelSliceType::size;
             constexpr unsigned int total_elements       = TileStorage::num_channels * elements_per_channel;
             const unsigned int     threads              = blockDim.x * blockDim.y * blockDim.z;

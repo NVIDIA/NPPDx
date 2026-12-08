@@ -171,12 +171,13 @@ namespace nppdx {
                         for (int i = 0; i < cell_width / 2; ++i) {
                             float U, V;
                             if constexpr (VSub) {
-                                U = (row_U[2 * i] + row_U[2 * i + 1] + row_U[cell_width + 2 * i] +
-                                     row_U[cell_width + 2 * i + 1]) /
-                                    4.0f;
-                                V = (row_V[2 * i] + row_V[2 * i + 1] + row_V[cell_width + 2 * i] +
-                                     row_V[cell_width + 2 * i + 1]) /
-                                    4.0f;
+                                // Same column-first sum order as every other 4:2:0 path.
+                                U = ((row_U[2 * i] + row_U[cell_width + 2 * i]) +
+                                     (row_U[2 * i + 1] + row_U[cell_width + 2 * i + 1])) *
+                                    0.25f;
+                                V = ((row_V[2 * i] + row_V[cell_width + 2 * i]) +
+                                     (row_V[2 * i + 1] + row_V[cell_width + 2 * i + 1])) *
+                                    0.25f;
                             } else {
                                 U = (row_U[2 * i] + row_U[2 * i + 1]) / 2.0f;
                                 V = (row_V[2 * i] + row_V[2 * i + 1]) / 2.0f;
@@ -220,8 +221,9 @@ namespace nppdx {
                                                                                nCellY, imageWidth, imageHeight);
                 }
                 template<typename CellDataType>
-                __forceinline__ __device__ static void surf_save(const SurfObjT* surfPlanes, const CellDataType& cell,
-                                                                 int32_t nCellX, int32_t nCellY, uint32_t imageWidth,
+                __forceinline__ __device__ static void surf_save(const SurfObjT* surfPlanes, float /*alpha*/,
+                                                                 const CellDataType& cell, int32_t nCellX,
+                                                                 int32_t nCellY, uint32_t imageWidth,
                                                                  uint32_t imageHeight) {
                     semi_planar_42x_surf_save<Chroma, LumaT, ChromaT, R, Shift>(
                         surfPlanes[0], surfPlanes[1], cell, nCellX, nCellY, imageWidth, imageHeight);
@@ -272,8 +274,9 @@ namespace nppdx {
                         texPlanes[0], texPlanes[0], cell, nCellX, nCellY, imageWidth, imageHeight);
                 }
                 template<typename CellDataType>
-                __forceinline__ __device__ static void surf_save(const SurfObjT* surfPlanes, const CellDataType& cell,
-                                                                 int32_t nCellX, int32_t nCellY, uint32_t imageWidth,
+                __forceinline__ __device__ static void surf_save(const SurfObjT* surfPlanes, float /*alpha*/,
+                                                                 const CellDataType& cell, int32_t nCellX,
+                                                                 int32_t nCellY, uint32_t imageWidth,
                                                                  uint32_t imageHeight) {
                     // Pass surfPlanes[0] twice: stacked format keeps Y and UV in a single surface.
                     semi_planar_42x_surf_save<Chroma, LumaT, ChromaT, R, Shift, /*Stacked=*/true>(

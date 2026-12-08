@@ -23,12 +23,13 @@
 #include "commondx/traits/detail/get.hpp"
 #include "commondx/traits/dx_traits.hpp"
 
-#include "nppdx/detail/backend/resize_operations.hpp"
+#include "nppdx/detail/backend/resize/resize_generic.hpp"
 #include "nppdx/detail/nppdx_description_fd.hpp"
 #include "nppdx/detail/decl.hpp"
 
 #include "nppdx/operators.hpp"
 #include "nppdx/operators/input_output.hpp"
+#include "nppdx/operators/tile_layout.hpp"
 #include "nppdx/types.hpp"
 
 #include "nppdx/traits/detail/description_traits.hpp"
@@ -108,20 +109,22 @@ namespace nppdx {
     template<class Description>
     inline constexpr auto input_output_direction_of_v = input_output_direction_of<Description>::value;
 
-    // input_format_of - only valid for ingest operations
     template<class Description>
-    struct input_format_of {
+    struct ingest_data_of {
     private:
-        using this_packing_format =
-            detail::get_or_default_t<operator_type::input_format, Description, InputFormat<packing_format::rgb24>>;
+        using this_ingest_data =
+            detail::get_or_default_t<operator_type::ingest, Description, Ingest<packing_format::rgb24>>;
 
     public:
-        using value_type                  = packing_format;
-        static constexpr value_type value = this_packing_format::value;
+        using value_type                  = IngestData;
+        static constexpr value_type value = this_ingest_data::value;
         constexpr                   operator value_type() const noexcept { return value; }
     };
     template<class Description>
-    inline constexpr auto input_format_of_v = input_format_of<Description>::value;
+    inline constexpr IngestData ingest_data_of_v = ingest_data_of<Description>::value;
+
+    template<class Description>
+    inline constexpr packing_format input_format_of_v = ingest_data_of_v<Description>.format;
 
     // output_format_of - only valid for exgest operations
     template<class Description>
@@ -138,6 +141,29 @@ namespace nppdx {
     template<class Description>
     inline constexpr auto output_format_of_v = output_format_of<Description>::value;
 
+    // exgest_resize_of - only valid for exgest_resize operations; the CellShape override is folded in
+    template<class Description>
+    struct exgest_resize_of {
+    private:
+        using this_exgest_resize = detail::get_or_default_t<operator_type::exgest_resize, Description,
+                                                            ExgestResize<packing_format::rgb24, 1, 1,
+                                                                         interpolation_method::bilinear>>;
+
+        NPPDX_DECL_SC ExgestResizeData make_value() {
+            ExgestResizeData val = this_exgest_resize::value;
+            if constexpr (detail::has_operator_v<operator_type::cell_shape, Description>) {
+                val.cell_shape = detail::get_t<operator_type::cell_shape, Description>::value;
+            }
+            return val;
+        }
+
+    public:
+        using value_type                  = ExgestResizeData;
+        static constexpr value_type value = make_value();
+    };
+    template<class Description>
+    inline constexpr auto exgest_resize_of_v = exgest_resize_of<Description>::value;
+
     // packing_format_of - returns the appropriate format based on direction
     template<class Description>
     struct packing_format_of {
@@ -145,12 +171,14 @@ namespace nppdx {
         using value_type = packing_format;
         static constexpr packing_format value =
             input_output_direction_of_v<Description> == input_output_direction::ingest
-                ? input_format_of<Description>::value
+                ? input_format_of_v<Description>
+            : input_output_direction_of_v<Description> == input_output_direction::exgest_resize
+                ? exgest_resize_of<Description>::value.format
                 : output_format_of<Description>::value;
         constexpr operator value_type() const noexcept { return value; }
     };
     template<class Description>
-    inline constexpr auto packing_format_of_v = packing_format_of<Description>::value;
+    inline constexpr packing_format packing_format_of_v = packing_format_of<Description>::value;
 
 
     // tile_size_of - returns tile size as dim3
@@ -193,6 +221,10 @@ namespace nppdx {
 
     template<class Description>
     inline constexpr Halo4 cumulative_halo_of_v = cumulative_halo_of<Description>::value;
+
+    template<class Description>
+    inline constexpr tile_origin_props tile_origin_of_v =
+        detail::get_or_default_t<operator_type::tile_origin, Description, DefaultTileOrigin>::value;
 
     // function_of - returns the function type for function operations
     template<class Description>
@@ -239,6 +271,19 @@ namespace nppdx {
 
     template<class Description>
     inline constexpr Halo4 local_halo_of_v = local_halo_of<Description>::value;
+
+    template<class Description>
+    struct output_tile_of {
+    public:
+        using op_op_data = operation_operator_of<Description>;
+        static constexpr uint2 input_tile_size = tile_size_of_v<Description>;
+        static constexpr uint2 value =
+            operation_operator_traits<typename op_op_data::tag_type>::get_output_nominal_tile(
+                op_op_data::type::value, input_tile_size);
+    };
+
+    template<class Description>
+    inline constexpr uint2 output_tile_of_v = output_tile_of<Description>::value;
 
 
     // --------------------------

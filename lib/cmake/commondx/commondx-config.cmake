@@ -40,7 +40,7 @@ endmacro()
 ####################################################################################
 
 if(NOT TARGET commondx::commondx)
-    set(commondx_VERSION "1.5.1")
+    set(commondx_VERSION "1.6.0")
     # build: NPPDX-MANUAL-BUILD
 
     # Targets
@@ -50,6 +50,6 @@ if(NOT TARGET commondx::commondx)
     set_and_check(commondx_INCLUDE_DIRS "${PACKAGE_PREFIX_DIR}/include")
     check_required_components(commondx)
     if(NOT ${CMAKE_FIND_PACKAGE_NAME}_FIND_QUIETLY)
-        message(STATUS "Found commondx: (Version: 1.5.1, Include dirs: ${commondx_INCLUDE_DIRS})")
+        message(STATUS "Found commondx: (Version: 1.6.0, Include dirs: ${commondx_INCLUDE_DIRS})")
     endif()
 endif()

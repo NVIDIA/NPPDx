@@ -45,15 +45,13 @@
 #include "../common.hpp"
 #include "../common/cpu_resize_reference.hpp"
 
+#include <nppdx/detail/backend/constants.hpp>
+
 #ifdef NPPDX_EXAMPLE_HAS_NPP
 #    include <nppi.h>
 #endif
 
 namespace {
-
-    constexpr float scale_8bit_to_10bit = 4.0f;
-    constexpr float scale_10bit_to_8bit = 0.25f;
-    constexpr float uv_offset_10bit     = 512.0f;
 
     // 5x5 box blur in float (matches NPPDx smem path: average of 25 samples, no uint8 rounding between ops).
     inline std::vector<float> cpu_box_blur_5x5_float(const std::vector<uint8_t>& input, unsigned int width,
@@ -93,6 +91,7 @@ namespace {
     }
 
     inline void rgb_float_to_yuv_bt601_8u_path(float r, float g, float b, float& y_out, float& u_out, float& v_out) {
+        using namespace nppdx::detail::backend;
         const float r10 = r * scale_8bit_to_10bit;
         const float g10 = g * scale_8bit_to_10bit;
         const float b10 = b * scale_8bit_to_10bit;
@@ -118,7 +117,7 @@ namespace {
                                                                  unsigned int out_w, unsigned int out_h) {
         constexpr unsigned int ch      = 3;
         auto                   blurred = cpu_box_blur_5x5_float(rgb_input, in_w, in_h, ch);
-        auto resized = nppdx::example::cpu_reference::resize<J, K, Method, ch, /*UseRadialLanczos2D=*/false, float>(
+        auto resized = nppdx::example::cpu_reference::resize<J, K, Method, ch, float>(
             blurred, static_cast<int>(in_w), static_cast<int>(in_h));
 
         const size_t         y_plane_size  = static_cast<size_t>(out_w) * out_h;
@@ -186,39 +185,29 @@ namespace {
 // (SMEM holds resized RGB until exgest; see file header - expect exgestResize-style fusion later.)
 // =============================================================================
 
-template<typename Ingest, typename BoxBlur, typename Resize, typename ColorConvert, typename Exgest,
-         typename InputTileStorageType, typename BlurredTileStorageType, typename IntermediateTileStorageType,
-         typename ResizedTileStorageType, unsigned int NumThreads>
+template<typename Pipeline, unsigned int NumThreads>
 __launch_bounds__(NumThreads) __global__
     void fused_blur_resize_convert_kernel(const uint8_t* input, uint8_t* output, const unsigned int input_width,
                                           const unsigned int input_height, const unsigned int output_width,
                                           const unsigned int output_height) {
 
-    extern __shared__ unsigned char smem[];
-
-
-    auto tile_storage =
-        nppdx::shared_memory::slice_into_tile_storage<InputTileStorageType, BlurredTileStorageType,
-                                                      IntermediateTileStorageType, ResizedTileStorageType>(smem);
-    auto input_tile        = std::get<0>(tile_storage);
-    auto blurred_tile      = std::get<1>(tile_storage);
-    auto intermediate_tile = std::get<2>(tile_storage);
-    auto resized_tile      = std::get<3>(tile_storage);
+    extern __shared__ __align__(16) unsigned char smem[];
+    auto                                          arena = nppdx::make_pipeline_arena<Pipeline>(smem);
 
     // Step 1: Ingest RGB24 with halo
-    Ingest().execute(input, input_tile, input_width, input_height);
+    nppdx::execute_pipeline_stage<0, Pipeline>(arena, input, input_width, input_height);
 
     // Step 2: Box blur (same tile size)
-    BoxBlur().execute(input_tile, blurred_tile, input_width, input_height);
+    nppdx::execute_pipeline_stage<1, Pipeline>(arena, input_width, input_height);
 
-    // Step 3: Resize 2x (different output tile size!)
-    Resize().execute(blurred_tile, intermediate_tile, resized_tile, input_width, input_height);
+    // Step 3: Resize (different output tile size!)
+    nppdx::execute_pipeline_stage<2, Pipeline>(arena, input_width, input_height);
 
     // Step 4: Color convert RGB -> YUV (in-place on resized_tile)
-    ColorConvert().execute(resized_tile, output_width, output_height);
+    nppdx::execute_pipeline_stage<3, Pipeline>(arena, output_width, output_height);
 
     // Step 5: Exgest to YUV422P
-    Exgest().execute(resized_tile, output, output_width, output_height);
+    nppdx::execute_pipeline_stage<4, Pipeline>(arena, output, output_width, output_height);
 }
 
 // =============================================================================
@@ -232,62 +221,32 @@ common::nppdx_results<uint8_t> run_nppdx_fused(uint8_t* d_input, uint8_t* d_outp
                                                const unsigned int output_height, const size_t yuv_size,
                                                unsigned int warm_up_runs, unsigned int runs) {
 
-    // Input tile size (must be divisible by scale ratio for output)
     constexpr unsigned int tile_x = 16;
     constexpr unsigned int tile_y = 16;
 
-    // Precompute the halo for the resize operation
-    using ResizePre            = decltype(nppdx::Function<nppdx::function::resize>() + nppdx::Resize<J, K, Method>() +
-                               nppdx::TileSize<tile_x, tile_y>() + nppdx::SM<Arch>() + nppdx::Block());
-    constexpr auto resize_halo = ResizePre::local_halo;
+    using partial_ingest = decltype(nppdx::InputOutput<nppdx::input_output_direction::ingest>() +
+                                    nppdx::InputFormat<nppdx::packing_format::rgb24>());
+    using partial_box_blur =
+        decltype(nppdx::Function<nppdx::function::box_blur>() + nppdx::BoxBlur<KernelW, KernelH>());
+    using partial_resize        = decltype(nppdx::Function<nppdx::function::resize>() + nppdx::Resize<J, K, Method>());
+    using partial_color_convert = decltype(nppdx::Function<nppdx::function::color_convert>() +
+                                           nppdx::ColorConvert<nppdx::color_space::rgb, nppdx::color_space::yuv_bt601,
+                                                               nppdx::bit_depth::bpp_8u, nppdx::bit_depth::bpp_8u>());
+    using partial_exgest        = decltype(nppdx::InputOutput<nppdx::input_output_direction::exgest>() +
+                                    nppdx::OutputFormat<nppdx::packing_format::yuv422p>());
 
-    using BoxBlurPre = decltype(nppdx::Function<nppdx::function::box_blur>() + nppdx::BoxBlur<KernelW, KernelH>() +
-                                nppdx::TileSize<tile_x, tile_y>() + nppdx::SM<Arch>() + nppdx::Block());
-    constexpr auto box_blur_halo = BoxBlurPre::local_halo;
+    using args     = decltype(nppdx::SM<Arch>() + nppdx::TileSize<tile_x, tile_y>() + nppdx::BlockDim<256, 1, 1>());
+    using pipeline = nppdx::pipeline_composer<args, partial_ingest, partial_box_blur, partial_resize,
+                                              partial_color_convert, partial_exgest>;
 
-    constexpr auto total_halo = box_blur_halo + resize_halo;
+    constexpr unsigned int out_tile_x = pipeline::output_tile.x;
+    constexpr unsigned int out_tile_y = pipeline::output_tile.y;
+    static_assert(pipeline::domain_count == 2, "fused_resize should have one pre-resize and one post-resize domain");
 
-    // Ingest RGB24 with combined halo
-    using Ingest = decltype(nppdx::InputOutput<nppdx::input_output_direction::ingest>() +
-                            nppdx::InputFormat<nppdx::packing_format::rgb24>() + nppdx::TileSize<tile_x, tile_y>() +
-                            NPPDX_MAKE_HALO(nppdx::MemoryHalo, total_halo)() +
-                            NPPDX_MAKE_HALO(nppdx::CumulativeHalo, total_halo)() + nppdx::SM<Arch>() + nppdx::Block());
+    constexpr unsigned int eff_tile_x = pipeline::domain_effective_tiles[0].x;
+    constexpr unsigned int eff_tile_y = pipeline::domain_effective_tiles[0].y;
 
-    // Box blur (consumes blur_halo, leaves resize_halo for next op)
-    using BoxBlur = decltype(BoxBlurPre() + NPPDX_MAKE_HALO(nppdx::MemoryHalo, total_halo)() +
-                             NPPDX_MAKE_HALO(nppdx::CumulativeHalo, total_halo)());
-
-
-    // Resize 2x (consumes resize_halo from remaining halo)
-    using Resize = decltype(ResizePre() + NPPDX_MAKE_HALO(nppdx::MemoryHalo, total_halo)() +
-                            NPPDX_MAKE_HALO(nppdx::CumulativeHalo, resize_halo)());
-
-    using InputTileStorageType        = nppdx::input_storage_of_t<Ingest>;
-    using BlurredTileStorageType      = nppdx::output_storage_of_t<BoxBlur>;
-    using IntermediateTileStorageType = nppdx::temp_storage_of_t<Resize>;
-    using ResizedTileStorageType      = nppdx::output_storage_of_t<Resize>;
-
-    constexpr unsigned int eff_tile_x = InputTileStorageType::ChannelSliceType::width;
-    constexpr unsigned int eff_tile_y = InputTileStorageType::ChannelSliceType::height;
-    constexpr unsigned int out_tile_x = ResizedTileStorageType::ChannelSliceType::width;
-    constexpr unsigned int out_tile_y = ResizedTileStorageType::ChannelSliceType::height;
-
-    [[maybe_unused]] constexpr auto empty_halo = nppdx::Halo4::make_empty();
-
-    // Color convert RGB -> YUV (operates on resized tile)
-    using ColorConvert =
-        decltype(nppdx::Function<nppdx::function::color_convert>() +
-                 nppdx::ColorConvert<nppdx::color_space::rgb, nppdx::color_space::yuv_bt601, nppdx::bit_depth::bpp_8u,
-                                     nppdx::bit_depth::bpp_8u>() +
-                 nppdx::TileSize<out_tile_x, out_tile_y>() + NPPDX_MAKE_HALO(nppdx::MemoryHalo, empty_halo)() +
-                 NPPDX_MAKE_HALO(nppdx::CumulativeHalo, empty_halo)() + nppdx::SM<Arch>() + nppdx::Block());
-
-    // Exgest to YUV422P (output tile size)
-    using Exgest =
-        decltype(nppdx::InputOutput<nppdx::input_output_direction::exgest>() +
-                 nppdx::OutputFormat<nppdx::packing_format::yuv422p>() + nppdx::TileSize<out_tile_x, out_tile_y>() +
-                 NPPDX_MAKE_HALO(nppdx::MemoryHalo, empty_halo)() +
-                 NPPDX_MAKE_HALO(nppdx::CumulativeHalo, empty_halo)() + nppdx::SM<Arch>() + nppdx::Block());
+    constexpr auto total_halo = pipeline::input_halo;
 
     std::cout << "Input tile: " << tile_x << "x" << tile_y << " with total_halo=" << total_halo.left_top.x << ", "
               << total_halo.right_bottom.x << ", " << total_halo.left_top.y << ", " << total_halo.right_bottom.y
@@ -296,32 +255,29 @@ common::nppdx_results<uint8_t> run_nppdx_fused(uint8_t* d_input, uint8_t* d_outp
     std::cout << "Output tile (after 2x resize): " << out_tile_x << "x" << out_tile_y << std::endl;
     std::cout << "Scale: " << J << ":" << K << std::endl;
 
-    constexpr size_t smem_size =
-        nppdx::shared_memory::compute_total_tile_storage<InputTileStorageType, BlurredTileStorageType,
-                                                         IntermediateTileStorageType, ResizedTileStorageType>();
-    std::cout << "Shared memory: " << smem_size << " bytes per block" << std::endl;
+    constexpr size_t smem_size = pipeline::shared_memory_size;
 
-    //Need to get the maximum block dimension for the exgest operation
-    constexpr dim3 block_dim = (J > K) ? Ingest::block_dim : Exgest::block_dim;
-    const dim3     grid_dim  = (J > K) ? Ingest::calculate_grid_dim(input_width, input_height)
-                                       : Exgest::calculate_grid_dim(output_width, output_height);
+    constexpr dim3 suggested_block_dim = pipeline::suggested_block_dim;
+    constexpr dim3 minimum_block_dim   = pipeline::minimum_block_dim;
+    const dim3     grid_dim            = pipeline::calculate_launch_grid_dim(nppdx::uint2(input_width, input_height),
+                                                                             nppdx::uint2(output_width, output_height));
 
-    constexpr unsigned int num_threads = block_dim.x * block_dim.y * block_dim.z;
+    constexpr unsigned int num_threads = suggested_block_dim.x * suggested_block_dim.y * suggested_block_dim.z;
 
 
-    std::cout << "Grid: " << grid_dim.x << "x" << grid_dim.y << " | Block: " << block_dim.x << std::endl;
+    std::cout << "Grid: " << grid_dim.x << "x" << grid_dim.y << " | Suggested block: " << suggested_block_dim.x
+              << std::endl;
+    std::cout << "Minimum block: " << minimum_block_dim.x << "x" << minimum_block_dim.y << "x" << minimum_block_dim.z
+              << " | launch geometry: " << (pipeline::launch_uses_input_geometry ? "input" : "output") << std::endl;
 
-    auto kernel_ptr =
-        fused_blur_resize_convert_kernel<Ingest, BoxBlur, Resize, ColorConvert, Exgest, InputTileStorageType,
-                                         BlurredTileStorageType, IntermediateTileStorageType, ResizedTileStorageType,
-                                         num_threads>;
+    auto kernel_ptr = fused_blur_resize_convert_kernel<pipeline, num_threads>;
     CUDA_CHECK_AND_EXIT(cudaFuncSetAttribute(kernel_ptr, cudaFuncAttributeMaxDynamicSharedMemorySize, smem_size));
 
     std::cout << "\nRunning NPPDx fused (blur + resize + convert)..." << std::endl;
 
     auto nppdx_execution = [&](cudaStream_t stream) {
-        kernel_ptr<<<grid_dim, block_dim, smem_size, stream>>>(d_input, d_output, input_width, input_height,
-                                                               output_width, output_height);
+        kernel_ptr<<<grid_dim, suggested_block_dim, smem_size, stream>>>(d_input, d_output, input_width, input_height,
+                                                                         output_width, output_height);
     };
 
     // Correctness run
@@ -396,7 +352,8 @@ common::nppdx_results<uint8_t> run_npp_three_step(uint8_t* d_input, const unsign
         case nppdx::interpolation_method::bilinear: resize_method = NPPI_INTER_LINEAR; break;
         case nppdx::interpolation_method::bicubic: resize_method = NPPI_INTER_CUBIC; break;
         // Throughput comparison only; pixel match vs NPPDx is not asserted for Lanczos (see file header).
-        case nppdx::interpolation_method::lanczos3: resize_method = NPPI_INTER_LANCZOS; break;
+        case nppdx::interpolation_method::lanczos3:
+        case nppdx::interpolation_method::lanczos3_separable: resize_method = NPPI_INTER_LANCZOS; break;
         default: break;
     }
 

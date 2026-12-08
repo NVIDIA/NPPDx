@@ -281,8 +281,8 @@ namespace common {
         public:
             KernelLauncher(const Driver& driver, Function function): driver_(&driver), function_(function) {}
 
-            void set_max_dynamic_shared_memory(unsigned int bytes) const {
-                driver_->set_max_dynamic_shared_memory(function_, bytes);
+            void set_max_dynamic_shared_memory(unsigned int bytes, bool allow_oversized_shared_memory = false) const {
+                driver_->set_max_dynamic_shared_memory(function_, bytes, allow_oversized_shared_memory);
             }
 
             void launch(const LaunchConfig& config, void** args) const {

@@ -35,8 +35,8 @@ namespace nppdx {
                 // Single-output FIR (full 2D product of 1D taps). Template NTaps must match RadiusTenths kernel width.
                 template<unsigned int NTaps, int RadiusTenths, gaussian_tail_width TailWidth, typename TileStorageType,
                          unsigned int NumChannels, int HaloLeft, int HaloTop, typename ProcessingType = float>
-                __device__ void compute_gaussian_blur_fir_2d(const TileStorageType& channels, int px, int py,
-                                                             ProcessingType* result) {
+                NPPDX_DECL_FD void compute_gaussian_blur_fir_2d(const TileStorageType& channels, int px, int py,
+                                                                ProcessingType* result) {
                     static_assert(NTaps == gaussian_fir_execution_spec<RadiusTenths, TailWidth>::n_taps,
                                   "NTaps must match gaussian_blur_params::kernel_w for this RadiusTenths / tail");
                     constexpr int            halo = static_cast<int>(NTaps / 2u);
@@ -64,9 +64,9 @@ namespace nppdx {
                 template<unsigned int NTaps, int RadiusTenths, gaussian_tail_width TailWidth, unsigned int CellW,
                          unsigned int CellH, typename TileStorageType, unsigned int NumChannels, typename CellType,
                          typename ProcessingType = float>
-                __device__ void compute_gaussian_blur_cell_separable(const TileStorageType& input_channels,
-                                                                     int cell_smem_x, int cell_smem_y,
-                                                                     CellType& output_cell) {
+                NPPDX_DECL_FD void compute_gaussian_blur_cell_separable(const TileStorageType& input_channels,
+                                                                        int cell_smem_x, int cell_smem_y,
+                                                                        CellType& output_cell) {
                     static_assert(NTaps == gaussian_fir_execution_spec<RadiusTenths, TailWidth>::n_taps,
                                   "NTaps must match gaussian_blur_params::kernel_w for this RadiusTenths / tail");
                     static_assert(NTaps == 3u || NTaps == 5u || NTaps == 7u || NTaps == 9u || NTaps == 11u ||
@@ -128,8 +128,8 @@ namespace nppdx {
                 template<int RadiusTenths, gaussian_tail_width TailWidth, typename Region, unsigned int CellW,
                          unsigned int CellH, typename TileStorageType, unsigned int NumChannels, typename CellType,
                          typename ProcessingType>
-                __device__ void hybrid_gaussian_cell(const TileStorageType& input_tile, int cell_smem_x,
-                                                     int cell_smem_y, bool fully_valid, CellType& cell) {
+                NPPDX_DECL_FD void hybrid_gaussian_cell(const TileStorageType& input_tile, int cell_smem_x,
+                                                        int cell_smem_y, bool fully_valid, CellType& cell) {
                     using fir_spec = gaussian_fir_execution_spec<RadiusTenths, TailWidth>;
 
                     if (fully_valid) {

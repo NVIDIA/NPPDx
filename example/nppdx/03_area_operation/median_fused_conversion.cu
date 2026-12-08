@@ -41,7 +41,7 @@ template<typename Ingest, typename Median, typename ColorConvert, typename Exges
          typename MedianTileStorageType>
 __global__ void fused_median_convert_kernel(const uint8_t* input, uint8_t* output, const unsigned int width,
                                             const unsigned int height) {
-    extern __shared__ unsigned char smem[];
+    extern __shared__ __align__(16) unsigned char smem[];
 
     auto tile_storage =
         nppdx::shared_memory::slice_into_tile_storage<InputTileStorageType, MedianTileStorageType>(smem);
@@ -87,11 +87,6 @@ common::nppdx_results<uint8_t> run_nppdx_fused(uint8_t* d_input, uint8_t* d_outp
                             nppdx::OutputFormat<nppdx::packing_format::yuv422p>() + nppdx::TileSize<tile_x, tile_y>() +
                             NPPDX_MAKE_HALO(nppdx::MemoryHalo, halo)() + nppdx::EmptyCumulativeHalo() +
                             nppdx::SM<Arch>() + nppdx::Block());
-
-    static_assert(nppdx::is_supported_v<Ingest, Arch>, "Ingest not supported");
-    static_assert(nppdx::is_supported_v<Median, Arch>, "Median not supported");
-    static_assert(nppdx::is_supported_v<ColorConvert, Arch>, "ColorConvert not supported");
-    static_assert(nppdx::is_supported_v<Exgest, Arch>, "Exgest not supported");
 
     using InputTileStorageType  = nppdx::input_storage_of_t<Ingest>;
     using MedianTileStorageType = nppdx::output_storage_of_t<Median>;

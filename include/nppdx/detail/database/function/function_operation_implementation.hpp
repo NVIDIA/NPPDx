@@ -29,11 +29,14 @@
 #include "nppdx/detail/backend/box_blur_operations.hpp"
 #include "nppdx/detail/backend/gaussian_blur_operations.hpp"
 #include "nppdx/detail/backend/sharpen_operations.hpp"
-#include "nppdx/detail/backend/resize_operations.hpp"
+#include "nppdx/detail/backend/resize/resize_generic.hpp"
+#include "nppdx/detail/backend/resize/resize_specializations.hpp"
 #include "nppdx/operators/function.hpp"
 #include "nppdx/detail/database/operation_common.hpp"
 #include "nppdx/detail/database/region.hpp"
 #include "nppdx/operators/halo.hpp"
+
+#include NPPDX_STD_INCLUDE_TYPE_TRAITS
 
 namespace nppdx {
     namespace detail {
@@ -41,6 +44,8 @@ namespace nppdx {
         struct FuncOpImplHelper: public OpImplHelper<Operation, Layout, CellCfg> {
             NPPDX_DECL_SC Halo4 local_halo =
                 operation_operator_traits<typename Operation::tag_type>::get_local_halo(Operation::value);
+            static_assert(halo_contains(Layout::value.cumulative_halo, local_halo),
+                          "CumulativeHalo must contain the operation's local halo");
             NPPDX_DECL_SC region output_region = make_output_region(Layout::value, local_halo); // Within smem buffer.
             NPPDX_DECL_SC auto   cell_grid     = aligned_cell_grid {output_region.size, CellCfg::value.size};
 
@@ -56,6 +61,103 @@ namespace nppdx {
 
 
         // =============================================================================
+        // User-defined Pointwise Function
+        // =============================================================================
+        template<typename Functor, typename Element, bool = NPPDX_STD::is_invocable_v<const Functor&, Element&>>
+        struct pointwise_callable_traits {
+            static constexpr bool is_invocable     = false;
+            static constexpr bool has_exact_return = false;
+        };
+
+        template<typename Functor, typename Element>
+        struct pointwise_callable_traits<Functor, Element, true> {
+            using return_type = NPPDX_STD::invoke_result_t<const Functor&, Element&>;
+
+            static constexpr bool is_invocable     = true;
+            static constexpr bool has_exact_return = NPPDX_STD::is_same_v<return_type, Element>;
+        };
+
+        template<typename Layout, typename CellCfg, int SM, int BlockThreads>
+        struct op_impl<Function<function::pointwise>, Layout, CellCfg, SM, BlockThreads> {
+            using OpHelper        = FuncOpImplHelper<Function<function::pointwise>, Layout, CellCfg>;
+            using processing_type = typename OpHelper::processing_type;
+
+            static constexpr unsigned int channel_count = CellCfg::value.channel_count;
+            using element_type                          = Array<processing_type, int(channel_count)>;
+
+        private:
+            template<typename Functor>
+            NPPDX_DECL_SCFHD bool check_functor() {
+                using traits = pointwise_callable_traits<Functor, element_type>;
+
+                static_assert(traits::is_invocable,
+                              "Pointwise functor must be const-callable with Array<float, channel_count>&");
+                if constexpr (traits::is_invocable) {
+                    static_assert(traits::has_exact_return,
+                                  "Pointwise functor must return exactly Array<float, channel_count>");
+                }
+                return traits::is_invocable && traits::has_exact_return;
+            }
+
+            template<typename InputCell, typename OutputCell, typename Functor>
+            NPPDX_DECL_SFD void execute_cell(const InputCell& input, OutputCell& output, const Functor& fn) {
+                if constexpr (check_functor<Functor>()) {
+#pragma unroll
+                    for (unsigned int pixel_idx = 0; pixel_idx < CellCfg::value.cell_pixels(); ++pixel_idx) {
+                        element_type input_element {};
+#pragma unroll
+                        for (unsigned int channel = 0; channel < channel_count; ++channel) {
+                            input_element[int(channel)] = input(int(channel), int(pixel_idx));
+                        }
+
+                        const element_type output_element = fn(input_element);
+#pragma unroll
+                        for (unsigned int channel = 0; channel < channel_count; ++channel) {
+                            output(int(channel), int(pixel_idx)) = output_element[int(channel)];
+                        }
+                    }
+                }
+            }
+
+        public:
+            template<typename Functor>
+            NPPDX_DECL_SFD void execute(processing_type* data, int, int, const Functor& fn) {
+                using cell_type = NPPCellData<CellCfg, processing_type>;
+                using executor  = typename OpHelper::executor_type;
+
+                executor::template for_each_linear_idx</*Strided=*/false>([&](uint) {
+                    cell_type cell(data);
+                    execute_cell(cell, cell, fn);
+                });
+            }
+
+            template<typename Functor>
+            NPPDX_DECL_SFD void execute(const typename OpHelper::TileStorageType& tile, int, int, const Functor& fn) {
+                using executor = typename OpHelper::executor_type;
+                executor::template execute_inplace</*Strided=*/true>(
+                    tile, Layout::value.memory_size(), [&](auto& cell) { execute_cell(cell, cell, fn); });
+                __syncthreads();
+            }
+
+            template<typename Functor>
+            NPPDX_DECL_SFD void execute(const typename OpHelper::TileStorageType& input_tile,
+                                        const typename OpHelper::TileStorageType& output_tile, int, int,
+                                        const Functor&                            fn) {
+                using executor = typename OpHelper::executor_type;
+                processing_type                       registers[CellCfg::value.elements_per_cell()];
+                NPPCellData<CellCfg, processing_type> cell(registers);
+
+                executor::template for_each_cell_idx</*Strided=*/true>([&](InnerCellIdx cell_idx) {
+                    const OuterPos smem_position = OpHelper::smem_pos(cell_idx);
+                    load_cell_from_tile_clipped(input_tile, cell, smem_position, Layout::value.memory_size());
+                    execute_cell(cell, cell, fn);
+                    store_cell_to_tile_clipped(cell, output_tile, smem_position, Layout::value.memory_size());
+                });
+                __syncthreads();
+            }
+        };
+
+        // =============================================================================
         // Color Convert
         // =============================================================================
         template<color_space InputColorSpace, color_space OutputColorSpace, bit_depth InputBitDepth,
@@ -68,9 +170,46 @@ namespace nppdx {
             using OpHelper  = FuncOpImplHelper<Operation, Layout, CellCfg>;
 
             template<typename T, typename CellType>
-            NPPDX_DECL_SD void execute_inner(CellType cell) {
+            NPPDX_DECL_SFD void execute_inner(CellType cell) {
                 backend::color_conversion::convert<InputBitDepth, OutputBitDepth, InputColorSpace, OutputColorSpace>(
                     cell);
+            }
+
+        public:
+            // Register-based execute
+            template<typename T>
+            NPPDX_DECL_SFD void execute(T* data, int, int) {
+                using cell_type = NPPCellData<CellCfg, T>;
+                using executor  = typename OpHelper::executor_type;
+                executor::template for_each_linear_idx</*Strided=*/false>(
+                    [data](uint) { execute_inner<T>(cell_type(data)); });
+            }
+
+            // Shared memory execute
+            NPPDX_DECL_SFD void execute(const typename OpHelper::TileStorageType& tile, int, int) {
+                using internal_processing_type = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
+                using executor                 = typename OpHelper::executor_type;
+                executor::template execute_inplace</*Strided=*/true>(tile, Layout::value.memory_size(), [](auto cell) {
+                    execute_inner<internal_processing_type>(cell);
+                });
+                __syncthreads();
+            }
+        };
+
+        // =============================================================================
+        // Color Convert
+        // =============================================================================
+        template<typename InPixelInterpTP, typename OutPixelInterpTP, typename Layout, typename CellCfg, int SM,
+                 int BlockThreads>
+        class op_impl<ColorRemap<InPixelInterpTP, OutPixelInterpTP>, Layout, CellCfg, SM, BlockThreads>
+        {
+        private:
+            using Operation = ColorRemap<InPixelInterpTP, OutPixelInterpTP>;
+            using OpHelper  = FuncOpImplHelper<Operation, Layout, CellCfg>;
+
+            template<typename T, typename CellType>
+            NPPDX_DECL_SD void execute_inner(CellType cell) {
+                backend::color_conversion::remap<InPixelInterpTP, OutPixelInterpTP>(cell);
             }
 
         public:
@@ -84,10 +223,10 @@ namespace nppdx {
             }
 
             // Shared memory execute
-            NPPDX_DECL_SD void execute(typename OpHelper::TileStorageType& tile, int, int) {
+            NPPDX_DECL_SD void execute(const typename OpHelper::TileStorageType& tile, int, int) {
                 using internal_processing_type = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
                 using executor                 = typename OpHelper::executor_type;
-                executor::template execute_inplace</*Strided=*/false>(tile, Layout::value.memory_size(), [](auto cell) {
+                executor::template execute_inplace</*Strided=*/true>(tile, Layout::value.memory_size(), [](auto cell) {
                     execute_inner<internal_processing_type>(cell);
                 });
                 __syncthreads();
@@ -106,7 +245,7 @@ namespace nppdx {
 
         private:
             template<typename T>
-            NPPDX_DECL_SD void apply_gamma(T (&v)[3]) {
+            NPPDX_DECL_SFD void apply_gamma(T (&v)[3]) {
 #pragma unroll
                 for (int i = 0; i < 3; ++i) {
                     v[i] = backend::scale_to_zerone<BitDepth>(v[i]);
@@ -116,7 +255,7 @@ namespace nppdx {
             }
 
             template<typename T, typename CellType>
-            NPPDX_DECL_SD void execute_inner(CellType cell) {
+            NPPDX_DECL_SFD void execute_inner(CellType cell) {
 #pragma unroll
                 for (unsigned int i = 0; i < OpHelper::cell_cfg.cell_pixels(); ++i) {
                     T v[3] = {cell(0, i), cell(1, i), cell(2, i)};
@@ -128,7 +267,7 @@ namespace nppdx {
         public:
             // Register-based execute
             template<typename T>
-            NPPDX_DECL_SD void execute(T* data, int, int) {
+            NPPDX_DECL_SFD void execute(T* data, int, int) {
                 using cell_type = NPPCellData<CellCfg, T>;
                 using executor  = typename OpHelper::executor_type;
                 executor::template for_each_linear_idx</*Strided=*/false>(
@@ -136,10 +275,10 @@ namespace nppdx {
             }
 
             // Shared memory execute
-            NPPDX_DECL_SD void execute(typename OpHelper::TileStorageType& tile, int, int) {
+            NPPDX_DECL_SFD void execute(const typename OpHelper::TileStorageType& tile, int, int) {
                 using internal_processing_type = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
                 using executor                 = typename OpHelper::executor_type;
-                executor::template execute_inplace</*Strided=*/false>(tile, Layout::value.memory_size(), [](auto cell) {
+                executor::template execute_inplace</*Strided=*/true>(tile, Layout::value.memory_size(), [](auto cell) {
                     execute_inner<internal_processing_type>(cell);
                 });
                 __syncthreads();
@@ -159,7 +298,7 @@ namespace nppdx {
 
         private:
             template<typename T>
-            NPPDX_DECL_SD void apply_affine(T (&v)[3]) {
+            NPPDX_DECL_SFD void apply_affine(T (&v)[3]) {
 #pragma unroll
                 for (int i = 0; i < 3; ++i) {
                     if ((ChannelMask & (uint32_t {1} << i)) != 0) {
@@ -170,7 +309,7 @@ namespace nppdx {
             }
 
             template<typename T, typename CellType>
-            NPPDX_DECL_SD void execute_inner(CellType cell) {
+            NPPDX_DECL_SFD void execute_inner(CellType cell) {
 #pragma unroll
                 for (unsigned int i = 0; i < OpHelper::cell_cfg.cell_pixels(); ++i) {
                     T v[3] = {cell(0, i), cell(1, i), cell(2, i)};
@@ -181,17 +320,17 @@ namespace nppdx {
 
         public:
             template<typename T>
-            NPPDX_DECL_SD void execute(T* data, int, int) {
+            NPPDX_DECL_SFD void execute(T* data, int, int) {
                 using cell_type = NPPCellData<CellCfg, T>;
                 using executor  = typename OpHelper::executor_type;
                 executor::template for_each_linear_idx</*Strided=*/false>(
                     [data](uint) { execute_inner<T>(cell_type(data)); });
             }
 
-            NPPDX_DECL_SD void execute(typename OpHelper::TileStorageType& tile, int, int) {
+            NPPDX_DECL_SFD void execute(const typename OpHelper::TileStorageType& tile, int, int) {
                 using internal_processing_type = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
                 using executor                 = typename OpHelper::executor_type;
-                executor::template execute_inplace</*Strided=*/false>(tile, Layout::value.memory_size(), [](auto cell) {
+                executor::template execute_inplace</*Strided=*/true>(tile, Layout::value.memory_size(), [](auto cell) {
                     execute_inner<internal_processing_type>(cell);
                 });
                 __syncthreads();
@@ -210,13 +349,13 @@ namespace nppdx {
         public:
             // Register-based execute (not supported, requires shared memory)
             template<typename T>
-            NPPDX_DECL_SD void execute(T*, int, int) {
+            NPPDX_DECL_SFD void execute(T*, int, int) {
                 static_assert(!NPPDX_STD::is_same_v<T, T>, "Box Blur is not supported for register-based execution");
             }
 
             // Double-buffered execute (input -> output)
-            NPPDX_DECL_SD void execute(const typename OpHelper::TileStorageType& input_tile,
-                                       typename OpHelper::TileStorageType&       output_tile, int, int) {
+            NPPDX_DECL_SFD void execute(const typename OpHelper::TileStorageType& input_tile,
+                                        const typename OpHelper::TileStorageType& output_tile, int, int) {
                 using internal_processing_type = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
                 using executor                 = typename OpHelper::executor_type;
 
@@ -228,8 +367,8 @@ namespace nppdx {
 
             // Naive implementation for small kernels
             template<typename executor>
-            NPPDX_DECL_SD void execute_naive(const typename OpHelper::TileStorageType& input_tile,
-                                             typename OpHelper::TileStorageType&       output_tile) {
+            NPPDX_DECL_SFD void execute_naive(const typename OpHelper::TileStorageType& input_tile,
+                                              const typename OpHelper::TileStorageType& output_tile) {
                 using T = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
                 T                       regs[CellCfg::value.elements_per_cell()];
                 NPPCellData<CellCfg, T> cell(regs);
@@ -256,8 +395,8 @@ namespace nppdx {
 
             // Fast path: separable cell blur. Slow path: per-pixel naive blur + clip checks.
             template<bool Fast, typename CellType>
-            NPPDX_DECL_SD void execute_cell(const typename OpHelper::TileStorageType& input_tile, CellType& cell,
-                                            int2 smem_pos) {
+            NPPDX_DECL_SFD void execute_cell(const typename OpHelper::TileStorageType& input_tile, CellType& cell,
+                                             int2 smem_pos) {
                 if constexpr (Fast) {
                     constexpr unsigned int cell_w = CellCfg::CellSize::X;
                     constexpr unsigned int cell_h = CellCfg::CellSize::Y;
@@ -309,13 +448,13 @@ namespace nppdx {
         public:
             // Register-based execute (not supported, requires shared memory)
             template<typename T>
-            NPPDX_DECL_SD void execute(T*, int, int) {
+            NPPDX_DECL_SFD void execute(T*, int, int) {
                 static_assert(!NPPDX_STD::is_same_v<T, T>,
                               "Gaussian Blur is not supported for register-based execution");
             }
 
-            NPPDX_DECL_SD void execute(const typename OpHelper::TileStorageType& input_tile,
-                                       typename OpHelper::TileStorageType&       output_tile, int, int) {
+            NPPDX_DECL_SFD void execute(const typename OpHelper::TileStorageType& input_tile,
+                                        const typename OpHelper::TileStorageType& output_tile, int, int) {
                 using T = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
                 T                       regs[CellCfg::value.elements_per_cell()];
                 NPPCellData<CellCfg, T> cell(regs);
@@ -355,12 +494,12 @@ namespace nppdx {
 
             // Register-based execute (not supported, requires shared memory)
             template<typename T>
-            NPPDX_DECL_SD void execute(T*, int, int) {
+            NPPDX_DECL_SFD void execute(T*, int, int) {
                 static_assert(!NPPDX_STD::is_same_v<T, T>, "Median is not supported for register-based execution");
             }
 
-            __device__ static void execute(const typename OpHelper::TileStorageType& input_tile,
-                                           typename OpHelper::TileStorageType&       output_tile, int, int) {
+            NPPDX_DECL_SFD void execute(const typename OpHelper::TileStorageType& input_tile,
+                                        const typename OpHelper::TileStorageType& output_tile, int, int) {
                 using T = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
                 T                       regs[CellCfg::value.elements_per_cell()];
                 NPPCellData<CellCfg, T> cell(regs);
@@ -386,8 +525,8 @@ namespace nppdx {
 
         private:
             template<typename CellType, typename PosType>
-            __device__ static void execute_cell_fast(const typename OpHelper::TileStorageType& input_tile,
-                                                     CellType& cell, const PosType& pos) {
+            NPPDX_DECL_SFD void execute_cell_fast(const typename OpHelper::TileStorageType& input_tile, CellType& cell,
+                                                  const PosType& pos) {
                 using internal_processing_type = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
                 constexpr uint2 cell_size      = copy(CellCfg::CellSize::value);
                 backend::median::median_cell<Radius, cell_size.x, cell_size.y, typename OpHelper::TileStorageType,
@@ -396,8 +535,8 @@ namespace nppdx {
             }
 
             template<typename CellType, typename PosType>
-            __device__ static void execute_cell_slow(const typename OpHelper::TileStorageType& input_tile,
-                                                     CellType& cell, const PosType& pos) {
+            NPPDX_DECL_SFD void execute_cell_slow(const typename OpHelper::TileStorageType& input_tile, CellType& cell,
+                                                  const PosType& pos) {
                 using internal_processing_type = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
                 constexpr uint2 cell_size      = copy(CellCfg::CellSize::value);
                 constexpr uint2 unroll_size =
@@ -433,12 +572,12 @@ namespace nppdx {
             using OpHelper  = FuncOpImplHelper<Operation, Layout, CellCfg>;
 
             template<typename T>
-            NPPDX_DECL_SD void execute(T*, int, int) {
+            NPPDX_DECL_SFD void execute(T*, int, int) {
                 static_assert(!NPPDX_STD::is_same_v<T, T>, "Sharpen is not supported for register-based execution");
             }
 
-            __device__ static void execute(const typename OpHelper::TileStorageType& input_tile,
-                                           typename OpHelper::TileStorageType&       output_tile, int, int) {
+            NPPDX_DECL_SFD void execute(const typename OpHelper::TileStorageType& input_tile,
+                                        const typename OpHelper::TileStorageType& output_tile, int, int) {
                 using T = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
                 T                       regs[CellCfg::value.elements_per_cell()];
                 NPPCellData<CellCfg, T> cell(regs);
@@ -462,8 +601,8 @@ namespace nppdx {
 
         private:
             template<typename CellType, typename PosType>
-            __device__ static void execute_cell_fast(const typename OpHelper::TileStorageType& input_tile,
-                                                     CellType& cell, const PosType& pos) {
+            NPPDX_DECL_SFD void execute_cell_fast(const typename OpHelper::TileStorageType& input_tile, CellType& cell,
+                                                  const PosType& pos) {
                 constexpr uint2 cell_size = copy(CellCfg::CellSize::value);
                 backend::sharpen::compute_3x3_sharpen_cell<Weights, cell_size.x, cell_size.y,
                                                            typename OpHelper::TileStorageType, OpHelper::num_channels,
@@ -471,8 +610,8 @@ namespace nppdx {
             }
 
             template<typename CellType, typename PosType>
-            __device__ static void execute_cell_slow(const typename OpHelper::TileStorageType& input_tile,
-                                                     CellType& cell, const PosType& pos) {
+            NPPDX_DECL_SFD void execute_cell_slow(const typename OpHelper::TileStorageType& input_tile, CellType& cell,
+                                                  const PosType& pos) {
 #pragma unroll
                 for (unsigned int py = 0; py < CellCfg::CellSize::Y; ++py) {
                     const int smem_y = pos->y + static_cast<int>(py);
@@ -507,20 +646,23 @@ namespace nppdx {
             static constexpr unsigned int         scale_K = K;
             static constexpr interpolation_method method  = Method;
 
-            // Halo is the already-scaled radius from backend filter properties.
-            static constexpr unsigned int halo = backend::resize::filter_computed_properties<J, K, Method>::radius_ceil;
-
             static constexpr region in_region       = make_input_region(Layout::value);
             static constexpr uint2  in_nominal_size = OpHelper::input_nominal_size;
 
-            // Output tile size: N_O = ceil(N_I*K/J - rho_O) with rho_O = 0.5 (symmetric placement).
-            // Assumes Layout::base_x and Layout::base_y are divisible by J (constant tile-local rho_O).
-            // Precondition for compute_resize_output_nominal_tile: 2 * in_nominal * K >= J (else unsigned underflow).
-            static_assert(2u * in_nominal_size.x * K >= J && 2u * in_nominal_size.y * K >= J,
-                          "Resize configuration is invalid: tile is too small for the given downscale ratio (J/K). "
-                          "Increase TileSize or reduce J/K.");
-            static constexpr uint2 out_size = OpHelper::output_nominal_size;
+            // The output tile is whole resize cell clusters, starting at the first cluster inside the input tile. When
+            // the input tile is not whole clusters, where that cluster starts varies per tile, and only the generic
+            // path handles it.
+            static constexpr uint2 out_size     = OpHelper::output_nominal_size;
+            static constexpr uint2 cluster_cell = resize_cell_size();
+            static constexpr bool  aligned =
+                backend::resize::resize_tile_is_aligned(in_nominal_size, cluster_cell, J, K);
+            static_assert(halo_contains(Layout::CumulativeHalo::value,
+                                        resize_halo(Operation::value, in_nominal_size, cluster_cell)),
+                          "Resize cumulative halo must cover the filter windows of the tile's cell clusters");
 
+            static constexpr resize_pass_plan pass_plan = get_resize_pass_plan(Operation::value);
+
+            // The generic two-pass intermediate: output width by input rows.
             static constexpr uint2 inter_size = {out_size.x, in_region.size.y};
 
             // Resize-specific compile-time guards.
@@ -529,6 +671,7 @@ namespace nppdx {
             // When helper is ready move this to operation_database.hpp to generalize.
             static constexpr bool is_valid_output_tile = is_valid_tile_v(out_size, SM, packing_format::internal);
             static constexpr bool is_valid_intermediate_tile =
+                pass_plan != resize_pass_plan::generic_two_pass ||
                 is_valid_tile_v(inter_size, SM, packing_format::internal);
 
             static_assert(
@@ -539,19 +682,19 @@ namespace nppdx {
                           "Resize configuration is invalid: the derived intermediate tile is not supported for this "
                           "SM/cell layout. Reduce TileSize or resize ratio (K/J), or use a staged resize.");
 
-            using OutputTileStorageType       = NPPDX_STD::tuple_element_t<0, typename OpHelper::outputs>;
-            using IntermediateTileStorageType = NPPDX_STD::tuple_element_t<0, typename OpHelper::temp>;
+            using OutputTileStorageType = NPPDX_STD::tuple_element_t<0, typename OpHelper::outputs>;
+            using TempTileStorageType   = typename OpHelper::TempTileStorageType;
 
             // Register-based execute (not supported, requires shared memory)
             template<typename T>
-            __device__ static void execute(T*, int, int) {
+            NPPDX_DECL_SFD void execute(T*, int, int) {
                 constexpr bool DependentFalse = !NPPDX_STD::is_same_v<T, T>;
                 static_assert(DependentFalse, "Register-based execute not supported for resize operations.");
             }
 
             // Non-separable resize execute (input tile -> output tile with different sizes)
-            __device__ static void execute(const typename OpHelper::TileStorageType& input_tile,
-                                           OutputTileStorageType&                    output_tile, int, int) {
+            NPPDX_DECL_SFD void execute(const typename OpHelper::TileStorageType& input_tile,
+                                        const OutputTileStorageType&              output_tile, int, int) {
                 using internal_processing_type = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
 
                 // For a gather we require the output grid
@@ -567,7 +710,30 @@ namespace nppdx {
                 // Input tile has halo, output tile starts at (0,0)
                 constexpr int2 in_offset = int2(Layout::MemoryHalo::value.left_top);
 
+                // A specialization when one fits; all take any thread count. Anything else falls through to the
+                // generic per-pixel loop below, which evaluates the kernel per tap.
+                namespace rs          = backend::resize;
+                using InSlice         = typename OpHelper::TileStorageType::ChannelSliceType;
+                constexpr uint2 out_  = out_size;
+                constexpr rs::resize_path path =
+                    aligned ? rs::choose_resize_path(ResizeData {J, K, Method}, {InSlice::width, InSlice::height},
+                                                     int2(out_), in_offset, OpHelper::num_channels, false)
+                            : rs::resize_path::generic;
+                if constexpr (path == rs::resize_path::separable_gather) {
+                    return rs::separable::resize_gather<J, K, Method, OpHelper::num_channels, in_offset.x,
+                                                        in_offset.y>(input_tile, output_tile);
+                } else if constexpr (path == rs::resize_path::scatter) {
+                    return rs::scatter::resize_scatter<J, K, Method, OpHelper::num_channels, in_offset.x,
+                                                       in_offset.y>(input_tile, output_tile);
+                } else if constexpr (path == rs::resize_path::output_cells) {
+                    rs::output_cells::resize_output_cells<J, K, Method, OpHelper::num_channels, in_offset.x,
+                                                          in_offset.y>(input_tile, output_tile);
+                    __syncthreads();
+                    return;
+                }
+
                 constexpr region out_region {int2::zero(), out_size};
+                const int2       base = in_offset + cell_cluster_lead();
 
                 executor::template for_each_cell_idx</*Strided=*/true>([&](InnerCellIdx cell_idx) {
                     const OuterPos cell_smem_pos = get_smem_pos(grid, cell_idx, int2::zero());
@@ -576,7 +742,7 @@ namespace nppdx {
                             const int2 el_smem_pos = cell_smem_pos + int2(uint2 {px, py});
                             if (out_region.contains(OuterPos(el_smem_pos))) {
                                 backend::resize::resize_2d_non_separable<J, K, Method, OpHelper::num_channels>(
-                                    input_tile, output_tile, el_smem_pos.x, el_smem_pos.y, in_offset.x, in_offset.y);
+                                    input_tile, output_tile, el_smem_pos.x, el_smem_pos.y, base.x, base.y);
                             }
                         }
                     }
@@ -584,16 +750,50 @@ namespace nppdx {
                 __syncthreads();
             }
 
-            // Double-buffered execute with separable resize (input -> intermediate -> output)
-            // Uses O(2*lambda) operations instead of O(lambda^2) - critical for Lanczos on SM100
-            // For a separable kernel: k(x,y) = k(x) * k(y)
-            __device__ static void execute(const typename OpHelper::TileStorageType& input_tile,
-                                           IntermediateTileStorageType&              intermediate_tile,
-                                           OutputTileStorageType&                    output_tile, int, int) {
-                using internal_processing_type = typename OpHelper::TileStorageType::ChannelSliceType::value_type;
+            // Execute with the temp get_resize_pass_plan asks for. The output is the same as the 2-arg execute's.
+            NPPDX_DECL_SFD void execute(const typename OpHelper::TileStorageType& input_tile,
+                                        const TempTileStorageType& temp_tile, const OutputTileStorageType& output_tile,
+                                        int width, int height) {
+                static_assert(pass_plan != resize_pass_plan::single,
+                              "Resize: this configuration has no temp; call execute without one");
+                if constexpr (pass_plan == resize_pass_plan::two_pass) {
+                    constexpr int2 in_offset = int2(Layout::MemoryHalo::value.left_top);
+                    using InSlice            = typename OpHelper::TileStorageType::ChannelSliceType;
+                    using TempSlice          = typename TempTileStorageType::ChannelSliceType;
+                    constexpr uint2 out_     = out_size;
+                    constexpr int2  temp     = {TempSlice::width, TempSlice::height};
+                    if constexpr (aligned && backend::resize::separable::fits(
+                                                 ResizeData {J, K, Method}, {InSlice::width, InSlice::height},
+                                                 int2(out_), in_offset, temp)) {
+                        backend::resize::separable::resize_two_pass<J, K, Method, OpHelper::num_channels, in_offset.x,
+                                                                    in_offset.y>(input_tile, temp_tile, output_tile);
+                    } else {
+                        execute(input_tile, output_tile, width, height);
+                    }
+                } else {
+                    resize_generic_two_pass(input_tile, temp_tile, output_tile);
+                }
+            }
 
+          private:
+            // Distance from this tile's input origin forward to its first cell cluster; zero for aligned tiles.
+            __device__ static int2 cell_cluster_lead() {
+                if constexpr (aligned) {
+                    return int2::zero();
+                } else {
+                    constexpr uint2 nominal = in_nominal_size;
+                    constexpr uint2 cell    = cluster_cell;
+                    return backend::resize::tile_cell_cluster_lead(nominal, cell, J, K);
+                }
+            }
 
+            // Per-pixel separable code: horizontal pass into an out_w x input-rows intermediate, then vertical.
+            template<typename IntermediateTileStorageType>
+            NPPDX_DECL_SFD void resize_generic_two_pass(const typename OpHelper::TileStorageType& input_tile,
+                                                        const IntermediateTileStorageType&        intermediate_tile,
+                                                        const OutputTileStorageType&              output_tile) {
                 constexpr int2 in_offset = int2(Layout::MemoryHalo::value.left_top);
+                const int2     lead      = cell_cluster_lead();
 
                 // Grid and executor for intermediate region (horizontal pass)
                 // Intermediate region for separable resize (output_width x (base_y + cumulative_halo))
@@ -617,8 +817,8 @@ namespace nppdx {
                                     inter_row - static_cast<int>(Layout::CumulativeHalo::value.left_top.y);
 
                                 backend::resize::resize_horizontal_row<J, K, Method, OpHelper::num_channels>(
-                                    input_tile, intermediate_tile, base_rel_row, out_x, inter_row, in_offset.x,
-                                    in_offset.y);
+                                    input_tile, intermediate_tile, base_rel_row, out_x, inter_row,
+                                    in_offset.x + lead.x, in_offset.y);
                             }
                         }
                     }
@@ -640,8 +840,8 @@ namespace nppdx {
                             const int2 el_smem_pos = cell_smem_pos + int2(uint2 {px, py});
                             if (out_region.contains(OuterPos(el_smem_pos))) {
                                 // The offset at output is the resize halo
-                                constexpr int inter_offset_y =
-                                    static_cast<int>(Layout::CumulativeHalo::value.left_top.y);
+                                const int inter_offset_y =
+                                    static_cast<int>(Layout::CumulativeHalo::value.left_top.y) + lead.y;
                                 backend::resize::resize_vertical_pixel<J, K, Method, OpHelper::num_channels>(
                                     intermediate_tile, output_tile, el_smem_pos.x, el_smem_pos.y, inter_offset_y);
                             }

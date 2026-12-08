@@ -89,7 +89,7 @@ namespace nppdx {
             // No bounds check: cudaBoundaryModeZero drops out-of-image writes (array == image).
             template<packing_format Format, typename CellDataType>
             __forceinline__ __device__ void generic_surf_save(
-                SurfObjT surf, const CellDataType& cell,
+                SurfObjT surf, float alpha, const CellDataType& cell,
                 int32_t nCellX, int32_t nCellY, uint32_t imageWidth, uint32_t imageHeight)
             {
                 using traits = tex_pixel_traits<Format>;
@@ -111,7 +111,7 @@ namespace nppdx {
 #pragma unroll
                     for (int col = 0; col < cell_width; ++col) {
                         const int  idx = row * cell_width + col;
-                        const auto val = traits::pack(ch0[idx], ch1[idx], ch2[idx]);
+                        const auto val = traits::pack(ch0[idx], ch1[idx], ch2[idx], alpha);
                         surf2Dwrite(val, surf, (basePixelX + col) * elem_bytes, basePixelY + row,
                                     cudaBoundaryModeZero);
                     }
@@ -172,11 +172,11 @@ namespace nppdx {
                     generic_tex_load<Format>(texPlanes[0], cell, nCellX, nCellY, imageWidth, imageHeight);
                 }
                 template<typename CellDataType>
-                __forceinline__ __device__ static void surf_save(const SurfObjT* surfPlanes,
+                __forceinline__ __device__ static void surf_save(const SurfObjT* surfPlanes, float alpha,
                                                                  const CellDataType& cell, int32_t nCellX,
                                                                  int32_t nCellY, uint32_t imageWidth,
                                                                  uint32_t imageHeight) {
-                    generic_surf_save<Format>(surfPlanes[0], cell, nCellX, nCellY, imageWidth, imageHeight);
+                    generic_surf_save<Format>(surfPlanes[0], alpha, cell, nCellX, nCellY, imageWidth, imageHeight);
                 }
             };
 

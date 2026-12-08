@@ -55,31 +55,29 @@ namespace nppdx {
     } // namespace detail
 
     template<class Operator1, class Operator2>
-    NPPDX_HOST_DEVICE_FORCEINLINE_FUNC auto operator+(const Operator1&, const Operator2&) //
+    NPPDX_DECL_FHD auto operator+(const Operator1&, const Operator2&) //
         -> NPPDX_STD::enable_if_t<commondx::detail::are_operator_expressions<Operator1, Operator2>::value,
                                   detail::make_description_t<Operator1, Operator2>> {
         return detail::make_description_t<Operator1, Operator2>();
     }
 
     template<class... Operators1, class Operator2>
-    NPPDX_HOST_DEVICE_FORCEINLINE_FUNC auto operator+(const detail::nppdx_description<Operators1...>&,
-                                                      const Operator2&) //
+    NPPDX_DECL_FHD auto operator+(const detail::nppdx_description<Operators1...>&, const Operator2&) //
         -> NPPDX_STD::enable_if_t<commondx::detail::is_operator_expression<Operator2>::value,
                                   detail::make_description_t<Operators1..., Operator2>> {
         return detail::make_description_t<Operators1..., Operator2>();
     }
 
     template<class Operator1, class... Operators2>
-    NPPDX_HOST_DEVICE_FORCEINLINE_FUNC auto operator+(const Operator1&,
-                                                      const detail::nppdx_description<Operators2...>&) //
+    NPPDX_DECL_FHD auto operator+(const Operator1&, const detail::nppdx_description<Operators2...>&) //
         -> NPPDX_STD::enable_if_t<commondx::detail::is_operator_expression<Operator1>::value,
                                   detail::make_description_t<Operator1, Operators2...>> {
         return detail::make_description_t<Operator1, Operators2...>();
     }
 
     template<class... Operators1, class... Operators2>
-    NPPDX_HOST_DEVICE_FORCEINLINE_FUNC auto operator+(const detail::nppdx_description<Operators1...>&,
-                                                      const detail::nppdx_description<Operators2...>&) //
+    NPPDX_DECL_FHD auto operator+(const detail::nppdx_description<Operators1...>&,
+                                  const detail::nppdx_description<Operators2...>&) //
         -> detail::make_description_t<Operators1..., Operators2...> {
         return detail::make_description_t<Operators1..., Operators2...>();
     }

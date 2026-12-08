@@ -56,16 +56,17 @@ namespace nppdx {
             }
 #    endif
 #    if NPPDX_LD_GLOBAL_16_BYTES_PTX
-            // Four ld.global.cs.u32 (16 bytes). src must be 4-byte aligned; w* are filled little-endian.
+            // Four ld.global.u32 (16 bytes). src must be 4-byte aligned; w* are filled little-endian. No streaming
+            // (.cs) hint: a crop or a halo reads the same words again from neighboring cells.
             __forceinline__ __device__ void nppdx_ld_global_16_bytes_ptx(const uint8_t* src, uint32_t& w0, uint32_t& w1,
                                                                          uint32_t& w2, uint32_t& w3) {
                 const uint8_t* const p4  = src + 4;
                 const uint8_t* const p8  = src + 8;
                 const uint8_t* const p12 = src + 12;
-                asm volatile("ld.global.cs.u32 %0, [%4];\n\t"
-                             "ld.global.cs.u32 %1, [%5];\n\t"
-                             "ld.global.cs.u32 %2, [%6];\n\t"
-                             "ld.global.cs.u32 %3, [%7];"
+                asm volatile("ld.global.u32 %0, [%4];\n\t"
+                             "ld.global.u32 %1, [%5];\n\t"
+                             "ld.global.u32 %2, [%6];\n\t"
+                             "ld.global.u32 %3, [%7];"
                              : "=r"(w0), "=r"(w1), "=r"(w2), "=r"(w3)
                              : "l"(src), "l"(p4), "l"(p8), "l"(p12)
                              : "memory");
@@ -344,15 +345,14 @@ namespace nppdx {
             } //v210_store_phase4_macropixel
 
             // One macropixel row (6 px): 16-byte burst load/store, shared by cell<6,1> and cell<6,2>.
+            // row_ptr must be 4-byte aligned; the fast-path callers check plane and pitch once for the cell.
             __forceinline__ __device__ void fast_load_v210_row6(float* ch0, float* ch1, float* ch2,
                                                                 const uint8_t* row_ptr, int32_t n_cell_x) {
                 const uint8_t* const mp = row_ptr + static_cast<size_t>(n_cell_x) * 16u;
                 uint32_t             w0, w1, w2, w3;
 #if NPPDX_LD_GLOBAL_16_BYTES_PTX && defined(__CUDACC__) && defined(__NVCC__)
-                if ((reinterpret_cast<uintptr_t>(mp) & 3u) == 0u) {
-                    nppdx_ld_global_16_bytes_ptx(mp, w0, w1, w2, w3);
-                } else
-#endif
+                nppdx_ld_global_16_bytes_ptx(mp, w0, w1, w2, w3);
+#else
                 {
                     const uint64_t d0 = load_uint64_unaligned(mp);
                     const uint64_t d1 = load_uint64_unaligned(mp + 8);
@@ -361,6 +361,7 @@ namespace nppdx {
                     w2                = static_cast<uint32_t>(d1);
                     w3                = static_cast<uint32_t>(d1 >> 32);
                 }
+#endif
                 const uint32_t u01 = w0 & 0x3FFu;
                 const uint32_t v01 = (w0 >> 20) & 0x3FFu;
                 const uint32_t u23 = (w1 >> 10) & 0x3FFu;
@@ -421,11 +422,9 @@ namespace nppdx {
                 }
                 uint8_t* const dst = row_ptr + static_cast<size_t>(n_cell_x) * 16u;
 #if NPPDX_ST_GLOBAL_16_BYTES_PTX && defined(__CUDACC__) && defined(__NVCC__)
-                if ((reinterpret_cast<uintptr_t>(dst) & 3u) == 0u) {
-                    nppdx_st_global_16_bytes_ptx(dst, mp.w[0], mp.w[1], mp.w[2], mp.w[3]);
-                } else
-#endif
-                    if ((reinterpret_cast<uintptr_t>(dst) & 15u) == 0u) {
+                nppdx_st_global_16_bytes_ptx(dst, mp.w[0], mp.w[1], mp.w[2], mp.w[3]);
+#else
+                if ((reinterpret_cast<uintptr_t>(dst) & 15u) == 0u) {
                     *reinterpret_cast<V210Macropixel*>(dst) = mp;
                 } else {
                     uint32_t* wp = reinterpret_cast<uint32_t*>(dst);
@@ -434,6 +433,7 @@ namespace nppdx {
                         wp[i] = mp.w[i];
                     }
                 }
+#endif
             }
 
             // Interior ingest: align-4 src/stride, two uint32 loads per 4:2:2 pair (phase 0/2/4 → +0/+4/+8).
@@ -467,19 +467,21 @@ namespace nppdx {
                         const uint32_t w_lo = *reinterpret_cast<const uint32_t*>(p + phase * 2);
                         const uint32_t w_hi = *reinterpret_cast<const uint32_t*>(p + phase * 2 + 4);
 
-                        uint32_t slots[6]; //skipping the float conversion and the 0x3FF mask
-                        slots[0] = w_lo;
-                        slots[1] = w_lo >> 10;
-                        slots[2] = w_lo >> 20;
-                        slots[3] = w_hi;
-                        slots[4] = w_hi >> 10;
-                        slots[5] = w_hi >> 20;
+                        // The six samples sit at bit 10*(k%3) of w_lo (k < 3) or w_hi (k >= 3), with two
+                        // dead bits atop each word. Splicing them into one contiguous 60-bit stream puts
+                        // the four samples we want at bit 10*(phase/2), so one funnel shift reaches three
+                        // of them and a plain shift of w_hi reaches the fourth. Holding them in an array
+                        // instead costs 24 bytes of local memory, because the read index is not constant.
+                        // phase is 0, 2 or 4, so sh is 0, 10 or 20 and never reaches funnelshift's wrap.
+                        const uint32_t sh   = 5u * static_cast<uint32_t>(phase);
+                        const uint32_t hi30 = w_hi & 0x3FFFFFFFu;
+                        const uint32_t lo   = (w_lo & 0x3FFFFFFFu) | (hi30 << 30);
+                        const uint32_t t    = __funnelshift_r(lo, hi30 >> 2, sh);
 
-                        const uint32_t pi = phase >> 1;
-                        const float    u  = float(slots[0 + pi] & 0x3FF);
-                        const float    y0 = float(slots[1 + pi] & 0x3FF);
-                        const float    v  = float(slots[2 + pi] & 0x3FF);
-                        const float    y1 = float(slots[3 + pi] & 0x3FF);
+                        const float u  = float(t & 0x3FFu);
+                        const float y0 = float((t >> 10) & 0x3FFu);
+                        const float v  = float((t >> 20) & 0x3FFu);
+                        const float y1 = float((w_hi >> sh) & 0x3FFu);
 
                         ch0[data_off + col]     = y0;
                         ch1[data_off + col]     = u;
@@ -499,6 +501,7 @@ namespace nppdx {
             __forceinline__ __device__ void fast_save_v210(uint8_t** dst, const size_t* stride, bool clip,
                                                            const CellDataType& cell, int32_t n_cell_x,
                                                            int32_t n_cell_y) {
+                NPPDX_ASSERT_EXGEST_CELL(CellDataType);
                 constexpr int32_t cell_width  = CellDataType::cell_width;
                 constexpr int32_t cell_height = CellDataType::cell_height;
 
@@ -538,16 +541,20 @@ namespace nppdx {
                             y1     = uint32_t(ch0[data_off + col + 1]) & 0x3FFu;
                         }
 
-                        const uint32_t pi = (0u - m2) + 2u * (0u - m4);
-                        uint32_t       slots[6];
-                        slots[4u - ((m2 | m4) & 4u)]      = 0u;
-                        slots[5u - ((0u - m4) & 1u) * 4u] = 0u;
-                        slots[pi + 0]                     = u_pair;
-                        slots[pi + 1]                     = y0;
-                        slots[pi + 2]                     = v_pair;
-                        slots[pi + 3]                     = y1;
-                        const uint32_t val_a = slots[0] | (slots[1] << 10) | (slots[2] << 20);
-                        const uint32_t val_b = slots[3] | (slots[4] << 10) | (slots[5] << 20);
+                        // Splice the four samples into one 40-bit payload and slide it to the phase,
+                        // rather than dropping them into an array at a computed index. The array is
+                        // not constant-indexed either way, so it costs 24 bytes of local memory, and
+                        // the two slots the samples miss have to be zeroed by hand; shifting leaves
+                        // them zero for free. Samples are 10-bit by the clamp or mask above, so the
+                        // payload stops below bit 60 and val_b cannot pick up anything above it. sh is
+                        // 0, 10 or 20, well inside funnelshift's 5-bit shift field.
+                        const uint32_t pi    = (0u - m2) + 2u * (0u - m4);
+                        const uint32_t sh    = 10u * pi;
+                        const uint32_t p_lo  = u_pair | (y0 << 10) | (v_pair << 20) | (y1 << 30);
+                        const uint32_t s_lo  = p_lo << sh;
+                        const uint32_t s_hi  = __funnelshift_l(p_lo, y1 >> 2, sh);
+                        const uint32_t val_a = s_lo & 0x3FFFFFFFu;
+                        const uint32_t val_b = __funnelshift_r(s_lo, s_hi, 30);
                         const uint32_t mask_a =
                             0x3FFFFFFFu ^ (m2 & (0x3FFFFFFFu ^ 0x3FFFFC00u)) ^ (m4 & (0x3FFFFFFFu ^ 0x3FF00000u));
                         const uint32_t mask_b =
@@ -571,20 +578,11 @@ namespace nppdx {
             }
 
             template<>
-            __forceinline__ __device__ void fast_save_v210<cell_6x1_3ch_float>(uint8_t** dst, const size_t* stride,
-                                                                               bool                      clip,
-                                                                               const cell_6x1_3ch_float& cell,
-                                                                               int32_t n_cell_x, int32_t n_cell_y) {
-                fast_save_v210_row6(cell.channel_ptr(0), cell.channel_ptr(1), cell.channel_ptr(2),
-                                    dst[0] + static_cast<size_t>(n_cell_y) * stride[0], n_cell_x, clip);
-            }
-
-            template<>
             __forceinline__ __device__ void fast_save_v210<cell_6x1_3ch_const_float>(
                 uint8_t** dst, const size_t* stride, bool clip, const cell_6x1_3ch_const_float& cell, int32_t n_cell_x,
                 int32_t n_cell_y) {
-                fast_save_v210<cell_6x1_3ch_float>(dst, stride, clip, reinterpret_cast<const cell_6x1_3ch_float&>(cell),
-                                                   n_cell_x, n_cell_y);
+                fast_save_v210_row6(cell.channel_ptr(0), cell.channel_ptr(1), cell.channel_ptr(2),
+                                    dst[0] + static_cast<size_t>(n_cell_y) * stride[0], n_cell_x, clip);
             }
 
             template<>
@@ -599,22 +597,13 @@ namespace nppdx {
             }
 
             template<>
-            __forceinline__ __device__ void fast_save_v210<cell_6x2_3ch_float>(uint8_t** dst, const size_t* stride,
-                                                                               bool                      clip,
-                                                                               const cell_6x2_3ch_float& cell,
-                                                                               int32_t n_cell_x, int32_t n_cell_y) {
+            __forceinline__ __device__ void fast_save_v210<cell_6x2_3ch_const_float>(
+                uint8_t** dst, const size_t* stride, bool clip, const cell_6x2_3ch_const_float& cell, int32_t n_cell_x,
+                int32_t n_cell_y) {
                 fast_save_v210_row6(cell.channel_ptr(0), cell.channel_ptr(1), cell.channel_ptr(2),
                                     dst[0] + static_cast<size_t>(n_cell_y * 2) * stride[0], n_cell_x, clip);
                 fast_save_v210_row6(cell.channel_ptr(0) + 6, cell.channel_ptr(1) + 6, cell.channel_ptr(2) + 6,
                                     dst[0] + static_cast<size_t>(n_cell_y * 2 + 1) * stride[0], n_cell_x, clip);
-            }
-
-            template<>
-            __forceinline__ __device__ void fast_save_v210<cell_6x2_3ch_const_float>(
-                uint8_t** dst, const size_t* stride, bool clip, const cell_6x2_3ch_const_float& cell, int32_t n_cell_x,
-                int32_t n_cell_y) {
-                fast_save_v210<cell_6x2_3ch_float>(dst, stride, clip, reinterpret_cast<const cell_6x2_3ch_float&>(cell),
-                                                   n_cell_x, n_cell_y);
             }
 
             //clean-sheet v210 ingest.  v210 is packed 16 bytes per 6 pixels.
@@ -805,6 +794,7 @@ namespace nppdx {
             __forceinline__ __device__ void safe_save_v210(uint8_t** dst, const size_t* stride, bool clip, float alpha,
                                                            const CellDataType& cell, int32_t nCellX, int32_t nCellY,
                                                            int32_t imageWidth, int32_t imageHeight) {
+                NPPDX_ASSERT_EXGEST_CELL(CellDataType);
                 (void)alpha;
                 constexpr int32_t cell_width  = CellDataType::cell_width;
                 constexpr int32_t cell_height = CellDataType::cell_height;
@@ -847,6 +837,14 @@ namespace nppdx {
                 //clip case is applied on macropixel exgest - atomic CAS and divergence limits perf
                 //write macropixels that are inside image
                 //handle odd pixel at end of cell
+                //
+                // Both loops below must unroll. Their bounds are already compile-time, but
+                // without the pragma row and col stay runtime induction variables, which
+                // makes ch0[dataOff + col] a runtime index and forces the whole cell into
+                // local memory for the entire kernel - including any fused stage sharing
+                // it. Registers cannot be indexed dynamically, so one such access costs
+                // the cell its register residency.
+#pragma unroll
                 for (int32_t row = 0; row < cell_height; ++row) {
                     if (basePixelY + row >= imageHeight)
                         return;
@@ -860,6 +858,7 @@ namespace nppdx {
                     int           phase              = basePixelX % 6;
                     size_t        cur_block16_offset = static_cast<size_t>((basePixelX / 6) * 16);
 
+#pragma unroll
                     for (int col = 0; col < cell_width; col += 2) {
                         if (basePixelX + col < imageWidthEven) { //write out all of the macropixels
                             const float u_pair = (ch1[dataOff + col] + ch1[dataOff + col + 1]) * 0.5f;

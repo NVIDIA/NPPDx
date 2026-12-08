@@ -18,8 +18,9 @@
 #ifndef NPPDX_DETAIL_NPPDX_EXECUTION_HPP
 #define NPPDX_DETAIL_NPPDX_EXECUTION_HPP
 
-#include "nppdx/detail/nppdx_is_supported.hpp"
+#include "nppdx/detail/nppdx_checks.hpp"
 #include "nppdx/detail/nppdx_description.hpp"
+#include "nppdx/detail/database/cell_config.hpp"
 #include "nppdx/detail/nppdx_exec_op.hpp"
 #include "nppdx/detail/database/operation_database.hpp"
 #include "nppdx/detail/database/storage_config.hpp"
@@ -32,6 +33,19 @@
 namespace nppdx {
 
     namespace detail {
+
+        template<typename Implementation, bool IsPointwise>
+        struct pointwise_execution_element {
+            using type = void;
+        };
+
+        template<typename Implementation>
+        struct pointwise_execution_element<Implementation, true> {
+            using type = typename Implementation::element_type;
+        };
+
+        template<typename Implementation, bool IsPointwise>
+        using pointwise_execution_element_t = typename pointwise_execution_element<Implementation, IsPointwise>::type;
 
         template<class... Operators>
         class nppdx_execution_partial:
@@ -50,10 +64,18 @@ namespace nppdx {
             using base_type      = nppdx_description<Operators...>;
             using execution_type = nppdx_execution<Operators...>;
 
-            // Note: This is essentially a placeholder, the support requirements are not yet defined.
-            NPPDX_DECL_SC bool is_supported_configuration = is_supported_v<base_type, base_type::this_sm_v>;
-            static_assert(is_supported_configuration, "This operation configuration is not supported");
+            static_assert(is_valid_tile_v(uint2 {tile_size_of_v<base_type>.x, tile_size_of_v<base_type>.y},
+                                          int(base_type::this_sm_v), packing_format_of_v<base_type>),
+                          "This operation configuration is not supported");
 
+            NPPDX_DECL_SC bool is_exgest_resize =
+                has_operator_v<operator_type::input_output, base_type> &&
+                input_output_direction_of_v<base_type> == input_output_direction::exgest_resize;
+            NPPDX_DECL_SC bool has_coord_map = ingest_data_of_v<base_type>.has_coord_map();
+            // ^^^ The default ingest_data, returned when the current op is not an ingest, does not have a coordinate
+            // map.
+
+            using map_params = region;
 
             NPPDX_DECL_SC auto get_bare_exec_operator() {
                 using op_op_data = operation_operator_of<base_type>;
@@ -79,9 +101,18 @@ namespace nppdx {
                 return ExecOperator<tag_type> {
                     /*sm=*/int(sm_of_v<base_type>),
                     /*block_dim=*/a_block_dim,
-                    /*layout=*/ {tile_size_of_v<base_type>, a_memory_halo, a_cumulative_halo},
-                    /*op_data=*/op_op_data::type::value,
+                    /*layout=*/ {tile_size_of_v<base_type>, a_memory_halo, a_cumulative_halo,
+                                 tile_origin_of_v<base_type>},
+                    /*op_data=*/get_op_data(),
                 };
+            }
+
+            NPPDX_DECL_SC auto get_op_data() {
+                if constexpr (is_exgest_resize) {
+                    return exgest_resize_of_v<base_type>;
+                } else {
+                    return operation_operator_of<base_type>::type::value;
+                }
             }
 
             NPPDX_DECL_SC auto bare_value = get_bare_exec_operator();
@@ -97,6 +128,8 @@ namespace nppdx {
 
 
             static constexpr bool has_function_operator = has_operator<operator_type::function, base_type>::value;
+            static constexpr bool has_pointwise_operator =
+                has_function_operator && (function_of_v<base_type> == function::pointwise);
             static constexpr bool has_input_output_operator =
                 has_operator<operator_type::input_output, base_type>::value;
 
@@ -107,6 +140,7 @@ namespace nppdx {
             using processing_type                   = float;
             static constexpr int channel_count      = 3;
             static constexpr int number_of_channels = channel_count;
+            using element_type                      = pointwise_execution_element_t<impl, has_pointwise_operator>;
 
             // Tile and block dimensions
             static constexpr unsigned int tile_size_x = value.layout.nominal_size.x;
@@ -144,77 +178,141 @@ namespace nppdx {
             //
 
             // Public execute method for function operations (register-based)
-            NPPDX_DECL_D void execute(processing_type* data, int width, int height) const {
+            NPPDX_DECL_FD void execute(processing_type* data, int width, int height) const {
                 static_assert(has_function_operator, "This execute method is only available for function operations");
-                return impl::execute(data, width, height);
+                static_assert(!has_pointwise_operator, "Pointwise requires a functor: execute(..., width, height, fn)");
+                if constexpr (!has_pointwise_operator) {
+                    return impl::execute(data, width, height);
+                }
             }
 
-            // Public execute method for ingest/exgest operations (register-based)
+            // Public execute methods for user-provided pointwise operations (register-based)
+            // The enable_if condition must depend on Functor so other execution types can still be instantiated.
+            template<typename Functor>
+            NPPDX_DECL_FD auto execute(processing_type* data, int width, int height, const Functor& fn) const
+                -> NPPDX_STD::enable_if_t<has_pointwise_operator && !NPPDX_STD::is_void<Functor>::value, void> {
+                return impl::execute(data, width, height, fn);
+            }
+
+            // Public execute method for ingest/exgest operations (register-based). An exgest writes default_alpha.
             template<typename InputType, typename OutputType>
-            NPPDX_DECL_D void execute(const InputType* input, OutputType* output, int width, int height) const {
+            NPPDX_DECL_FD void execute(const InputType* input, OutputType* output, int width, int height) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
-                return impl::execute(input, output, width, height);
+                static_assert(!has_coord_map, "A CoordMap ingest takes the region to read");
+                if constexpr (input_output_direction_of_v<base_type> == input_output_direction::exgest) {
+                    return impl::execute(input, output, width, height, default_alpha(packing_format_of_v<base_type>));
+                } else {
+                    return impl::execute(input, output, width, height);
+                }
             }
 
-            template<typename InputType, int PlaneCount, typename OutputType>
-            __device__ void execute(const ImageLayout<InputType, PlaneCount>& input, OutputType* output, int width,
-                                    int height) const {
-                static_assert(has_input_output_operator,
-                              "This execute method is only available for ingest/exgest operations");
-                static_assert(input_output_direction_of_v<base_type> == input_output_direction::ingest,
-                              "This execute signature is for ingest operations only");
-                return impl::execute(input, output, width, height);
-            }
-
-            template<typename InputType, typename OutputType, int PlaneCount>
-            __device__ void execute(InputType* input, const ImageLayout<OutputType, PlaneCount>& output, int width,
-                                    int height) const {
+            // Exgest (register-based) writing alpha, in the output format's sample range, to an alpha channel.
+            // alpha saturates to [alpha_min, alpha_max] like the pixel values.
+            template<typename InputType, typename OutputType>
+            NPPDX_DECL_FD void execute(const InputType* input, OutputType* output, int width, int height,
+                                       float alpha) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::exgest,
                               "This execute signature is for exgest operations only");
+                return impl::execute(input, output, width, height, alpha);
+            }
+
+            template<typename InputType, int PlaneCount, typename OutputType>
+            NPPDX_DECL_FD void execute(const ImageLayout<InputType, PlaneCount>& input, OutputType* output, int width,
+                                       int height) const {
+                static_assert(has_input_output_operator,
+                              "This execute method is only available for ingest/exgest operations");
+                static_assert(input_output_direction_of_v<base_type> == input_output_direction::ingest,
+                              "This execute signature is for ingest operations only");
+                static_assert(!has_coord_map, "A CoordMap ingest takes the region to read");
                 return impl::execute(input, output, width, height);
             }
 
+            // CoordMap ingest (register-based). width and height are the source's; map is the CoordMap's parameters:
+            // for a crop, the region of the source to read, in source pixels. The stages after it work on an image of
+            // the region's size.
+            template<typename InputType, typename OutputType>
+            NPPDX_DECL_D void execute(const InputType* input, OutputType* output, int width, int height,
+                                      const map_params& map) const {
+                static_assert(has_coord_map, "This execute signature is for CoordMap ingest operations only");
+                return impl::execute(input, output, width, height, map);
+            }
+
+            template<typename InputType, int PlaneCount, typename OutputType>
+            __device__ void execute(const ImageLayout<InputType, PlaneCount>& input, OutputType* output, int width,
+                                    int height, const map_params& map) const {
+                static_assert(has_coord_map, "This execute signature is for CoordMap ingest operations only");
+                return impl::execute(input, output, width, height, map);
+            }
+
+            template<typename InputType, typename OutputType, int PlaneCount>
+            NPPDX_DECL_FD void execute(InputType* input, const ImageLayout<OutputType, PlaneCount>& output, int width,
+                                       int height, float alpha = default_alpha(packing_format_of_v<base_type>)) const {
+                static_assert(has_input_output_operator,
+                              "This execute method is only available for ingest/exgest operations");
+                static_assert(input_output_direction_of_v<base_type> == input_output_direction::exgest,
+                              "This execute signature is for exgest operations only");
+                return impl::execute(input, output, width, height, alpha);
+            }
+
             // Texture ingest: TexObjT -> float registers
-            __device__ void execute(TexObjT input, processing_type* output, int width, int height) const {
+            NPPDX_DECL_FD void execute(TexObjT input, processing_type* output, int width, int height) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::ingest,
                               "TexObjT input is only valid for ingest operations");
+                static_assert(!has_coord_map, "A CoordMap ingest takes the region to read");
                 return impl::execute(input, output, width, height);
             }
 
             // Surface exgest: float registers -> SurfObjT
-            __device__ void execute(processing_type* input, SurfObjT output, int width, int height) const {
+            NPPDX_DECL_FD void execute(processing_type* input, SurfObjT output, int width, int height,
+                                       float alpha = default_alpha(packing_format_of_v<base_type>)) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::exgest,
                               "SurfObjT output is only valid for exgest operations");
-                return impl::execute(input, output, width, height);
+                return impl::execute(input, output, width, height, alpha);
             }
 
             // Multi-plane texture ingest (e.g. NV12): TexObjPlanes -> float registers
             template<int NumPlanes>
-            __device__ void execute(const TexObjPlanes<NumPlanes>& input, processing_type* output, int width,
-                                    int height) const {
+            NPPDX_DECL_FD void execute(const TexObjPlanes<NumPlanes>& input, processing_type* output, int width,
+                                       int height) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::ingest,
                               "TexObjPlanes input is only valid for ingest operations");
+                static_assert(!has_coord_map, "A CoordMap ingest takes the region to read");
                 return impl::execute(input, output, width, height);
+            }
+
+            // CoordMap texture ingest: texture -> float registers. width and height are the source's.
+            __device__ void execute(TexObjT input, processing_type* output, int width, int height,
+                                    const map_params& map) const {
+                static_assert(has_coord_map, "This execute signature is for CoordMap ingest operations only");
+                return impl::execute(input, output, width, height, map);
+            }
+
+            // CoordMap multi-plane texture ingest: TexObjPlanes -> float registers
+            template<int NumPlanes>
+            __device__ void execute(const TexObjPlanes<NumPlanes>& input, processing_type* output, int width,
+                                    int height, const map_params& map) const {
+                static_assert(has_coord_map, "This execute signature is for CoordMap ingest operations only");
+                return impl::execute(input, output, width, height, map);
             }
 
             // Multi-plane surface exgest (e.g. NV12): float registers -> SurfObjPlanes
             template<int NumPlanes>
-            __device__ void execute(processing_type* input, const SurfObjPlanes<NumPlanes>& output, int width,
-                                    int height) const {
+            NPPDX_DECL_FD void execute(processing_type* input, const SurfObjPlanes<NumPlanes>& output, int width,
+                                       int height, float alpha = default_alpha(packing_format_of_v<base_type>)) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::exgest,
                               "SurfObjPlanes output is only valid for exgest operations");
-                return impl::execute(input, output, width, height);
+                return impl::execute(input, output, width, height, alpha);
             }
 
             // ========================================================================
@@ -223,134 +321,268 @@ namespace nppdx {
 
             // Ingest with shared memory: global memory -> Channels
             template<typename InputType, typename ChannelSliceType, unsigned int NumChannels>
-            NPPDX_DECL_D void execute(const InputType*                                           input,
-                                      shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
-                                      int width, int height) const {
+            NPPDX_DECL_FD void execute(const InputType*                                                 input,
+                                       const shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
+                                       int width, int height) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::ingest,
                               "This execute signature is for ingest operations only");
+                static_assert(!has_coord_map, "A CoordMap ingest takes the region to read");
 
                 return impl::execute(input, output_channels, width, height);
             }
 
             // Ingest with shared memory: multi-plane global memory -> Channels
             template<typename InputType, int PlaneCount, typename ChannelSliceType, unsigned int NumChannels>
-            __device__ void execute(const ImageLayout<InputType, PlaneCount>&                  input,
-                                    shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
-                                    int width, int height) const {
+            NPPDX_DECL_FD void execute(const ImageLayout<InputType, PlaneCount>&                        input,
+                                       const shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
+                                       int width, int height) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::ingest,
                               "This execute signature is for ingest operations only");
+                static_assert(!has_coord_map, "A CoordMap ingest takes the region to read");
 
                 return impl::execute(input, output_channels, width, height);
             }
 
-            // Exgest with shared memory: Channels -> global memory
+            // CoordMap ingest with shared memory: global memory -> Channels. The halo reads the source around the
+            // region; positions outside the source replicate its edge.
+            template<typename InputType, typename ChannelSliceType, unsigned int NumChannels>
+            NPPDX_DECL_D void execute(const InputType*                                                 input,
+                                      const shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
+                                      int width, int height, const map_params& map) const {
+                static_assert(has_coord_map, "This execute signature is for CoordMap ingest operations only");
+                return impl::execute(input, output_channels, width, height, map);
+            }
+
+            // CoordMap ingest with shared memory: multi-plane global memory -> Channels
+            template<typename InputType, int PlaneCount, typename ChannelSliceType, unsigned int NumChannels>
+            __device__ void execute(const ImageLayout<InputType, PlaneCount>&                        input,
+                                    const shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
+                                    int width, int height, const map_params& map) const {
+                static_assert(has_coord_map, "This execute signature is for CoordMap ingest operations only");
+                return impl::execute(input, output_channels, width, height, map);
+            }
+
+            // Exgest with shared memory: Channels -> global memory. alpha, in the output format's sample range, is
+            // written to an alpha channel.
             template<typename OutputType, typename ChannelSliceType, unsigned int NumChannels>
-            NPPDX_DECL_D void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
-                                      OutputType* output, int width, int height) const {
+            NPPDX_DECL_FD void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
+                                       OutputType* output, int width, int height,
+                                       float alpha = default_alpha(packing_format_of_v<base_type>)) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::exgest,
                               "This execute signature is for exgest operations only");
 
-                return impl::execute(input_channels, output, width, height);
+                return impl::execute(input_channels, output, width, height, alpha);
             }
 
             // Exgest with shared memory: Channels -> multi-plane global memory
             template<typename OutputType, int PlaneCount, typename ChannelSliceType, unsigned int NumChannels>
-            __device__ void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
-                                    const ImageLayout<OutputType, PlaneCount>& output, int width, int height) const {
+            NPPDX_DECL_FD void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
+                                       const ImageLayout<OutputType, PlaneCount>& output, int width, int height,
+                                       float alpha = default_alpha(packing_format_of_v<base_type>)) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::exgest,
                               "This execute signature is for exgest operations only");
 
-                return impl::execute(input_channels, output, width, height);
+                return impl::execute(input_channels, output, width, height, alpha);
+            }
+
+            // ExgestResize with shared memory: Channels -> global memory, resized. width and height are the input
+            // image's; the output is out_width x out_height, of which only the pixels with source are written.
+            // alpha, as for an exgest, is written to an alpha channel.
+            template<typename OutputType, typename ChannelSliceType, unsigned int NumChannels>
+            NPPDX_DECL_D void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
+                                      OutputType* output, int width, int height, int out_width, int out_height,
+                                      float alpha = default_alpha(packing_format_of_v<base_type>)) const {
+                static_assert(is_exgest_resize, "This execute signature is for ExgestResize operations only");
+                return impl::execute(input_channels, output, width, height, out_width, out_height, alpha);
+            }
+
+            // ExgestResize with shared memory: Channels -> multi-plane global memory, resized
+            template<typename OutputType, int PlaneCount, typename ChannelSliceType, unsigned int NumChannels>
+            __device__ void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
+                                    const ImageLayout<OutputType, PlaneCount>& output, int width, int height,
+                                    int out_width, int out_height,
+                                    float alpha = default_alpha(packing_format_of_v<base_type>)) const {
+                static_assert(is_exgest_resize, "This execute signature is for ExgestResize operations only");
+                return impl::execute(input_channels, output, width, height, out_width, out_height, alpha);
+            }
+
+            // ExgestResize with its temp: Channels -> global memory, resized
+            template<typename OutputType, typename ChannelSliceType, unsigned int NumChannels, typename TempSliceType,
+                     unsigned int TempChannels>
+            NPPDX_DECL_D void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
+                                      const shared_memory::TileStorage<TempSliceType, TempChannels>&   temp_channels,
+                                      OutputType* output, int width, int height, int out_width, int out_height,
+                                      float alpha = default_alpha(packing_format_of_v<base_type>)) const {
+                static_assert(is_exgest_resize, "This execute signature is for ExgestResize operations only");
+                return impl::execute(input_channels, temp_channels, output, width, height, out_width, out_height,
+                                     alpha);
+            }
+
+            // ExgestResize with its temp: Channels -> multi-plane global memory, resized
+            template<typename OutputType, int PlaneCount, typename ChannelSliceType, unsigned int NumChannels,
+                     typename TempSliceType, unsigned int TempChannels>
+            __device__ void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
+                                    const shared_memory::TileStorage<TempSliceType, TempChannels>&   temp_channels,
+                                    const ImageLayout<OutputType, PlaneCount>& output, int width, int height,
+                                    int out_width, int out_height,
+                                    float alpha = default_alpha(packing_format_of_v<base_type>)) const {
+                static_assert(is_exgest_resize, "This execute signature is for ExgestResize operations only");
+                return impl::execute(input_channels, temp_channels, output, width, height, out_width, out_height,
+                                     alpha);
             }
 
             // Ingest with shared memory: texture -> Channels
             template<typename ChannelSliceType, unsigned int NumChannels>
-            __device__ void execute(TexObjT                                                    input,
-                                    shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
-                                    int width, int height) const {
+            NPPDX_DECL_FD void execute(TexObjT                                                          input,
+                                       const shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
+                                       int width, int height) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::ingest,
                               "TexObjT input is only valid for ingest operations");
+                static_assert(!has_coord_map, "A CoordMap ingest takes the region to read");
                 return impl::execute(input, output_channels, width, height);
             }
 
             // Ingest with shared memory: multi-plane texture -> Channels
             template<int NumPlanes, typename ChannelSliceType, unsigned int NumChannels>
-            __device__ void execute(const TexObjPlanes<NumPlanes>&                             input,
-                                    shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
-                                    int width, int height) const {
+            NPPDX_DECL_FD void execute(const TexObjPlanes<NumPlanes>&                                   input,
+                                       const shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
+                                       int width, int height) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::ingest,
                               "TexObjPlanes input is only valid for ingest operations");
+                static_assert(!has_coord_map, "A CoordMap ingest takes the region to read");
                 return impl::execute(input, output_channels, width, height);
+            }
+
+            // CoordMap texture ingest with shared memory: texture -> Channels
+            template<typename ChannelSliceType, unsigned int NumChannels>
+            __device__ void execute(TexObjT                                                          input,
+                                    const shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
+                                    int width, int height, const map_params& map) const {
+                static_assert(has_coord_map, "This execute signature is for CoordMap ingest operations only");
+                return impl::execute(input, output_channels, width, height, map);
+            }
+
+            // CoordMap multi-plane texture ingest with shared memory: TexObjPlanes -> Channels
+            template<int NumPlanes, typename ChannelSliceType, unsigned int NumChannels>
+            __device__ void execute(const TexObjPlanes<NumPlanes>&                                   input,
+                                    const shared_memory::TileStorage<ChannelSliceType, NumChannels>& output_channels,
+                                    int width, int height, const map_params& map) const {
+                static_assert(has_coord_map, "This execute signature is for CoordMap ingest operations only");
+                return impl::execute(input, output_channels, width, height, map);
             }
 
             // Exgest with shared memory: Channels -> surface
             template<typename ChannelSliceType, unsigned int NumChannels>
-            __device__ void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
-                                    SurfObjT output, int width, int height) const {
+            NPPDX_DECL_FD void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
+                                       SurfObjT output, int width, int height,
+                                       float alpha = default_alpha(packing_format_of_v<base_type>)) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::exgest,
                               "SurfObjT output is only valid for exgest operations");
-                return impl::execute(input_channels, output, width, height);
+                return impl::execute(input_channels, output, width, height, alpha);
             }
 
             // Exgest with shared memory: Channels -> multi-plane surface
             template<int NumPlanes, typename ChannelSliceType, unsigned int NumChannels>
-            __device__ void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
-                                    const SurfObjPlanes<NumPlanes>& output, int width, int height) const {
+            NPPDX_DECL_FD void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& input_channels,
+                                       const SurfObjPlanes<NumPlanes>& output, int width, int height,
+                                       float alpha = default_alpha(packing_format_of_v<base_type>)) const {
                 static_assert(has_input_output_operator,
                               "This execute method is only available for ingest/exgest operations");
                 static_assert(input_output_direction_of_v<base_type> == input_output_direction::exgest,
                               "SurfObjPlanes output is only valid for exgest operations");
-                return impl::execute(input_channels, output, width, height);
+                return impl::execute(input_channels, output, width, height, alpha);
             }
 
             // Function operation with shared memory (in-place)
             template<typename ChannelSliceType, unsigned int NumChannels>
-            NPPDX_DECL_D void execute(shared_memory::TileStorage<ChannelSliceType, NumChannels>& channels, int width,
-                                      int height) const {
+            NPPDX_DECL_FD void execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& channels,
+                                       int width, int height) const {
                 static_assert(has_function_operator, "This execute method is only available for function operations");
-
-                return impl::execute(channels, width, height);
+                static_assert(!has_pointwise_operator, "Pointwise requires a functor: execute(..., width, height, fn)");
+                if constexpr (!has_pointwise_operator) {
+                    return impl::execute(channels, width, height);
+                }
             }
 
             // Function operation with shared memory
             template<typename ChannelsSliceInputType, typename ChannelsSliceOutputType, unsigned int InputNumChannels,
                      unsigned int OutputNumChannels>
-            NPPDX_DECL_D void execute(
-                const shared_memory::TileStorage<ChannelsSliceInputType, InputNumChannels>& input_channels,
-                shared_memory::TileStorage<ChannelsSliceOutputType, OutputNumChannels>& output_channels, int width,
-                int height) const {
+            NPPDX_DECL_FD void execute(
+                const shared_memory::TileStorage<ChannelsSliceInputType, InputNumChannels>&   input_channels,
+                const shared_memory::TileStorage<ChannelsSliceOutputType, OutputNumChannels>& output_channels,
+                int width, int height) const {
                 static_assert(has_function_operator, "This execute method is only available for function operations");
-
-                return impl::execute(input_channels, output_channels, width, height);
+                static_assert(!has_pointwise_operator, "Pointwise requires a functor: execute(..., width, height, fn)");
+                if constexpr (!has_pointwise_operator) {
+                    return impl::execute(input_channels, output_channels, width, height);
+                }
             }
 
             // Function operation with shared memory and intermediate buffer
             template<typename ChannelsSliceInputType, typename ChannelsSliceIntermediateType,
                      typename ChannelsSliceOutputType, unsigned int InputNumChannels,
                      unsigned int IntermediateNumChannels, unsigned int OutputNumChannels>
-            NPPDX_DECL_D void execute(
+            NPPDX_DECL_FD void execute(
                 const shared_memory::TileStorage<ChannelsSliceInputType, InputNumChannels>& input_channels,
-                shared_memory::TileStorage<ChannelsSliceIntermediateType, IntermediateNumChannels>&
-                                                                                        intermediate_channels,
-                shared_memory::TileStorage<ChannelsSliceOutputType, OutputNumChannels>& output_channels, int width,
-                int height) const {
+                const shared_memory::TileStorage<ChannelsSliceIntermediateType, IntermediateNumChannels>&
+                                                                                              intermediate_channels,
+                const shared_memory::TileStorage<ChannelsSliceOutputType, OutputNumChannels>& output_channels,
+                int width, int height) const {
                 static_assert(has_function_operator, "This execute method is only available for function operations");
 
                 return impl::execute(input_channels, intermediate_channels, output_channels, width, height);
+            }
+
+            // Pointwise operation with shared memory (in-place)
+            template<typename ChannelSliceType, unsigned int NumChannels, typename Functor>
+            NPPDX_DECL_FD auto execute(const shared_memory::TileStorage<ChannelSliceType, NumChannels>& channels,
+                                       int width, int height, const Functor& fn) const
+                -> NPPDX_STD::enable_if_t<has_pointwise_operator && !NPPDX_STD::is_void<Functor>::value, void> {
+                constexpr bool has_expected_tile_type =
+                    NPPDX_STD::is_same_v<shared_memory::TileStorage<ChannelSliceType, NumChannels>,
+                                         typename impl::OpHelper::TileStorageType>;
+                static_assert(has_expected_tile_type, "Pointwise tile type must match the execution's input storage");
+                if constexpr (has_expected_tile_type) {
+                    return impl::execute(channels, width, height, fn);
+                }
+            }
+
+            // Pointwise operation with shared memory and distinct input/output tiles
+            template<typename InputChannelSliceType, typename OutputChannelSliceType, unsigned int InputNumChannels,
+                     unsigned int OutputNumChannels, typename Functor>
+            NPPDX_DECL_FD auto execute(
+                const shared_memory::TileStorage<InputChannelSliceType, InputNumChannels>&   input_channels,
+                const shared_memory::TileStorage<OutputChannelSliceType, OutputNumChannels>& output_channels, int width,
+                int height, const Functor& fn) const
+                -> NPPDX_STD::enable_if_t<has_pointwise_operator && !NPPDX_STD::is_void<Functor>::value, void> {
+                using expected_tile_type = typename impl::OpHelper::TileStorageType;
+                constexpr bool has_expected_input_type =
+                    NPPDX_STD::is_same_v<shared_memory::TileStorage<InputChannelSliceType, InputNumChannels>,
+                                         expected_tile_type>;
+                constexpr bool has_expected_output_type =
+                    NPPDX_STD::is_same_v<shared_memory::TileStorage<OutputChannelSliceType, OutputNumChannels>,
+                                         expected_tile_type>;
+                static_assert(has_expected_input_type,
+                              "Pointwise input tile type must match the execution's input storage");
+                static_assert(has_expected_output_type,
+                              "Pointwise output tile type must match the execution's input storage");
+                if constexpr (has_expected_input_type && has_expected_output_type) {
+                    return impl::execute(input_channels, output_channels, width, height, fn);
+                }
             }
         };
 
