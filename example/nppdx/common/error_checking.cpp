@@ -22,6 +22,7 @@
 #include <numeric>
 #include <cassert>
 #include <random>
+#include <limits>
 
 namespace common {
 
@@ -58,16 +59,17 @@ namespace common {
     // @pre: Sequences are of the same length
     template<typename ResultType, typename ReferenceType>
     auto check_batch_error(const ResultType* data, const ReferenceType* reference, const size_t length, bool print,
-                           bool verbose) {
+                           bool verbose, bool include_infinite_relative_error = true) {
         using std::abs;
         using std::sqrt;
 
         double eps = 1e-200;
 
-        double tot_error_sq    = 0;
-        double tot_norm_sq     = 0;
-        double tot_ind_rel_err = 0;
-        double max_ind_rel_err = 0;
+        double tot_error_sq     = 0;
+        double tot_norm_sq      = 0;
+        double tot_ind_rel_err  = 0;
+        double max_ind_rel_err  = 0;
+        size_t counted_elements = 0;
 
         // Use double for error computation
         using error_type = double;
@@ -80,15 +82,30 @@ namespace common {
             double val = static_cast<double>(data[i]);
             double ref = static_cast<double>(reference[i]);
 
-            double aref      = std::abs(ref);
-            double diff      = std::abs(ref - val);
-            double rel_error = diff / (aref + eps);
+            double aref = std::abs(ref);
+            double diff = std::abs(ref - val);
 
-            // Individual relative error
-            tot_ind_rel_err += rel_error;
+            // Reference is non-zero: relative error is well-defined.
+            // Reference and result are both zero: exact agreement, zero relative error.
+            // Reference is zero and result is not: relative error is infinite.
+            double rel_error;
+            bool   count_element = true;
+            if (aref > eps) {
+                rel_error = diff / aref;
+            } else if (diff <= eps) {
+                rel_error = 0.0;
+            } else if (include_infinite_relative_error) {
+                rel_error = std::numeric_limits<double>::infinity();
+            } else {
+                rel_error     = 0.0;
+                count_element = false;
+            }
 
-            // Maximum relative error
-            max_ind_rel_err = std::max(max_ind_rel_err, rel_error);
+            if (count_element) {
+                tot_ind_rel_err += rel_error;
+                max_ind_rel_err  = std::max(max_ind_rel_err, rel_error);
+                ++counted_elements;
+            }
 
             // Total relative error
             tot_error_sq += diff * diff;
@@ -102,7 +119,7 @@ namespace common {
         }
 
         if (print) {
-            double ave_rel_err = tot_ind_rel_err / double(length);
+            double ave_rel_err = counted_elements > 0 ? tot_ind_rel_err / double(counted_elements) : 0.0;
             TempFormatStream temp_cout(std::cout);
             temp_cout.get() << std::scientific << std::setprecision(5)
                       << "Single batch vector reference norm: " << sqrt(tot_norm_sq) << '\n'
@@ -117,7 +134,8 @@ namespace common {
     template<typename ResultType, typename ReferenceType>
     ErrorStats check_error_detailed(const ResultType* data, const ReferenceType* reference, std::size_t total_length,
                                     int abs_error_threshold, int max_abs_error_limit, double avg_abs_error_limit,
-                                    const int total_batches, const int correctness_batches, bool print, bool verbose) {
+                                    const int total_batches, const int correctness_batches, bool print, bool verbose,
+                                    bool include_infinite_relative_error) {
         using std::abs;
         using std::sqrt;
 
@@ -150,7 +168,8 @@ namespace common {
 
             // Compute both relative and absolute errors
             auto [batch_error_sq, batch_norm_sq] =
-                check_batch_error(data + offset, reference + offset, length, print, verbose);
+                check_batch_error(data + offset, reference + offset, length, print, verbose,
+                                  include_infinite_relative_error);
             tot_error_sq += batch_error_sq;
             tot_norm_sq += batch_norm_sq;
 
@@ -177,7 +196,8 @@ namespace common {
     // Legacy function for backward compatibility
     template<typename ResultType, typename ReferenceType>
     double check_error(const ResultType* data, const ReferenceType* reference, std::size_t total_length,
-                       const int total_batches, const int correctness_batches, bool print, bool verbose) {
+                       const int total_batches, const int correctness_batches, bool print, bool verbose,
+                       bool include_infinite_relative_error) {
         double eps = 1e-200;
 
         assert(total_batches >= correctness_batches);
@@ -200,7 +220,8 @@ namespace common {
         for (const auto batch_idx : batch_indices) {
             const auto offset = batch_idx * length;
             auto [batch_error_sq, batch_norm_sq] =
-                check_batch_error(data + offset, reference + offset, length, print, verbose);
+                check_batch_error(data + offset, reference + offset, length, print, verbose,
+                                  include_infinite_relative_error);
             tot_error_sq += batch_error_sq;
             tot_norm_sq += batch_norm_sq;
         }
@@ -213,13 +234,13 @@ namespace common {
 #define NPPDX_DETAIL_CHECK_ERROR(type1, type2)                                                                    \
     template double check_error<type1, type2>(const type1* data, const type2* ref, const std::size_t length,      \
                                               const int total_batches, const int correctness_batches, bool print, \
-                                              bool verbose);
+                                              bool verbose, bool include_infinite_relative_error);
 
 #define NPPDX_DETAIL_CHECK_ERROR_DETAILED(type1, type2)                                                              \
     template ErrorStats check_error_detailed<type1, type2>(                                                          \
         const type1* data, const type2* ref, const std::size_t length, int abs_error_threshold,                      \
         int max_abs_error_limit, double avg_abs_error_limit, const int total_batches, const int correctness_batches, \
-        bool print, bool verbose);
+        bool print, bool verbose, bool include_infinite_relative_error);
 
     NPPDX_DETAIL_CHECK_ERROR(float, float)
     NPPDX_DETAIL_CHECK_ERROR(float, double)

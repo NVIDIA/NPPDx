@@ -28,7 +28,6 @@
 #include "nppdx/operators/tile_size.hpp"
 
 namespace nppdx::detail {
-
     struct operation_config {
         cell_config  cell_cfg;
         unsigned int block_threads;
@@ -42,8 +41,22 @@ namespace nppdx::detail {
     template<typename TagType>
     NPPDX_DECL_NCHD operation_config get_recommended_op_config(const ExecOperator<TagType>& exec_op) {
         using TagEnumType = typename TagType::type;
-        if constexpr (NPPDX_STD::is_same_v<TagEnumType, input_output_direction>) {
-            const packing_format format = exec_op.op_data;
+        if constexpr (NPPDX_STD::is_same_v<TagType,
+                                           input_output_direction_tag<input_output_direction::exgest_resize>>) {
+            // One thread per output cell.
+            const ExgestResizeData& val      = exec_op.op_data;
+            const cell_config       cell_cfg = get_cell_config(exec_op.sm, val);
+            return make_op_config(cell_cfg, backend::resize::compute_resize_output_nominal_tile(
+                                                exec_op.layout.nominal_size, cell_cfg.size,
+                                                val.resize.input_samples, val.resize.output_samples));
+        } else if constexpr (NPPDX_STD::is_same_v<TagEnumType, input_output_direction>) {
+            const packing_format format = [&]() {
+                if constexpr (NPPDX_STD::is_same_v<TagType, input_output_direction_tag<input_output_direction::ingest>>) {
+                    return exec_op.op_data.format;
+                } else {
+                    return exec_op.op_data;
+                }
+            }();
             return make_op_config(get_cell_config(exec_op.sm, format), exec_op.layout.nominal_size);
         } else {
             const layout_props& layout = exec_op.layout;
@@ -73,5 +86,6 @@ namespace nppdx::detail {
     }
 
 } // namespace nppdx::detail
+
 
 #endif // NPPDX_DETAIL_DATABASE_OPERATION_DATABASE_HPP

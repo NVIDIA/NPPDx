@@ -31,7 +31,7 @@ using namespace nppdx;
 template<typename IngestOp, typename ExgestOp>
 __global__ void image_processing_kernel_with_channels(const uint8_t* global_input, uint8_t* global_output, int width,
                                                       int height) {
-    extern __shared__ unsigned char smem[];
+    extern __shared__ __align__(16) unsigned char smem[];
 
     using TileStorageType       = nppdx::input_storage_of_t<IngestOp>;
     using ExgestTileStorageType = nppdx::input_storage_of_t<ExgestOp>;

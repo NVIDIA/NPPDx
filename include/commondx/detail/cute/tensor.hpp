@@ -33,10 +33,10 @@
 #pragma clang diagnostic ignored "-Wexpansion-to-defined"
 #endif
 
-// Include to get all necessary configuration defines for CuTe + CUTLASS 
+// Include to get all necessary configuration defines for CuTe + CUTLASS
 #include <cute/arch/config.hpp>
 // Modify PTX instruction support scope
-#if defined (CUTLASS_ARCH_MMA_SM100_ENABLED) || defined (CUTLASS_ARCH_MMA_SM103_ENABLED)
+#if defined (CUTLASS_ARCH_MMA_SM100_ENABLED) || defined (CUTLASS_ARCH_MMA_SM103_ENABLED) || defined (CUTLASS_ARCH_MMA_SM107_ENABLED)
 # define CUTE_ARCH_FFMA2_SM100_ENABLED
 # define CUTE_ARCH_FLOAT2_MATH_ENABLED
 #endif
@@ -44,6 +44,7 @@
 // Define to enable TMA and STSM for non-arch-specific Hopper / Blackwell
 #if (defined(CUTLASS_ARCH_MMA_SM100_ENABLED) || defined(CUTLASS_ARCH_MMA_SM101_ENABLED) ||\
      defined(CUTLASS_ARCH_MMA_SM110_ENABLED) || defined(CUTLASS_ARCH_MMA_SM103_ENABLED) ||\
+     defined(CUTLASS_ARCH_MMA_SM107_ENABLED) || \
      defined(CUTLASS_ARCH_MMA_SM120_ENABLED) || defined(CUTLASS_ARCH_MMA_SM121_ENABLED))
 #  define CUTE_ARCH_TMA_SM90_ENABLED
 #  define CUTE_ARCH_STSM_SM90_ENABLED

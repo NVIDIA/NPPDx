@@ -23,6 +23,7 @@
 #include "nppdx/detail/backend/constants.hpp"
 #include "nppdx/detail/backend/formats_impl/format_backend.hpp"
 #include "nppdx/detail/backend/formats_impl/clamp_utils.hpp"
+#include "nppdx/detail/backend/formats_impl/float_samples.hpp"
 
 namespace nppdx {
     namespace detail {
@@ -77,7 +78,7 @@ namespace nppdx {
 
             };
 
-            template<typename T, typename CellDataType, uint32_t InputMask = 0xFFFFFFFFu>
+            template<typename T, bit_depth R, typename CellDataType, uint32_t InputMask = 0xFFFFFFFFu>
             struct PlanarLoader {
 
                 using Base                                = PlanarBase<T, CellDataType>;
@@ -86,7 +87,11 @@ namespace nppdx {
                 static constexpr unsigned int cell_height = CellDataType::config_type::CellSize::Y;
 
                 __forceinline__ __device__ static float to_float(T value) {
-                    return static_cast<float>(value & InputMask);
+                    if constexpr (R == bit_depth::normalized) {
+                        return decode_float_sample<T>(value);
+                    } else {
+                        return static_cast<float>(value & InputMask);
+                    }
                 }
 
                 __forceinline__ __device__ static void load(const uint8_t** src, const size_t* stride,
@@ -187,7 +192,11 @@ namespace nppdx {
                 static constexpr unsigned int cell_height = CellDataType::config_type::CellSize::Y;
 
                 __forceinline__ __device__ static T to_sample(float value, const bool clip) {
-                    return static_cast<T>(static_cast<T>(clip ? fclampf<R>(value) : value) & OutputMask);
+                    if constexpr (R == bit_depth::normalized) {
+                        return encode_float_sample<T>(clip ? fclampf<R>(value) : value);
+                    } else {
+                        return static_cast<T>(static_cast<T>(clip ? fclampf<R>(value) : value) & OutputMask);
+                    }
                 }
 
                 __forceinline__ __device__ static void save(uint8_t** dst, const size_t* stride, const bool clip,
@@ -275,104 +284,76 @@ namespace nppdx {
                 };
             };
 
-            // planar formats
-
-            template<>
-            struct format_backend<packing_format::bgrp> {
+            // Three full-resolution planes. Pch0/Pch1/Pch2 give the plane that feeds cell channel 0/1/2, so the
+            // cell keeps the pipeline's channel order (R, G, B or Y, U, V). Mask keeps the valid sample bits.
+            template<typename T, bit_depth R, uint32_t Mask, int Pch0, int Pch1, int Pch2>
+            struct planar_format_backend {
                 static constexpr bool is_implemented = true;
 
-                // Planar BGR, 8-bit: plane order in memory is B, G, R. The internal cell follows the RGB
-                // convention (channel 0 = R, 1 = G, 2 = B), so we reorder the planes into {R, G, B}.
                 template<typename CellDataType>
                 __forceinline__ __device__ static void safe_load(const uint8_t** src, const size_t* stride,
                                                                  CellDataType& cell, int32_t nCellX, int32_t nCellY,
                                                                  int32_t imageWidth, int32_t imageHeight) {
-                    const uint8_t* planes[3]  = {src[2], src[1], src[0]};
-                    const size_t   strides[3] = {stride[2], stride[1], stride[0]};
-                    PlanarLoader<uint8_t, CellDataType>::load(planes, strides, cell, nCellX, nCellY, imageWidth,
-                                                              imageHeight);
+                    const uint8_t* planes[3]  = {src[Pch0], src[Pch1], src[Pch2]};
+                    const size_t   strides[3] = {stride[Pch0], stride[Pch1], stride[Pch2]};
+                    PlanarLoader<T, R, CellDataType, Mask>::load(planes, strides, cell, nCellX, nCellY, imageWidth,
+                                                                 imageHeight);
                 }
 
                 template<typename CellDataType>
                 __forceinline__ __device__ static void safe_save(uint8_t** dst, const size_t* stride, bool clip,
-                                                                 float alpha, const CellDataType& cell, int32_t nCellX,
-                                                                 const int32_t nCellY, const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    uint8_t*     planes[3]  = {dst[2], dst[1], dst[0]};
-                    const size_t strides[3] = {stride[2], stride[1], stride[0]};
-                    PlanarSaver<uint8_t, bit_depth::bpp_8u, CellDataType>::save(planes, strides, clip, cell, nCellX,
-                                                                               nCellY, imageWidth, imageHeight);
+                                                                 float /*alpha*/, const CellDataType& cell,
+                                                                 int32_t nCellX, int32_t nCellY, uint32_t imageWidth,
+                                                                 uint32_t imageHeight) {
+                    uint8_t*     planes[3]  = {dst[Pch0], dst[Pch1], dst[Pch2]};
+                    const size_t strides[3] = {stride[Pch0], stride[Pch1], stride[Pch2]};
+                    PlanarSaver<T, R, CellDataType, Mask>::save(planes, strides, clip, cell, nCellX, nCellY, imageWidth,
+                                                                imageHeight);
                 }
             };
 
             template<>
-            struct format_backend<packing_format::rgbp> {
-                static constexpr bool is_implemented = true;
+            struct format_backend<packing_format::rgbp>:
+                planar_format_backend<uint8_t, bit_depth::bpp_8u, 0xFFu, 0, 1, 2> {
+            };
 
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_load(const uint8_t** src, const size_t* stride,
-                                                                 CellDataType& cell, int32_t nCellX, int32_t nCellY,
-                                                                 int32_t imageWidth, int32_t imageHeight) {
-                    PlanarLoader<uint8_t, CellDataType>::load(src, stride, cell, nCellX, nCellY, imageWidth,
-                                                              imageHeight);
-                }
-
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_save(uint8_t** dst, const size_t* stride, bool clip,
-                                                                 float alpha, const CellDataType& cell, int32_t nCellX,
-                                                                 const int32_t nCellY, const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    PlanarSaver<uint8_t, bit_depth::bpp_8u, CellDataType>::save(dst, stride, clip, cell, nCellX,
-                                                                               nCellY, imageWidth, imageHeight);
-                }
+            // Planes are stored B, G, R.
+            template<>
+            struct format_backend<packing_format::bgrp>:
+                planar_format_backend<uint8_t, bit_depth::bpp_8u, 0xFFu, 2, 1, 0> {
             };
 
             template<>
-            struct format_backend<packing_format::yuv444p> {
-                static constexpr bool is_implemented = true;
+            struct format_backend<packing_format::yuv444p>:
+                planar_format_backend<uint8_t, bit_depth::bpp_8u, 0xFFu, 0, 1, 2> {
+            };
 
-                // Fully planar YUV 4:4:4, 8-bit: planes Y, U, V map directly to cell channels 0, 1, 2.
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_load(const uint8_t** src, const size_t* stride,
-                                                                 CellDataType& cell, int32_t nCellX, int32_t nCellY,
-                                                                 int32_t imageWidth, int32_t imageHeight) {
-                    PlanarLoader<uint8_t, CellDataType>::load(src, stride, cell, nCellX, nCellY, imageWidth,
-                                                              imageHeight);
-                }
-
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_save(uint8_t** dst, const size_t* stride, bool clip,
-                                                                 float alpha, const CellDataType& cell, int32_t nCellX,
-                                                                 const int32_t nCellY, const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    PlanarSaver<uint8_t, bit_depth::bpp_8u, CellDataType>::save(dst, stride, clip, cell, nCellX, nCellY,
-                                                                               imageWidth, imageHeight);
-                }
+            // 10-bit samples in the low bits of uint16_t (FFmpeg yuv444p10le).
+            template<>
+            struct format_backend<packing_format::yuv444p10>:
+                planar_format_backend<uint16_t, bit_depth::bpp_10u, 0x3FFu, 0, 1, 2> {
             };
 
             template<>
-            struct format_backend<packing_format::yuv444p10> {
-                static constexpr bool is_implemented = true;
+            struct format_backend<packing_format::rgbpf16>:
+                planar_format_backend<uint16_t, bit_depth::normalized, 0xFFFFu, 0, 1, 2> {
+            };
 
-                // Fully planar YUV 4:4:4, 10-bit data stored in the LSBs of uint16_t (bits [9:0]),
-                // matching FFmpeg's yuv444p10le. Planes Y, U, V map directly to cell channels;
-                // InputMask / OutputMask = 0x3FF keep the cell in canonical 10-bit values [0, 1023].
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_load(const uint8_t** src, const size_t* stride,
-                                                                 CellDataType& cell, int32_t nCellX, int32_t nCellY,
-                                                                 int32_t imageWidth, int32_t imageHeight) {
-                    PlanarLoader<uint16_t, CellDataType, /*InputMask=*/0x3FF>::load(src, stride, cell, nCellX, nCellY,
-                                                                                   imageWidth, imageHeight);
-                }
+            // Planes are stored B, G, R.
+            template<>
+            struct format_backend<packing_format::bgrpf16>:
+                planar_format_backend<uint16_t, bit_depth::normalized, 0xFFFFu, 2, 1, 0> {
+            };
 
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_save(uint8_t** dst, const size_t* stride, bool clip,
-                                                                 float alpha, const CellDataType& cell, int32_t nCellX,
-                                                                 const int32_t nCellY, const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    PlanarSaver<uint16_t, bit_depth::bpp_10u, CellDataType, /*OutputMask=*/0x3FF>::save(
-                        dst, stride, clip, cell, nCellX, nCellY, imageWidth, imageHeight);
-                }
+            template<>
+            struct format_backend<packing_format::rgbpf32>:
+                planar_format_backend<float, bit_depth::normalized, 0xFFFFFFFFu, 0, 1, 2> {
+            };
+
+            // Planes are stored B, G, R.
+            template<>
+            struct format_backend<packing_format::bgrpf32>:
+                planar_format_backend<float, bit_depth::normalized, 0xFFFFFFFFu, 2, 1, 0> {
             };
 
         } // namespace backend

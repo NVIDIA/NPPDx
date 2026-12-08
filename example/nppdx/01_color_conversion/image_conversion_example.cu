@@ -73,13 +73,6 @@ int image_conversion_example() {
                                nppdx::OutputFormat<nppdx::packing_format::rgb24>() + nppdx::TileSize<48, 48>() +
                                nppdx::SM<Arch>() + nppdx::Block());
 
-    static_assert(nppdx::is_supported_v<RGBIngest, Arch>);
-    static_assert(nppdx::is_supported_v<YUVIngest, Arch>);
-    static_assert(nppdx::is_supported_v<RGBToYUVConvert, Arch>);
-    static_assert(nppdx::is_supported_v<YUVToRGBConvert, Arch>);
-    static_assert(nppdx::is_supported_v<YUVExgest, Arch>);
-    static_assert(nppdx::is_supported_v<RGBExgest, Arch>);
-
     std::cout << "Tile: " << RGBIngest::tile_size_x << "x" << RGBIngest::tile_size_y << "\n" << std::endl;
 
     std::vector<uint8_t> h_rgb_input = common::generate_rgb_test_image(width, height);

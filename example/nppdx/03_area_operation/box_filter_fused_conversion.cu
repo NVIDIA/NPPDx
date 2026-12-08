@@ -38,11 +38,11 @@
 // NPPDx Fused Kernel: Ingest -> Box Blur -> Color Convert -> Exgest
 // =============================================================================
 
-template<typename Ingest, typename BoxBlur, typename ColorConvert, typename Exgest, typename InputTileStorageType,
+template<typename Ingest, typename BoxBlur, typename ColorOp, typename Exgest, typename InputTileStorageType,
          typename BlurredTileStorageType>
 __global__ void fused_blur_convert_kernel(const uint8_t* input, uint8_t* output, const unsigned int width,
                                           const unsigned int height) {
-    extern __shared__ unsigned char smem[];
+    extern __shared__ __align__(16) unsigned char smem[];
 
     auto tile_storage =
         nppdx::shared_memory::slice_into_tile_storage<InputTileStorageType, BlurredTileStorageType>(smem);
@@ -56,7 +56,7 @@ __global__ void fused_blur_convert_kernel(const uint8_t* input, uint8_t* output,
     BoxBlur().execute(input_channels, blurred_channels, width, height);
 
     // Step 3: Color convert RGB -> YUV (in-place on blurred_channels)
-    ColorConvert().execute(blurred_channels, width, height);
+    ColorOp().execute(blurred_channels, width, height);
 
     // Step 4: Exgest to YUV422P
     Exgest().execute(blurred_channels, output, width, height);
@@ -66,7 +66,7 @@ __global__ void fused_blur_convert_kernel(const uint8_t* input, uint8_t* output,
 // NPPDx Fused Execution
 // =============================================================================
 
-template<int Arch, unsigned int NumChannels, unsigned int KernelW, unsigned int KernelH>
+template<int Arch, bool UseRemap, unsigned int NumChannels, unsigned int KernelW, unsigned int KernelH>
 common::nppdx_results<uint8_t> run_nppdx_fused(uint8_t* d_input, uint8_t* d_output, const unsigned int width,
                                                const unsigned int height, const size_t yuv_size,
                                                unsigned int warm_up_runs, unsigned int runs) {
@@ -94,17 +94,22 @@ common::nppdx_results<uint8_t> run_nppdx_fused(uint8_t* d_input, uint8_t* d_outp
                                                       nppdx::bit_depth::bpp_8u, nppdx::bit_depth::bpp_8u>() +
                                   nppdx::MemoryHalo<UniHalo, UniHalo>() + nppdx::EmptyCumulativeHalo() +
                                   nppdx::TileSize<tile_x, tile_y>() + nppdx::SM<Arch>() + nppdx::Block());
+    using ColorRemap = decltype(nppdx::Function<nppdx::function::color_remap>() +
+                                nppdx::ColorRemap<
+                                    nppdx::PixelSpec<nppdx::color_space::rgb, nppdx::bit_depth::bpp_8u,
+                                                     nppdx::color_range::full>,
+                                    nppdx::PixelSpec<nppdx::color_space::yuv_bt601, nppdx::bit_depth::bpp_8u,
+                                                     nppdx::color_range::full>>() +
+                                nppdx::MemoryHalo<UniHalo, UniHalo>() + nppdx::EmptyCumulativeHalo() +
+                                nppdx::TileSize<tile_x, tile_y>() + nppdx::SM<Arch>() + nppdx::Block());
+
+    using ColorOp = std::conditional_t<UseRemap, ColorRemap, ColorConvert>;
 
     // Exgest to YUV422P planar format
     using Exgest = decltype(nppdx::InputOutput<nppdx::input_output_direction::exgest>() +
                             nppdx::OutputFormat<nppdx::packing_format::yuv422p>() + nppdx::TileSize<tile_x, tile_y>() +
                             nppdx::MemoryHalo<UniHalo, UniHalo>() + nppdx::EmptyCumulativeHalo() + nppdx::SM<Arch>() +
                             nppdx::Block());
-
-    static_assert(nppdx::is_supported_v<Ingest, Arch>, "Ingest not supported");
-    static_assert(nppdx::is_supported_v<BoxBlur, Arch>, "BoxBlur not supported");
-    static_assert(nppdx::is_supported_v<ColorConvert, Arch>, "ColorConvert not supported");
-    static_assert(nppdx::is_supported_v<Exgest, Arch>, "Exgest not supported");
 
     using InputTileStorageType   = nppdx::input_storage_of_t<Ingest>;
     using BlurredTileStorageType = nppdx::output_storage_of_t<BoxBlur>;
@@ -127,10 +132,10 @@ common::nppdx_results<uint8_t> run_nppdx_fused(uint8_t* d_input, uint8_t* d_outp
               << std::endl;
 
     auto kernel_ptr =
-        fused_blur_convert_kernel<Ingest, BoxBlur, ColorConvert, Exgest, InputTileStorageType, BlurredTileStorageType>;
+        fused_blur_convert_kernel<Ingest, BoxBlur, ColorOp, Exgest, InputTileStorageType, BlurredTileStorageType>;
     CUDA_CHECK_AND_EXIT(cudaFuncSetAttribute(kernel_ptr, cudaFuncAttributeMaxDynamicSharedMemorySize, smem_size));
 
-    std::cout << "\nRunning NPPDx fused (blur + convert)..." << std::endl;
+    std::cout << "\nRunning NPPDx fused (blur + color_" << (UseRemap ? "remap" : "convert") << ")..." << std::endl;
 
     auto nppdx_execution = [&](cudaStream_t stream) {
         kernel_ptr<<<grid_dim, block_dim, smem_size, stream>>>(d_input, d_output, width, height);
@@ -244,7 +249,7 @@ common::nppdx_results<uint8_t> run_npp_two_step(uint8_t* d_input, const unsigned
 // Main Example Function
 // =============================================================================
 
-template<int Arch>
+template<int Arch, bool UseRemap>
 int box_filter_fused_conversion_example() {
     std::cout << "=== NPPDx Fused Box Blur + RGB to YUV422P Example (SM" << Arch << ") ===" << std::endl;
 
@@ -277,7 +282,7 @@ int box_filter_fused_conversion_example() {
     CUDA_CHECK_AND_EXIT(cudaMemcpy(d_input.d_buf, h_input.data(), rgb_size, cudaMemcpyHostToDevice));
 
     // Run NPPDx fused pipeline
-    auto nppdx_result = run_nppdx_fused<Arch, channels, KernelW, KernelH>(d_input.d_buf, d_output.d_buf, width, height,
+    auto nppdx_result = run_nppdx_fused<Arch, UseRemap, channels, KernelW, KernelH>(d_input.d_buf, d_output.d_buf, width, height,
                                                                           yuv_size, warm_up_runs, runs);
 
     // Run NPP two-step pipeline
@@ -338,7 +343,11 @@ int box_filter_fused_conversion_example() {
 
 template<int Arch>
 struct box_filter_fused_conversion_functor {
-    int operator()() const { return box_filter_fused_conversion_example<Arch>(); }
+    int operator()() const {
+        const int status1 = box_filter_fused_conversion_example<Arch, false>();
+        const int status2 = box_filter_fused_conversion_example<Arch, true>();
+        return status1 + status2;
+    }
 };
 
 int main() {

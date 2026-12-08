@@ -35,8 +35,8 @@ namespace nppdx {
                 // no clipping is performed during this operation, but rather is saved for exgest
                 template<typename Weights, typename TileStorageType, unsigned int NumChannels,
                          typename ProcessingType = float>
-                __device__ void compute_3x3_sharpen(const TileStorageType& channels, int center_smem_x, int center_smem_y,
-                                                   ProcessingType* result) {
+                NPPDX_DECL_FD void compute_3x3_sharpen(const TileStorageType& channels, int center_smem_x,
+                                                       int center_smem_y, ProcessingType* result) {
                     const int cx = center_smem_x - 1;
                     const int cy = center_smem_y - 1; //-1 because we're using the center pixel as the center of the 3x3 kernel
                     constexpr ProcessingType cw = static_cast<ProcessingType>(Weights::corner_w);
@@ -66,8 +66,8 @@ namespace nppdx {
                 // completely unrolls the per-pixel version
                 template<typename Weights, unsigned int CellW, unsigned int CellH, typename TileStorageType,
                          unsigned int NumChannels, typename CellType, typename ProcessingType = float>
-                __device__ void compute_3x3_sharpen_cell(const TileStorageType& input_tile, int cell_smem_x,
-                                                        int cell_smem_y, CellType& output_cell) {
+                NPPDX_DECL_FD void compute_3x3_sharpen_cell(const TileStorageType& input_tile, int cell_smem_x,
+                                                            int cell_smem_y, CellType& output_cell) {
 #pragma unroll
                     //for each row
                     for (unsigned int cy = 0; cy < CellH; ++cy) {

@@ -35,7 +35,7 @@ namespace nppdx {
 #    define USE_FAST_PATH 1
 #endif
 
-            // YUV 4:2:2 packed format helpers (Y0 U0 Y1 V0 pattern)
+            // YUV 4:2:2 packed format helpers (Y0 U01 Y1 V01 pattern)
             // CHY0: position of first Y (usually 0)
             // CHY1: position of second Y (usually 2)
             // CHU: position of U (usually 1)
@@ -113,6 +113,7 @@ namespace nppdx {
             __forceinline__ __device__ void save_yuv_422_packed(uint8_t** dst, const size_t* stride, bool clip,
                                                                 float alpha, const CellDataType& cell, uint32_t nCellX,
                                                                 uint32_t nCellY) {
+                NPPDX_ASSERT_EXGEST_CELL(CellDataType);
                 (void)alpha; // unused for YUV_422 formats
 
                 const float* ch0 = cell.channel_ptr(0); // Y channel
@@ -183,185 +184,14 @@ namespace nppdx {
 
             } //save_yuv_422_packed
 
-            // <4,2,3> uint16_t Y210 specialization: 2x ushort4 per row (CHY0=0, CHY1=2, CHU=1, CHV=3), register-friendly.
-            // Note: OutputShift=0 here is a placeholder for the legacy 16-bit-aligned call path. The new y210 backend
-            // uses <uint16_t, bpp_10u, 0, 2, 1, 3, 6, cell_4x2_3ch_float> and falls through to the generic template.
-            template<>
-            __forceinline__ __device__ void save_yuv_422_packed<uint16_t, bit_depth::bpp_16u, 0, 2, 1, 3, 0,
-                                                                cell_4x2_3ch_float>(uint8_t** dst, const size_t* stride,
-                                                                                    bool clip, float alpha,
-                                                                                    const cell_4x2_3ch_float& cell,
-                                                                                    uint32_t nCellX, uint32_t nCellY) {
-                (void)alpha;
-                const float*           ch0         = cell.channel_ptr(0);
-                const float*           ch1         = cell.channel_ptr(1);
-                const float*           ch2         = cell.channel_ptr(2);
-                constexpr unsigned int cell_width  = 4;
-                constexpr unsigned int cell_height = 2;
-                constexpr size_t       rowBytes    = 2 * 4 * sizeof(uint16_t); // 2 pairs * 4 elements
-                uint8_t*               dstPlane    = dst[0];
-                const size_t           dstStride   = stride[0];
-                const size_t           dst0 = (size_t)dstPlane + nCellY * cell_height * dstStride + nCellX * rowBytes;
-
-                if (clip) {
-#pragma unroll
-                    for (unsigned int row = 0; row < cell_height; ++row) {
-                        uint8_t*     rowBase     = (uint8_t*)(dst0 + row * dstStride);
-                        const size_t dataOff     = row * cell_width;
-                        const bool   rowAligned8 = (reinterpret_cast<uintptr_t>(rowBase) & 7u) == 0u;
-                        if (!rowAligned8) {
-#pragma unroll
-                            for (unsigned int p = 0; p < 2; ++p) {
-                                const unsigned int pixOff = p * 2;
-                                uint16_t*          base   = (uint16_t*)(rowBase + p * 8);
-                                base[0] = (uint16_t)fclampf<bit_depth::bpp_16u>(ch0[dataOff + pixOff]);
-                                base[1] = (uint16_t)fclampf<bit_depth::bpp_16u>(
-                                    (ch1[dataOff + pixOff] + ch1[dataOff + pixOff + 1]) * 0.5f);
-                                base[2] = (uint16_t)fclampf<bit_depth::bpp_16u>(ch0[dataOff + pixOff + 1]);
-                                base[3] = (uint16_t)fclampf<bit_depth::bpp_16u>(
-                                    (ch2[dataOff + pixOff] + ch2[dataOff + pixOff + 1]) * 0.5f);
-                            }
-                        } else {
-                            ushort4 a, b;
-                            a.x = (uint16_t)fclampf<bit_depth::bpp_16u>(ch0[dataOff + 0]);
-                            a.y = (uint16_t)fclampf<bit_depth::bpp_16u>((ch1[dataOff + 0] + ch1[dataOff + 1]) * 0.5f);
-                            a.z = (uint16_t)fclampf<bit_depth::bpp_16u>(ch0[dataOff + 1]);
-                            a.w = (uint16_t)fclampf<bit_depth::bpp_16u>((ch2[dataOff + 0] + ch2[dataOff + 1]) * 0.5f);
-                            b.x = (uint16_t)fclampf<bit_depth::bpp_16u>(ch0[dataOff + 2]);
-                            b.y = (uint16_t)fclampf<bit_depth::bpp_16u>((ch1[dataOff + 2] + ch1[dataOff + 3]) * 0.5f);
-                            b.z = (uint16_t)fclampf<bit_depth::bpp_16u>(ch0[dataOff + 3]);
-                            b.w = (uint16_t)fclampf<bit_depth::bpp_16u>((ch2[dataOff + 2] + ch2[dataOff + 3]) * 0.5f);
-                            *(ushort4*)(rowBase)     = a;
-                            *(ushort4*)(rowBase + 8) = b;
-                        }
-                    }
-                } else {
-#pragma unroll
-                    for (unsigned int row = 0; row < cell_height; ++row) {
-                        uint8_t*     rowBase     = (uint8_t*)(dst0 + row * dstStride);
-                        const size_t dataOff     = row * cell_width;
-                        const bool   rowAligned8 = (reinterpret_cast<uintptr_t>(rowBase) & 7u) == 0u;
-                        if (!rowAligned8) {
-#pragma unroll
-                            for (unsigned int p = 0; p < 2; ++p) {
-                                const unsigned int pixOff = p * 2;
-                                uint16_t*          base   = (uint16_t*)(rowBase + p * 8);
-                                base[0]                   = (uint16_t)ch0[dataOff + pixOff];
-                                base[1] = (uint16_t)((ch1[dataOff + pixOff] + ch1[dataOff + pixOff + 1]) * 0.5f);
-                                base[2] = (uint16_t)ch0[dataOff + pixOff + 1];
-                                base[3] = (uint16_t)((ch2[dataOff + pixOff] + ch2[dataOff + pixOff + 1]) * 0.5f);
-                            }
-                        } else {
-                            ushort4 a, b;
-                            a.x                      = (uint16_t)ch0[dataOff + 0];
-                            a.y                      = (uint16_t)((ch1[dataOff + 0] + ch1[dataOff + 1]) * 0.5f);
-                            a.z                      = (uint16_t)ch0[dataOff + 1];
-                            a.w                      = (uint16_t)((ch2[dataOff + 0] + ch2[dataOff + 1]) * 0.5f);
-                            b.x                      = (uint16_t)ch0[dataOff + 2];
-                            b.y                      = (uint16_t)((ch1[dataOff + 2] + ch1[dataOff + 3]) * 0.5f);
-                            b.z                      = (uint16_t)ch0[dataOff + 3];
-                            b.w                      = (uint16_t)((ch2[dataOff + 2] + ch2[dataOff + 3]) * 0.5f);
-                            *(ushort4*)(rowBase)     = a;
-                            *(ushort4*)(rowBase + 8) = b;
-                        }
-                    }
-                }
-            }
-
-            // Helper: Load one row of YUV 4:2:2 packed data with edge clamping
-            // Handles left edge, right edge, and valid interior pixels
-            // Outputs cell_width pixels to ch0/ch1/ch2 starting at dataOffset
-            // InputShift: right-shifts each integer sample before float conversion (see load_yuv_422_packed).
-            template<typename T, int CHY0, int CHY1, int CHU, int CHV, int cell_width, int InputShift = 0>
-            __forceinline__ __device__ void load_yuv422_row(const uint8_t* rowData, float* ch0, float* ch1, float* ch2,
-                                                            int dataOffset, int32_t basePixelX, int32_t imageWidth) {
-
-
-                constexpr int32_t number_of_elements_per_pair = 4;
-#pragma pack(push, 1)
-                struct PixelPair {
-                    union {
-                        T                                                   ch[number_of_elements_per_pair];
-                        ForceAlign<number_of_elements_per_pair * sizeof(T)> _align;
-                    };
-                };
-#pragma pack(pop)
-
-                const PixelPair* rowPtr = (const PixelPair*)rowData;
-
-                // For odd widths, the last pair is incomplete (only Y+U stored, V is in next row's memory)
-                // lastCompletePairIdx = last pair with valid V data
-                const bool    isOddWidth          = (imageWidth & 1);
-                const int32_t lastCompletePairIdx = (imageWidth / 2) - 1; // Last pair with valid U and V
-                const int32_t lastPairIdx         = (imageWidth - 1) / 2; // May be incomplete for odd widths
-
-                // Get edge values for clamping - use last COMPLETE pair for V
-                const PixelPair leftEdge  = rowPtr[0];
-                const PixelPair rightEdge = rowPtr[lastCompletePairIdx];
-
-                // For odd widths, read Y and U of the last pixel from the incomplete pair
-                // V comes from the last complete pair (pair before the half-pair)
-                const T* lastPixelPtr = reinterpret_cast<const T*>(rowData) + lastPairIdx * number_of_elements_per_pair;
-                const float rightEdgeY = isOddWidth ? float(lastPixelPtr[CHY0] >> InputShift)
-                                                    : float(rightEdge.ch[CHY1] >> InputShift);
-                const float rightEdgeU = isOddWidth ? float(lastPixelPtr[CHU] >> InputShift)
-                                                    : float(rightEdge.ch[CHU] >> InputShift);
-                const float rightEdgeV = isOddWidth ? float(rightEdge.ch[CHV] >> InputShift)
-                                                    : float(rightEdge.ch[CHV] >> InputShift);
-                // Pre-fill all pixels with appropriate edge values (enables unrolling)
-#pragma unroll
-                for (int i = 0; i < cell_width; ++i) {
-                    const int32_t imgX = basePixelX + i;
-                    // Use left edge for pixels off left, right edge for pixels off right
-                    // For odd widths: Y and U from incomplete pair, V from last complete pair
-                    const float edgeY   = (imgX < 0) ? float(leftEdge.ch[CHY0] >> InputShift) : rightEdgeY;
-                    const float edgeU   = (imgX < 0) ? float(leftEdge.ch[CHU] >> InputShift) : rightEdgeU;
-                    const float edgeV   = (imgX < 0) ? float(leftEdge.ch[CHV] >> InputShift) : rightEdgeV;
-                    ch0[dataOffset + i] = edgeY;
-                    ch1[dataOffset + i] = edgeU;
-                    ch2[dataOffset + i] = edgeV;
-                }
-
-                // Overwrite valid pixels from source
-                const int32_t validStart = nppdx_max(0, -basePixelX);
-                const int32_t validEnd   = nppdx_min(cell_width, imageWidth - basePixelX);
-
-                if (validStart < validEnd) {
-                    // Process valid pixel range
-#pragma unroll
-                    for (int i = 0; i < cell_width; ++i) {
-                        if (i >= validStart && i < validEnd) {
-                            const int32_t imgX           = basePixelX + i;
-                            const int32_t pairIdx        = imgX / 2;
-                            const bool    isSecondInPair = (imgX & 1);
-
-                            if (pairIdx <= lastCompletePairIdx) {
-                                // Complete pair: read Y, U, V directly
-                                const PixelPair pair = rowPtr[pairIdx];
-                                ch0[dataOffset + i]  = isSecondInPair ? float(pair.ch[CHY1] >> InputShift)
-                                                                      : float(pair.ch[CHY0] >> InputShift);
-                                ch1[dataOffset + i]  = float(pair.ch[CHU] >> InputShift);
-                                ch2[dataOffset + i]  = float(pair.ch[CHV] >> InputShift);
-                            } else {
-                                // Incomplete pair (odd width's last pixel): Y and U from half-pair, V from previous pair
-                                const T* halfPair =
-                                    reinterpret_cast<const T*>(rowData) + pairIdx * number_of_elements_per_pair;
-                                ch0[dataOffset + i] = float(halfPair[CHY0] >> InputShift);    // Y from incomplete pair
-                                ch1[dataOffset + i] = float(halfPair[CHU] >> InputShift);     // U from incomplete pair
-                                ch2[dataOffset + i] = float(rightEdge.ch[CHV] >> InputShift); // V from last complete pair
-                            }
-                        }
-                    }
-                }
-            }
-
             // Safe path: same pattern as safe_load_Nchoose3 (needLeft, one edge, single loop, no prevClampY).
             // Packed layout: 4 elements per pair (Y0,U,Y1,V); cell_width/2 pairs per row.
-            template<typename T, int CHY0, int CHY1, int CHU, int CHV, int InputShift = 0,
+            template<typename T, int CHY0, int CHY1, int CHU, int CHV, int InputShift, bool Aligned,
                      typename CellDataType>
-            __forceinline__ __device__ void safe_load_yuv_422_packed(const uint8_t** src, const size_t* stride,
-                                                                     CellDataType& cell, int32_t nCellX, int32_t nCellY,
-                                                                     int32_t imageWidth, int32_t imageHeight) {
+            __forceinline__ __device__ void safe_load_yuv_422_packed_impl(const uint8_t** src, const size_t* stride,
+                                                                          CellDataType& cell, int32_t nCellX,
+                                                                          int32_t nCellY, int32_t imageWidth,
+                                                                          int32_t imageHeight) {
                 constexpr int32_t cell_width  = CellDataType::cell_width;
                 constexpr int32_t cell_height = CellDataType::cell_height;
 
@@ -390,34 +220,48 @@ namespace nppdx {
                 const int32_t lastCompletePairIdx = (imageWidth / 2) - 1;
                 const bool    hasCompletePair     = (lastCompletePairIdx >= 0);
 
+                // Width 1 has no complete pair: only the first two elements of pair 0 are in the
+                // image, Y0 and one chroma sample. The other chroma is cloned from it.
+                static_assert(CHY0 < 2 && (CHU < 2) != (CHV < 2),
+                              "the first two elements of a pair must be Y0 and one chroma sample");
+                constexpr int32_t CHC = CHU < 2 ? CHU : CHV;
+
+                // Indexes elements of one row. An odd stride leaves a 16-bit container
+                // misaligned, and that faults rather than degrading, so the unaligned
+                // instantiation reads each element byte by byte. Subscript syntax is
+                // kept so the element arithmetic below reads the same either way.
+                struct RowReader {
+                    const uint8_t* p;
+                    __forceinline__ __device__ T operator[](int32_t element) const {
+                        return load_sample_at<T, Aligned>(p + (size_t)element * sizeof(T));
+                    }
+                };
+
 #pragma unroll
                 for (int32_t row = 0; row < cell_height; ++row) {
                     const int32_t pixelY     = basePixelY + row;
                     const int32_t clampY     = nppdx_max(0, nppdx_min(pixelY, imageHeight - 1));
                     const int32_t dataOffset = row * cell_width;
 
-                    const T* rowPtr = (const T*)(srcPlane + clampY * srcStride);
+                    const RowReader rowPtr {srcPlane + clampY * srcStride};
 
                     // One edge (left or right). Left replicate = first in pair; right replicate = second in pair. Right edge: from last complete pair (odd-width: ignore partial pair).
                     float edgeY0, edgeY1, edgeU, edgeV;
-                    if (needLeft) {
+                    if (!hasCompletePair) {
+                        edgeY0 = float(rowPtr[CHY0] >> InputShift);
+                        edgeY1 = edgeY0;
+                        edgeU  = float(rowPtr[CHC] >> InputShift);
+                        edgeV  = edgeU;
+                    } else if (needLeft) {
                         edgeY0 = float(rowPtr[0 * elements_per_pair + CHY0] >> InputShift);
                         edgeY1 = edgeY0; // left edge: replicate first in pair only
                         edgeU  = float(rowPtr[0 * elements_per_pair + CHU] >> InputShift);
                         edgeV  = float(rowPtr[0 * elements_per_pair + CHV] >> InputShift);
                     } else {
-                        if (hasCompletePair) {
-                            edgeY0 = float(rowPtr[lastCompletePairIdx * elements_per_pair + CHY1] >> InputShift);
-                            edgeY1 = edgeY0; // right edge: replicate second in pair only
-                            edgeU  = float(rowPtr[lastCompletePairIdx * elements_per_pair + CHU] >> InputShift);
-                            edgeV  = float(rowPtr[lastCompletePairIdx * elements_per_pair + CHV] >> InputShift);
-                        } else {
-                            // imageWidth 0 or 1: no complete pair; use pair 0 for Y,U and replicate U for V
-                            edgeY0 = float(rowPtr[0 * elements_per_pair + CHY0] >> InputShift);
-                            edgeY1 = edgeY0;
-                            edgeU  = float(rowPtr[0 * elements_per_pair + CHU] >> InputShift);
-                            edgeV  = edgeU;
-                        }
+                        edgeY0 = float(rowPtr[lastCompletePairIdx * elements_per_pair + CHY1] >> InputShift);
+                        edgeY1 = edgeY0; // right edge: replicate second in pair only
+                        edgeU  = float(rowPtr[lastCompletePairIdx * elements_per_pair + CHU] >> InputShift);
+                        edgeV  = float(rowPtr[lastCompletePairIdx * elements_per_pair + CHV] >> InputShift);
                     }
 
                     // Single loop (full cell_width, unrollable): in bounds -> fetch from pair, else -> replicate edge
@@ -477,9 +321,9 @@ namespace nppdx {
                                         ch2[dataOffset + i] = float(rowPtr[off_prev + CHV] >> InputShift);
                                     }
                                 } else {
-                                    ch0[dataOffset + i] = float(rowPtr[0 * elements_per_pair + CHY0] >> InputShift);
-                                    ch1[dataOffset + i] = float(rowPtr[0 * elements_per_pair + CHU] >> InputShift);
-                                    ch2[dataOffset + i] = float(rowPtr[0 * elements_per_pair + CHV] >> InputShift);
+                                    ch0[dataOffset + i] = edgeY0;
+                                    ch1[dataOffset + i] = edgeU;
+                                    ch2[dataOffset + i] = edgeV;
                                 }
                             }
                         } else {
@@ -491,15 +335,38 @@ namespace nppdx {
                 }
             }
 
-            // Helper: Save YUV 4:2:2 pixel pairs with boundary checking
-            // Processes pixels from srcStart to srcEnd in the cell data, writing to consecutive pairs
+            template<typename T, int CHY0, int CHY1, int CHU, int CHV, int InputShift = 0,
+                     typename CellDataType>
+            __forceinline__ __device__ void safe_load_yuv_422_packed(const uint8_t** src, const size_t* stride,
+                                                                     CellDataType& cell, int32_t nCellX, int32_t nCellY,
+                                                                     int32_t imageWidth, int32_t imageHeight) {
+                if (plane_is_T_aligned<T>(src[0], stride[0])) {
+                    safe_load_yuv_422_packed_impl<T, CHY0, CHY1, CHU, CHV, InputShift, true>(
+                        src, stride, cell, nCellX, nCellY, imageWidth, imageHeight);
+                } else {
+                    safe_load_yuv_422_packed_impl<T, CHY0, CHY1, CHU, CHV, InputShift, false>(
+                        src, stride, cell, nCellX, nCellY, imageWidth, imageHeight);
+                }
+            }
+
+            // Helper: Save YUV 4:2:2 pixel pairs with boundary checking.
+            // Writes cell columns [0, srcEnd) to consecutive pairs starting at basePixelX.
             // OutputShift: left-shifts the rounded sample after the (T) cast (see save_yuv_422_packed).
+            //
+            // The loop spans the compile-time cell width and moves the bounds into a
+            // predicate, so every index into the cell is a constant. Iterating a runtime
+            // range instead makes ch0[dataOffset + i] a runtime index, and a cell that is
+            // indexed dynamically anywhere cannot live in registers - it goes to local
+            // memory for the whole kernel, interior cells included, along with any fused
+            // stage sharing the cell.
             template<typename T, bit_depth Depth, int CHY0, int CHY1, int CHU, int CHV, int cell_width,
-                     int OutputShift = 0>
+                     int OutputShift = 0, bool Aligned = true>
             __forceinline__ __device__ void save_yuv422_row(uint8_t* rowData, const float* ch0, const float* ch1,
-                                                            const float* ch2, int dataOffset, int32_t srcStart,
-                                                            int32_t srcEnd, int32_t firstImgX, int32_t imageWidth,
-                                                            bool clip) {
+                                                            const float* ch2, int dataOffset, int32_t srcEnd,
+                                                            int32_t basePixelX, bool clip) {
+                // All 4:2:x formats require an even cell_width
+                // nv12_family and v210_format assert the same thing
+                static_assert((cell_width % 2) == 0, "4:2:2 packed formats require an even cell_width");
 
                 constexpr int32_t number_of_elements_per_pair = 4;
 #pragma pack(push, 1)
@@ -511,51 +378,38 @@ namespace nppdx {
                 };
 #pragma pack(pop)
 
-                PixelPair* rowPtr = (PixelPair*)rowData;
-
-                // Process pixel pairs. For 4:2:2, we write complete pairs.
-                // If firstImgX is odd, we need special handling for the first pixel.
-                const bool startsOdd = (firstImgX & 1);
-                int        srcIdx    = srcStart;
-                int32_t    imgX      = firstImgX;
-
-                // Handle first pixel if it starts on odd boundary (second pixel in a pair)
-                if (startsOdd && srcIdx < srcEnd) {
-                    // Read-modify-write: load existing pair, update Y1
-                    const int32_t pairIdx = imgX / 2;
-                    PixelPair     pair    = rowPtr[pairIdx];
-                    const float   y1      = ch0[dataOffset + srcIdx];
-                    const float   u       = ch1[dataOffset + srcIdx];
-                    const float   v       = ch2[dataOffset + srcIdx];
-                    // Average U/V with existing values in pair (existing values on disk are
-                    // packed with OutputShift; bring them into cell space before averaging).
-                    if (clip) {
-                        pair.ch[CHY1] = (T)((uint16_t)fclampf<Depth>(y1) << OutputShift);
-                        pair.ch[CHU]  = (T)((uint16_t)fclampf<Depth>(
-                            (float(pair.ch[CHU] >> OutputShift) + u) * 0.5f) << OutputShift);
-                        pair.ch[CHV]  = (T)((uint16_t)fclampf<Depth>(
-                            (float(pair.ch[CHV] >> OutputShift) + v) * 0.5f) << OutputShift);
+                // A pair is 4*sizeof(T) bytes and ForceAlign is what lets the compiler
+                // write it as one wide store, so the row has to be that aligned. The
+                // unaligned instantiation writes the elements separately instead; this
+                // is the edge path, so the wide store is not what carries the traffic.
+                const auto store_pair = [&](int32_t pairIdx, const PixelPair& pixel) {
+                    if constexpr (Aligned) {
+                        reinterpret_cast<PixelPair*>(rowData)[pairIdx] = pixel;
                     } else {
-                        pair.ch[CHY1] = (T)((uint16_t)y1 << OutputShift);
-                        pair.ch[CHU]  = (T)((uint16_t)(
-                            (float(pair.ch[CHU] >> OutputShift) + u) * 0.5f) << OutputShift);
-                        pair.ch[CHV]  = (T)((uint16_t)(
-                            (float(pair.ch[CHV] >> OutputShift) + v) * 0.5f) << OutputShift);
-                    }
-                    rowPtr[pairIdx] = pair;
-                    ++srcIdx;
-                    ++imgX;
-                }
-
-                // Process full pairs (2 pixels at a time)
+                        uint8_t* const q = rowData + (size_t)pairIdx * number_of_elements_per_pair * sizeof(T);
 #pragma unroll
-                for (int p = 0; p < cell_width / 2; ++p) {
-                    if (srcIdx + 1 < srcEnd) {
-                        const int32_t pairIdx = imgX / 2;
-                        const float   y0      = ch0[dataOffset + srcIdx];
-                        const float   y1      = ch0[dataOffset + srcIdx + 1];
-                        const float   u_avg   = (ch1[dataOffset + srcIdx] + ch1[dataOffset + srcIdx + 1]) * 0.5f;
-                        const float   v_avg   = (ch2[dataOffset + srcIdx] + ch2[dataOffset + srcIdx + 1]) * 0.5f;
+                        for (int e = 0; e < number_of_elements_per_pair; ++e) {
+                            store_sample_at<T, false>(q + (size_t)e * sizeof(T), pixel.ch[e]);
+                        }
+                    }
+                };
+                const auto store_elem = [&](int32_t pairIdx, int element, T value) {
+                    store_sample_at<T, Aligned>(
+                        rowData + ((size_t)pairIdx * number_of_elements_per_pair + element) * sizeof(T), value);
+                };
+
+                // the right edge, if it falls within the cell, means that
+                // the left portion of the cell is complete.  Loop is designed to unroll by 2
+#pragma unroll
+                for (int32_t i = 0; i < cell_width; i += 2) {
+                    const int32_t pairIdx = (basePixelX + i) / 2;
+
+                    if (i + 1 < srcEnd) {
+                        // Whole pair: both pixels are inside the image.
+                        const float y0    = ch0[dataOffset + i];
+                        const float y1    = ch0[dataOffset + i + 1];
+                        const float u_avg = (ch1[dataOffset + i] + ch1[dataOffset + i + 1]) * 0.5f;
+                        const float v_avg = (ch2[dataOffset + i] + ch2[dataOffset + i + 1]) * 0.5f;
 
                         PixelPair pixel;
                         if (clip) {
@@ -569,37 +423,50 @@ namespace nppdx {
                             pixel.ch[CHU]  = (T)((uint16_t)u_avg << OutputShift);
                             pixel.ch[CHV]  = (T)((uint16_t)v_avg << OutputShift);
                         }
-                        rowPtr[pairIdx] = pixel;
-                        srcIdx += 2;
-                        imgX += 2;
+                        store_pair(pairIdx, pixel);
+                    } else if (i < srcEnd) {
+                        // The odd tail: only the first pixel of this pair is in the image.
+                        // This implies an odd image width, with a fractional cell straddling
+                        // the right edge.
+                        //
+                        // Reaching here means srcEnd == i + 1. cell_width is even and i
+                        // steps by 2, so srcEnd is odd and therefore below cell_width,
+                        // which makes it imageWidth - basePixelX. So this pixel is always
+                        // the image's last column and the width is always odd: the pair has
+                        // room for only its first two elements, CHY0 and one chroma sample;
+                        // the other two would land past the end of the row. Chroma comes
+                        // from the single pixel rather than an average.
+                        static_assert(CHY0 < 2 && (CHU < 2) != (CHV < 2),
+                                      "the first two elements of a pair must be Y0 and one chroma sample");
+                        constexpr int CHC = CHU < 2 ? CHU : CHV;
+                        const float   y0  = ch0[dataOffset + i];
+                        const float   c   = CHU < 2 ? ch1[dataOffset + i] : ch2[dataOffset + i];
+
+                        if (clip) {
+                            store_elem(pairIdx, CHY0, (T)((uint16_t)fclampf<Depth>(y0) << OutputShift));
+                            store_elem(pairIdx, CHC, (T)((uint16_t)fclampf<Depth>(c) << OutputShift));
+                        } else {
+                            store_elem(pairIdx, CHY0, (T)((uint16_t)y0 << OutputShift));
+                            store_elem(pairIdx, CHC, (T)((uint16_t)c << OutputShift));
+                        }
                     }
                 }
+            }
 
-                // Handle trailing odd pixel. Incomplete pair has room for only 2 elements (slots 0,1); do not write past row or off buffer.
-                if (srcIdx < srcEnd) {
-                    const int32_t pairIdx  = imgX / 2;
-                    const float   y0       = ch0[dataOffset + srcIdx];
-                    const float   u        = ch1[dataOffset + srcIdx];
-                    const float   v        = ch2[dataOffset + srcIdx];
-                    const bool    lastCol  = (imgX == imageWidth - 1);
-                    const bool    oddWidth = (imageWidth & 1) != 0;
-                    const bool    onlyTwo  = (oddWidth && lastCol); // incomplete pair: write only CHY0 and CHU
-
-                    T* lastPair = reinterpret_cast<T*>(rowData) + (pairIdx * number_of_elements_per_pair);
-                    if (clip) {
-                        lastPair[CHY0] = (T)((uint16_t)fclampf<Depth>(y0) << OutputShift);
-                        lastPair[CHU]  = (T)((uint16_t)fclampf<Depth>(u) << OutputShift);
-                        if (!onlyTwo) {
-                            lastPair[CHY1] = (T)((uint16_t)fclampf<Depth>(y0) << OutputShift);
-                            lastPair[CHV]  = (T)((uint16_t)fclampf<Depth>(v) << OutputShift);
-                        }
-                    } else {
-                        lastPair[CHY0] = (T)((uint16_t)y0 << OutputShift);
-                        lastPair[CHU]  = (T)((uint16_t)u << OutputShift);
-                        if (!onlyTwo) {
-                            lastPair[CHY1] = (T)((uint16_t)y0 << OutputShift);
-                            lastPair[CHV]  = (T)((uint16_t)v << OutputShift);
-                        }
+            // The row loop lives here rather than in the caller so the alignment test
+            // happens once per cell instead of once per row.
+            template<typename T, bit_depth Depth, int CHY0, int CHY1, int CHU, int CHV, int cell_width,
+                     int cell_height, int OutputShift, bool Aligned>
+            __forceinline__ __device__ void save_yuv422_cell(uint8_t* dstPlane, const size_t dstStride,
+                                                             const float* ch0, const float* ch1, const float* ch2,
+                                                             int32_t srcEnd, int32_t basePixelX, int32_t basePixelY,
+                                                             int32_t imageHeight, bool clip) {
+#pragma unroll
+                for (int32_t row = 0; row < cell_height; ++row) {
+                    const int32_t pixelY = basePixelY + row;
+                    if (pixelY >= 0 && pixelY < imageHeight) {
+                        save_yuv422_row<T, Depth, CHY0, CHY1, CHU, CHV, cell_width, OutputShift, Aligned>(
+                            dstPlane + pixelY * dstStride, ch0, ch1, ch2, row * cell_width, srcEnd, basePixelX, clip);
                     }
                 }
             }
@@ -611,6 +478,7 @@ namespace nppdx {
                                                                      float alpha, const CellDataType& cell,
                                                                      uint32_t nCellX, uint32_t nCellY,
                                                                      int32_t imageWidth, int32_t imageHeight) {
+                NPPDX_ASSERT_EXGEST_CELL(CellDataType);
                 (void)alpha; // unused for YUV formats
 
                 const float* ch0 = cell.channel_ptr(0); // Y channel
@@ -634,54 +502,46 @@ namespace nppdx {
                 }
 #endif
 
-                // Calculate valid pixel range within the cell
-                // srcStart: first cell index that maps to a valid image column
-                // srcEnd: one past last valid cell index
-                const int32_t srcStart = nppdx_max(0, -basePixelX);
-                const int32_t srcEnd   = nppdx_min(cell_width, imageWidth - basePixelX);
+                // Valid cell columns are [0, srcEnd). There is no lower bound to compute:
+                // nCellX is unsigned so basePixelX cannot be negative, and cells are
+                // aligned to cell_width, so a cell never partially overlaps the left edge.
+                // srcEnd <= 0 means the cell lies entirely right of the image.
+                const int32_t srcEnd = nppdx_min(cell_width, imageWidth - basePixelX);
 
-                if (srcStart >= srcEnd)
+                if (srcEnd <= 0)
                     return; // No valid pixels to write
-
-                // First valid image X coordinate
-                const int32_t firstImgX = basePixelX + srcStart;
 
                 uint8_t*     dstPlane  = dst[0];
                 const size_t dstStride = stride[0];
 
-                // Process each row
-#pragma unroll
-                for (int32_t row = 0; row < cell_height; ++row) {
-                    const int32_t pixelY = basePixelY + row;
-                    if (pixelY >= 0 && pixelY < imageHeight) {
-                        uint8_t*      rowDst     = dstPlane + pixelY * dstStride;
-                        const int32_t dataOffset = row * cell_width;
-                        save_yuv422_row<T, Depth, CHY0, CHY1, CHU, CHV, cell_width, OutputShift>(
-                            rowDst, ch0, ch1, ch2, dataOffset, srcStart, srcEnd, firstImgX, imageWidth, clip);
-                    }
+                // A pair is the widest store the row loop makes, so the plane and the
+                // stride settle it once for every row of the cell.
+                constexpr size_t pair_bytes = 4 * sizeof(T);
+                const bool       aligned = (reinterpret_cast<uintptr_t>(dstPlane) % pair_bytes) == 0 &&
+                                     (dstStride % pair_bytes) == 0;
+
+                if (aligned) {
+                    save_yuv422_cell<T, Depth, CHY0, CHY1, CHU, CHV, cell_width, cell_height, OutputShift, true>(
+                        dstPlane, dstStride, ch0, ch1, ch2, srcEnd, basePixelX, basePixelY, imageHeight, clip);
+                } else {
+                    save_yuv422_cell<T, Depth, CHY0, CHY1, CHU, CHV, cell_width, cell_height, OutputShift, false>(
+                        dstPlane, dstStride, ch0, ch1, ch2, srcEnd, basePixelX, basePixelY, imageHeight, clip);
                 }
             } //safe_save_yuv_422_packed
 
-            // YUV422 Packed formats
-
-            template<>
-            struct format_backend<packing_format::y210> {
+            // YUV422 Packed formats. They differ only in the sample type and depth, the positions of Y0, Y1,
+            // U and V within a pixel pair, and the shift of a sample within its container.
+            template<typename T, bit_depth Depth, int CHY0, int CHY1, int CHU, int CHV, int Shift = 0>
+            struct yuv422_packed_backend {
                 static constexpr bool is_implemented = true;
 
-                // Y210: YUV 4:2:2 packed, 16-bit words (canonical 10-bit in [15:6]; ingest may use full word).
-                // Pattern: Y0 U0 Y1 V0 (channel order: 0, 2, 1, 3)
-
-                // 10-bit data lives in bits [15:6] of each uint16_t. InputShift / OutputShift = 6
-                // pushes the int<->float conversion down into the generic helpers, so the cell
-                // always holds canonical 10-bit-aligned values [0, 1023] — no wrapper pass, no
-                // temp_cell scratch.
                 template<typename CellDataType>
                 __forceinline__ __device__ static void safe_load(const uint8_t** src, const size_t* stride,
                                                                  CellDataType& cell, const int32_t nCellX,
                                                                  const int32_t nCellY, const uint32_t imageWidth,
                                                                  const uint32_t imageHeight) {
-                    safe_load_yuv_422_packed<uint16_t, 0, 2, 1, 3, /*InputShift=*/6>(
-                        src, stride, cell, nCellX, nCellY, imageWidth, imageHeight);
+                    safe_load_yuv_422_packed<T, CHY0, CHY1, CHU, CHV, Shift>(src, stride, cell, nCellX, nCellY,
+                                                                             imageWidth, imageHeight);
                 }
 
                 template<typename CellDataType>
@@ -690,34 +550,28 @@ namespace nppdx {
                                                                  const int32_t nCellX, const int32_t nCellY,
                                                                  const uint32_t imageWidth,
                                                                  const uint32_t imageHeight) {
-                    safe_save_yuv_422_packed<uint16_t, bit_depth::bpp_10u, 0, 2, 1, 3, /*OutputShift=*/6>(
+                    safe_save_yuv_422_packed<T, Depth, CHY0, CHY1, CHU, CHV, Shift>(
                         dst, stride, clip, alpha, cell, nCellX, nCellY, imageWidth, imageHeight);
                 }
             };
 
+            // Y210: Y0 U01 Y1 V01 in 16-bit words, 10-bit samples in bits [15:6]. The shift of 6 moves the
+            // int<->float conversion into the generic helpers, so the cell holds canonical 10-bit values.
             template<>
-            struct format_backend<packing_format::yuv2> {
-                static constexpr bool is_implemented = true;
-
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_load(const uint8_t** src, const size_t* stride,
-                                                                 CellDataType& cell, const int32_t nCellX,
-                                                                 const int32_t nCellY, const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    safe_load_yuv_422_packed<uint8_t, 0, 2, 1, 3>(src, stride, cell, nCellX, nCellY, imageWidth,
-                                                                   imageHeight);
-                }
-
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_save(uint8_t** dst, const size_t* stride, bool clip,
-                                                                 float alpha, const CellDataType& cell,
-                                                                 const int32_t nCellX, const int32_t nCellY,
-                                                                 const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    safe_save_yuv_422_packed<uint8_t, bit_depth::bpp_8u, 0, 2, 1, 3>(
-                        dst, stride, clip, alpha, cell, nCellX, nCellY, imageWidth, imageHeight);
-                }                
-            };
+            struct format_backend<packing_format::y210>
+                : yuv422_packed_backend<uint16_t, bit_depth::bpp_10u, 0, 2, 1, 3, 6> {};
+            // Y0 U01 Y1 V01
+            template<>
+            struct format_backend<packing_format::yuv2>
+                : yuv422_packed_backend<uint8_t, bit_depth::bpp_8u, 0, 2, 1, 3> {};
+            // U01 Y0 V01 Y1
+            template<>
+            struct format_backend<packing_format::uyvy>
+                : yuv422_packed_backend<uint8_t, bit_depth::bpp_8u, 1, 3, 0, 2> {};
+            // Y0 V01 Y1 U01
+            template<>
+            struct format_backend<packing_format::yvyu>
+                : yuv422_packed_backend<uint8_t, bit_depth::bpp_8u, 0, 2, 3, 1> {};
 
         } // namespace backend
     } // namespace detail

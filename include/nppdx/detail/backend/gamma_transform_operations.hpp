@@ -37,6 +37,8 @@ namespace nppdx {
                     return value * scale_10bit_to_zerone;
                 } else if constexpr (depth == bit_depth::bpp_16u) {
                     return value * scale_16bit_to_zerone;
+                } else if constexpr (depth == bit_depth::normalized) {
+                    return value;
                 } else {
                     static_assert(depth != depth, "Unknown bit depth.");
                     return value;
@@ -51,6 +53,8 @@ namespace nppdx {
                     return value * scale_zerone_to_10bit;
                 } else if constexpr (depth == bit_depth::bpp_16u) {
                     return value * scale_zerone_to_16bit;
+                } else if constexpr (depth == bit_depth::normalized) {
+                    return value;
                 } else {
                     static_assert(depth != depth, "Unknown bit depth.");
                     return value;

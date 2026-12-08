@@ -23,8 +23,8 @@
 // include below to drop that format (its execute() calls then fail an
 // is_implemented static_assert).
 
-#include "nppdx/detail/backend/texture/packed_rgb.hpp"       // rgb24
+#include "nppdx/detail/backend/texture/packed_rgb.hpp"       // rgb24, rgba
 #include "nppdx/detail/backend/texture/semi_planar_42x.hpp"  // nv12, p010, nv16, p216
-#include "nppdx/detail/backend/texture/planar.hpp"           // yuv444p, yuv444p10, rgbp, bgrp
+#include "nppdx/detail/backend/texture/planar.hpp"           // yuv444p, yuv444p10, rgbp, bgrp, rgbpf16/32, bgrpf16/32
 
 #endif // NPPDX_DETAIL_BACKEND_TEXTURE_OPERATIONS_HPP

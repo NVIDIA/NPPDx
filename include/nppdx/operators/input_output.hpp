@@ -24,16 +24,19 @@
 #include "commondx/traits/detail/get_operator_fd.hpp"
 #include "nppdx/operators/operator_type.hpp"
 #include "nppdx/operators/formats.hpp"
+#include "nppdx/detail/database/region.hpp"
 #include "nppdx/operators/operation_operator_traits.hpp"
 #include "nppdx/detail/config.hpp"
 #include "nppdx/detail/database/storage_config.hpp"
+#include "nppdx/utils.hpp"
 
 namespace nppdx {
     // Direction enums
     enum class input_output_direction
     {
         ingest,
-        exgest
+        exgest,
+        exgest_resize
     };
 
     template<input_output_direction TagValue>
@@ -47,26 +50,64 @@ namespace nppdx {
     struct InputOutput: public commondx::detail::constant_operator_expression<input_output_direction, Value> {
     };
 
-    template<packing_format Value>
-    struct InputFormat: public commondx::detail::constant_operator_expression<packing_format, Value> {
+    // How a CoordMap orients the region it selects, in the image the ingest produces. It is part of the operator's
+    // type by design; identity, the default, keeps the region as it lies in the source.
+    enum class orientation
+    {
+        identity
+    };
+
+    // An ingest that reads the source through a coordinate map. Its execute() takes the region of the source to
+    // read, in source pixels, after the source's width and height. The stages after it work on an image of the
+    // region's size, with the region's left-top pixel at (0, 0). Positions outside the source replicate its edge.
+    // A region wider or taller than 2^29 pixels, which includes a negative size cast to unsigned, reads nothing; so
+    // does an empty region or an empty source. An ingest that reads nothing produces zeros.
+    template<orientation Orientation = orientation::identity>
+    struct CoordMap {
+        static constexpr orientation value = Orientation;
+    };
+
+    // Region is passed as an additional parameter to the ingest's execute() function when a CoordMap is used.
+    using region = detail::region;
+
+    struct IngestData {
+        packing_format format;
+        simple_optional<orientation> orientation_opt = simple_nullopt;
+
+        NPPDX_DECL_NCFHD bool has_coord_map() const { return orientation_opt.has_value(); }
+    };
+
+    namespace detail {
+        template<typename CoordMapT>
+        NPPDX_DECL_CI simple_optional<orientation> get_orientation = CoordMapT::value;
+        template<>
+        NPPDX_DECL_CI simple_optional<orientation> get_orientation<void> = simple_nullopt;
+    }
+
+    template<packing_format Format, typename CoordMapT = void>
+    struct Ingest: public commondx::detail::operator_expression {
+        NPPDX_DECL_SC IngestData value = IngestData{Format, detail::get_orientation<CoordMapT>};
         using tag_type = input_output_direction_tag<input_output_direction::ingest>;
     };
 
+    template<packing_format Value>
+    using InputFormat = Ingest<Value>;
+
     // Used by both InputFormat and OutputFormat.
-    NPPDX_DECL_NCFHD Halo4 compute_local_halo(const packing_format&) {
+    NPPDX_DECL_NCFHD Halo4 compute_local_halo(const IngestData&) {
         return Halo4::make_empty();
     }
 
     template<>
     struct operation_operator_traits<input_output_direction_tag<input_output_direction::ingest>> {
-        using value_type                        = packing_format;
-        NPPDX_DECL_SC operator_type op_type_val = operator_type::input_format;
+        using value_type                        = IngestData;
+        NPPDX_DECL_SC operator_type op_type_val = operator_type::ingest;
         NPPDX_DECL_NSCHD Halo4      get_local_halo(const value_type& val) { return compute_local_halo(val); }
         NPPDX_DECL_NSCHD detail::storage_config get_storage_config(const value_type&, const layout_props& layout) {
             return detail::make_inplace_storage_config(layout);
         }
         NPPDX_DECL_NSCHD uint2 get_output_nominal_tile(const value_type&, uint2 input_nominal) { return input_nominal; }
-        using default_op = InputFormat<packing_format::rgb24>;
+        using default_op = Ingest<packing_format::rgb24>;
     };
 
     template<packing_format Value>
@@ -100,15 +141,15 @@ namespace commondx::detail {
         static constexpr nppdx::operator_type value = nppdx::operator_type::input_output;
     };
 
-    // InputFormat operator specializations
-    template<nppdx::packing_format Format>
-    struct is_operator<nppdx::operator_type, nppdx::operator_type::input_format, nppdx::InputFormat<Format>>:
+    // Ingest operator specializations
+    template<nppdx::packing_format Format, typename CoordMapT>
+    struct is_operator<nppdx::operator_type, nppdx::operator_type::ingest, nppdx::Ingest<Format, CoordMapT>>:
         NPPDX_STD::true_type {
     };
 
-    template<nppdx::packing_format Format>
-    struct get_operator_type<nppdx::operator_type, nppdx::InputFormat<Format>> {
-        static constexpr nppdx::operator_type value = nppdx::operator_type::input_format;
+    template<nppdx::packing_format Format, typename CoordMapT>
+    struct get_operator_type<nppdx::operator_type, nppdx::Ingest<Format, CoordMapT>> {
+        static constexpr nppdx::operator_type value = nppdx::operator_type::ingest;
     };
 
     // OutputFormat operator specializations

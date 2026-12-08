@@ -23,8 +23,10 @@
 #include "nppdx/shared_memory.hpp"
 #include "nppdx/detail/database/cell_config.hpp"
 #include "nppdx/detail/decl.hpp"
+#include "nppdx/utils/vec.hpp"
 
 #include NPPDX_STD_INCLUDE_CSTDINT
+#include NPPDX_STD_INCLUDE_TYPE_TRAITS
 
 namespace nppdx {
     namespace detail {
@@ -73,15 +75,28 @@ namespace nppdx {
             NPPDX_DECL_FHD T* channel_ptr(int channel) { return data + channel_offset(channel); }
 
             NPPDX_DECL_FHD const T* channel_ptr(int channel) const { return data + channel_offset(channel); }
+
+            using Pixel = vec<T, CellCfg::ChannelsPerPixel>;
+
+            NPPDX_DECL_FHD Pixel get_pixel(int2 pos) const {
+                return do_apply_until<CellCfg::ChannelsPerPixel>(
+                    [&](auto... chs) { return Pixel {{{(*this)(pos, chs.value)...}}}; });
+            }
+
+            NPPDX_DECL_FHD void set_pixel(int2 pos, Pixel pixel) {
+                do_apply_until<CellCfg::ChannelsPerPixel>(
+                    [&](auto... chs) { (((*this)(pos, chs.value) = pixel[chs.value]), ...); });
+            }
         };
 
-        template<typename CellCfg, typename Func>
+        template<typename CellCfg, int Step = 1, typename Func>
         NPPDX_DECL_FD void apply_to_cell(Func&& func) {
             constexpr cell_config cell_cfg = CellCfg::value;
+            static_assert(cell_cfg.size.x % Step == 0, "Step must divide the cell width");
             for (int ch = 0; ch < int(cell_cfg.channel_count); ++ch) {
                 for (int y = 0; y < int(cell_cfg.size.y); ++y) {
 #pragma unroll
-                    for (int x = 0; x < int(cell_cfg.size.x); ++x) {
+                    for (int x = 0; x < int(cell_cfg.size.x); x += Step) {
                         func(int2 {x, y}, ch);
                     }
                 }
@@ -101,9 +116,9 @@ namespace nppdx {
 
         template<typename T, typename CellCfg, typename ChannelSliceType>
         NPPDX_DECL_FD void store_cell_to_tile(
-            const NPPCellData<CellCfg, T>&                                                     registers,
-            nppdx::shared_memory::TileStorage<ChannelSliceType, CellCfg::value.channel_count>& tile, int2 cell_idx,
-            int2 offset = int2 {0, 0}) {
+            const NPPCellData<CellCfg, T>&                                                           registers,
+            const nppdx::shared_memory::TileStorage<ChannelSliceType, CellCfg::value.channel_count>& tile,
+            int2 cell_idx, int2 offset = int2 {0, 0}) {
             constexpr auto cell_cfg  = CellCfg::value;
             const int2     start_pos = cell_idx * int2(cell_cfg.size) + offset;
 
@@ -111,12 +126,45 @@ namespace nppdx {
                 [&](int2 inner_pos, int ch) { tile(start_pos + inner_pos, ch) = registers(inner_pos, ch); });
         }
 
+        // Cell rows move as float4 when both sides are float, cells are whole 4-pixel groups, and tile rows are too
+        // (so every row of a plane keeps its first row's 16-byte alignment).
+        template<typename T, typename CellCfg, typename ChannelSliceType>
+        inline constexpr bool cell_rows_float4_v =
+            NPPDX_STD::is_same_v<T, float> && NPPDX_STD::is_same_v<typename ChannelSliceType::value_type, float> &&
+            CellCfg::value.size.x % 4u == 0u && ChannelSliceType::width % 4u == 0u;
+
+        // Every column of the cell is inside the clip and the first one is 16-byte aligned in every channel plane (a
+        // TileStorage assembled from user slices need not keep planes aligned). Edge cells go per pixel.
+        template<typename CellCfg, typename TileType>
+        NPPDX_DECL_FD bool cell_rows_fit_float4(const TileType& tile, int2 start_pos, uint2 clip_size) {
+            NPPDX_STD::uintptr_t address = 0;
+            for (int ch = 0; ch < int(CellCfg::value.channel_count); ++ch) {
+                address |= reinterpret_cast<NPPDX_STD::uintptr_t>(&tile(int2 {start_pos.x, 0}, ch));
+            }
+            return start_pos.x >= 0 && start_pos.x + int(CellCfg::value.size.x) <= int(clip_size.x) &&
+                   address % 16u == 0u;
+        }
+
         // Store cell to tile - with boundary clipping (for halo regions, pixel-based)
         template<typename T, typename CellCfg, typename ChannelSliceType>
         NPPDX_DECL_FD void store_cell_to_tile_clipped(
-            const NPPCellData<CellCfg, T>&                                                     registers,
-            nppdx::shared_memory::TileStorage<ChannelSliceType, CellCfg::value.channel_count>& tile, int2 start_pos,
-            uint2 clip_size) {
+            const NPPCellData<CellCfg, T>&                                                           registers,
+            const nppdx::shared_memory::TileStorage<ChannelSliceType, CellCfg::value.channel_count>& tile,
+            int2 start_pos, uint2 clip_size) {
+            if constexpr (cell_rows_float4_v<T, CellCfg, ChannelSliceType>) {
+                if (cell_rows_fit_float4<CellCfg>(tile, start_pos, clip_size)) {
+                    apply_to_cell<CellCfg, 4>([&](int2 in, int ch) {
+                        const int2 out = start_pos + in;
+                        if (out.y >= 0 && out.y < int(clip_size.y)) {
+                            *reinterpret_cast<float4*>(&tile(out, ch)) =
+                                make_float4(registers(in, ch), registers(in + int2 {1, 0}, ch),
+                                            registers(in + int2 {2, 0}, ch), registers(in + int2 {3, 0}, ch));
+                        }
+                    });
+                    return;
+                }
+            }
+
             region clip_region {int2::zero(), clip_size};
 
             apply_to_cell<CellCfg>([&](int2 inner_pos, int ch) {
@@ -132,6 +180,22 @@ namespace nppdx {
         NPPDX_DECL_FD void load_cell_from_tile_clipped(
             const nppdx::shared_memory::TileStorage<ChannelSliceType, CellCfg::value.channel_count>& tile,
             NPPCellData<CellCfg, T>& registers, int2 start_pos, uint2 clip_size, T default_value = T(0)) {
+            if constexpr (cell_rows_float4_v<T, CellCfg, ChannelSliceType>) {
+                if (cell_rows_fit_float4<CellCfg>(tile, start_pos, clip_size)) {
+                    apply_to_cell<CellCfg, 4>([&](int2 in, int ch) {
+                        const int2   out = start_pos + in;
+                        const float4 v   = out.y >= 0 && out.y < int(clip_size.y)
+                                               ? *reinterpret_cast<const float4*>(&tile(out, ch))
+                                               : make_float4(default_value, default_value, default_value, default_value);
+                        registers(in, ch)               = v.x;
+                        registers(in + int2 {1, 0}, ch) = v.y;
+                        registers(in + int2 {2, 0}, ch) = v.z;
+                        registers(in + int2 {3, 0}, ch) = v.w;
+                    });
+                    return;
+                }
+            }
+
             region clip_region {int2::zero(), clip_size};
 
             apply_to_cell<CellCfg>([&](int2 inner_pos, int ch) {

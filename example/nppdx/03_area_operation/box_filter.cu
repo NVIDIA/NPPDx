@@ -32,24 +32,6 @@
 #    include <nppi.h>
 #endif
 
-template<typename Ingest, typename BoxBlur, typename Exgest, typename InputTileStorageType,
-         typename OutputTileStorageType>
-__global__ void box_blur_kernel(const uint8_t* input, uint8_t* output, const unsigned int width,
-                                const unsigned int height) {
-    extern __shared__ unsigned char smem[];
-
-    auto tile_storage =
-        nppdx::shared_memory::slice_into_tile_storage<InputTileStorageType, OutputTileStorageType>(smem);
-    auto input_channels  = std::get<0>(tile_storage);
-    auto output_channels = std::get<1>(tile_storage);
-
-    Ingest().execute(input, input_channels, width, height);
-
-    BoxBlur().execute(input_channels, output_channels, width, height);
-
-    Exgest().execute(output_channels, output, width, height);
-}
-
 template<unsigned int KernelW, unsigned int KernelH>
 inline common::nppdx_results<uint8_t> cpu_box_blur(const std::vector<uint8_t>& input, const unsigned int width,
                                                    const unsigned int height, const unsigned int channels) {
@@ -82,56 +64,42 @@ common::nppdx_results<uint8_t> run_nppdx_box_blur(uint8_t* d_input, uint8_t* d_o
                                                   unsigned int warm_up_runs, unsigned int runs) {
     constexpr unsigned int tile_x = 48;
     constexpr unsigned int tile_y = 48;
-    constexpr unsigned int halo_x = (KernelW - 1) / 2;
-    constexpr unsigned int halo_y = (KernelH - 1) / 2;
 
-    using UniHalo = nppdx::Int2D<halo_x, halo_y>;
+    using partial_ingest = decltype(nppdx::InputOutput<nppdx::input_output_direction::ingest>() +
+                                    nppdx::InputFormat<nppdx::packing_format::rgb24>());
 
-    using Ingest = decltype(nppdx::InputOutput<nppdx::input_output_direction::ingest>() +
-                            nppdx::InputFormat<nppdx::packing_format::rgb24>() + nppdx::TileSize<tile_x, tile_y>() +
-                            nppdx::MemoryHalo<UniHalo, UniHalo>() + nppdx::SM<Arch>() + nppdx::Block());
+    using partial_box_blur =
+        decltype(nppdx::Function<nppdx::function::box_blur>() + nppdx::BoxBlur<KernelW, KernelH>());
 
-    using BoxBlur = decltype(nppdx::Function<nppdx::function::box_blur>() + nppdx::BoxBlur<3, 3>() +
-                             nppdx::TileSize<tile_x, tile_y>() + nppdx::MemoryHalo<UniHalo, UniHalo>() +
-                             nppdx::CumulativeHalo<UniHalo, UniHalo>() + nppdx::SM<Arch>() + nppdx::Block());
+    using partial_exgest = decltype(nppdx::InputOutput<nppdx::input_output_direction::exgest>() +
+                                    nppdx::OutputFormat<nppdx::packing_format::rgb24>());
 
+    using args = decltype(nppdx::SM<Arch>() + nppdx::TileSize<tile_x, tile_y>());
 
-    using Exgest = decltype(nppdx::InputOutput<nppdx::input_output_direction::exgest>() +
-                            nppdx::OutputFormat<nppdx::packing_format::rgb24>() + nppdx::TileSize<tile_x, tile_y>() +
-                            nppdx::MemoryHalo<UniHalo, UniHalo>() + nppdx::SM<Arch>() + nppdx::Block());
-
-    static_assert(nppdx::is_supported_v<Ingest, Arch>, "Ingest not supported");
-    static_assert(nppdx::is_supported_v<BoxBlur, Arch>, "BoxBlur not supported");
-    static_assert(nppdx::is_supported_v<Exgest, Arch>, "Exgest not supported");
-
-    using InputTileStorageType  = nppdx::input_storage_of_t<Ingest>;
-    using OutputTileStorageType = nppdx::output_storage_of_t<BoxBlur>;
+    using pipeline = nppdx::pipeline_composer<args, partial_ingest, partial_box_blur, partial_exgest>;
 
     std::cout << "Image: " << width << "x" << height << " RGB24 (" << rgb_size << " bytes)" << std::endl;
-    std::cout << "Tile: " << tile_x << "x" << tile_y << " with halo=" << halo_x << "," << halo_y << "," << halo_x << ","
-              << halo_y << std::endl;
-    std::cout << "Input storage tile: " << Ingest::input_storage.size.x << "x" << Ingest::input_storage.size.y
-              << std::endl;
-    std::cout << "Output storage tile: " << BoxBlur::output_storage.size.x << "x" << BoxBlur::output_storage.size.y
-              << std::endl;
+    std::cout << "Tile: " << tile_x << "x" << tile_y << " with halo=" << pipeline::input_halo.left_top.x << ","
+              << pipeline::input_halo.right_bottom.x << "," << pipeline::input_halo.left_top.y << ","
+              << pipeline::input_halo.right_bottom.y << std::endl;
+    std::cout << "Effective tile: " << pipeline::domain_effective_tiles[0].x << "x"
+              << pipeline::domain_effective_tiles[0].y << std::endl;
 
-    constexpr size_t smem_size =
-        nppdx::shared_memory::compute_total_tile_storage<InputTileStorageType, OutputTileStorageType>();
+    constexpr size_t smem_size = pipeline::shared_memory_size;
     std::cout << "Shared memory: " << smem_size << " bytes per block" << std::endl;
 
-    constexpr dim3 block_dim = Ingest::block_dim;
-    const dim3     grid_dim  = Ingest::calculate_grid_dim(width, height);
+    constexpr dim3     block_dim = pipeline::suggested_block_dim;
+    const nppdx::uint2 image_size(width, height);
+    const dim3         grid_dim = pipeline::calculate_launch_grid_dim(image_size, image_size);
 
     std::cout << "Grid: " << grid_dim.x << "x" << grid_dim.y << " | Block: " << block_dim.x << "x" << block_dim.y
               << std::endl;
 
-    auto kernel_ptr = box_blur_kernel<Ingest, BoxBlur, Exgest, InputTileStorageType, OutputTileStorageType>;
-    CUDA_CHECK_AND_EXIT(cudaFuncSetAttribute(kernel_ptr, cudaFuncAttributeMaxDynamicSharedMemorySize, smem_size));
-
     std::cout << "\nRunning NPPDx box blur..." << std::endl;
 
-    auto nppdx_execution = [&](cudaStream_t stream) {
-        kernel_ptr<<<grid_dim, block_dim, smem_size, stream>>>(d_input, d_output, width, height);
+    const nppdx::int2 size {int(width), int(height)};
+    auto              nppdx_execution = [&](cudaStream_t stream) {
+        common::launch_pipeline<pipeline>(d_input, d_output, size, size, stream);
     };
 
     //Correctness run

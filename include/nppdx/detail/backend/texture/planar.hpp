@@ -18,6 +18,7 @@
 #ifndef NPPDX_DETAIL_BACKEND_TEXTURE_PLANAR_HPP
 #define NPPDX_DETAIL_BACKEND_TEXTURE_PLANAR_HPP
 
+#include "nppdx/detail/backend/formats_impl/float_samples.hpp"
 #include "nppdx/detail/backend/texture/common.hpp"
 #include "nppdx/utils.hpp"
 
@@ -32,10 +33,30 @@ namespace nppdx {
             // channel 0=R,1=G,2=B; YUV: 0=Y,1=U,2=V). rgbp/yuv444p are identity
             // {0,1,2}; bgrp stores B,G,R so it maps {2,1,0}. Mask keeps the value
             // in its valid bits (8-bit: 0xFF; yuv444p10: 10-bit in the LSBs, 0x3FF).
+            // Float arrays (R normalized) are fetched as float; for half-float
+            // arrays the texture unit does the conversion.
             // Mirrors PlanarLoader/PlanarSaver in formats_impl/planar_family.hpp.
             // =================================================================
 
-            template<typename SampleT, uint32_t Mask, int Pch0, int Pch1, int Pch2, typename CellDataType>
+            template<typename SampleT, bit_depth R, uint32_t Mask>
+            __forceinline__ __device__ float planar_tex_fetch(TexObjT tex, int32_t x, int32_t y) {
+                if constexpr (R == bit_depth::normalized) {
+                    return tex2D<float>(tex, x, y);
+                } else {
+                    return float(static_cast<uint32_t>(tex2D<SampleT>(tex, x, y)) & Mask);
+                }
+            }
+
+            template<typename SampleT, bit_depth R>
+            __forceinline__ __device__ SampleT planar_surf_sample(float value) {
+                if constexpr (R == bit_depth::normalized) {
+                    return encode_float_sample<SampleT>(fclampf<R>(value));
+                } else {
+                    return static_cast<SampleT>(fclampf<R>(value));
+                }
+            }
+
+            template<typename SampleT, bit_depth R, uint32_t Mask, int Pch0, int Pch1, int Pch2, typename CellDataType>
             __forceinline__ __device__ void planar_tex_load(
                 const TexObjT* tex, CellDataType& cell,
                 int32_t nCellX, int32_t nCellY, uint32_t imageWidth, uint32_t imageHeight)
@@ -59,15 +80,15 @@ namespace nppdx {
                     for (int col = 0; col < cell_width; ++col) {
                         const int32_t x   = nppdx::clamp_value(basePixelX + col, 0, maxX);
                         const int     idx = row * cell_width + col;
-                        ch0[idx] = float(static_cast<uint32_t>(tex2D<SampleT>(tex[Pch0], x, y)) & Mask);
-                        ch1[idx] = float(static_cast<uint32_t>(tex2D<SampleT>(tex[Pch1], x, y)) & Mask);
-                        ch2[idx] = float(static_cast<uint32_t>(tex2D<SampleT>(tex[Pch2], x, y)) & Mask);
+                        ch0[idx] = planar_tex_fetch<SampleT, R, Mask>(tex[Pch0], x, y);
+                        ch1[idx] = planar_tex_fetch<SampleT, R, Mask>(tex[Pch1], x, y);
+                        ch2[idx] = planar_tex_fetch<SampleT, R, Mask>(tex[Pch2], x, y);
                     }
                 }
             }
 
             // No bounds check: cudaBoundaryModeZero drops out-of-image writes (arrays == plane sizes).
-            // No mask on store: fclampf<R> already bounds the value to [0, (1<<bits)-1] and each channel
+            // No mask on store: fclampf<R> already bounds the value to the depth's range and each channel
             // is written to its own single-channel plane, so there are no stray high bits to strip.
             template<typename SampleT, bit_depth R, int Pch0, int Pch1, int Pch2, typename CellDataType>
             __forceinline__ __device__ void planar_surf_save(
@@ -92,9 +113,9 @@ namespace nppdx {
                     for (int col = 0; col < cell_width; ++col) {
                         const int     idx = row * cell_width + col;
                         const int32_t px  = (basePixelX + col) * elem_bytes;
-                        const SampleT v0  = static_cast<SampleT>(fclampf<R>(ch0[idx]));
-                        const SampleT v1  = static_cast<SampleT>(fclampf<R>(ch1[idx]));
-                        const SampleT v2  = static_cast<SampleT>(fclampf<R>(ch2[idx]));
+                        const SampleT v0  = planar_surf_sample<SampleT, R>(ch0[idx]);
+                        const SampleT v1  = planar_surf_sample<SampleT, R>(ch1[idx]);
+                        const SampleT v2  = planar_surf_sample<SampleT, R>(ch2[idx]);
                         surf2Dwrite(v0, surf[Pch0], px, py, cudaBoundaryModeZero);
                         surf2Dwrite(v1, surf[Pch1], px, py, cudaBoundaryModeZero);
                         surf2Dwrite(v2, surf[Pch2], px, py, cudaBoundaryModeZero);
@@ -105,6 +126,7 @@ namespace nppdx {
             // Reusable backend for the fully-planar family. A new planar format only needs a one-line
             //   template<> struct texture_format_backend<Format>
             //       : planar_texture_backend<SampleT, R, Mask, Pch0, Pch1, Pch2> {};
+            // A new SampleT also needs a surf2Dwrite overload in the Clang compatibility headers.
             template<typename SampleT, bit_depth R, uint32_t Mask, int Pch0, int Pch1, int Pch2>
             struct planar_texture_backend {
                 static constexpr bool is_implemented = true;
@@ -113,11 +135,11 @@ namespace nppdx {
                 __forceinline__ __device__ static void tex_load(const TexObjT* texPlanes,
                                                                 CellDataType& cell, int32_t nCellX, int32_t nCellY,
                                                                 uint32_t imageWidth, uint32_t imageHeight) {
-                    planar_tex_load<SampleT, Mask, Pch0, Pch1, Pch2>(texPlanes, cell, nCellX, nCellY, imageWidth,
-                                                                     imageHeight);
+                    planar_tex_load<SampleT, R, Mask, Pch0, Pch1, Pch2>(texPlanes, cell, nCellX, nCellY, imageWidth,
+                                                                        imageHeight);
                 }
                 template<typename CellDataType>
-                __forceinline__ __device__ static void surf_save(const SurfObjT* surfPlanes,
+                __forceinline__ __device__ static void surf_save(const SurfObjT* surfPlanes, float /*alpha*/,
                                                                  const CellDataType& cell, int32_t nCellX,
                                                                  int32_t nCellY, uint32_t imageWidth,
                                                                  uint32_t imageHeight) {
@@ -145,6 +167,24 @@ namespace nppdx {
             template<>
             struct texture_format_backend<packing_format::bgrp>
                 : planar_texture_backend<unsigned char, bit_depth::bpp_8u, 0xFFu, 2, 1, 0> {};
+
+            // Planar RGB / BGR half float. The CUDA arrays must have a half-float channel format.
+            template<>
+            struct texture_format_backend<packing_format::rgbpf16>
+                : planar_texture_backend<unsigned short, bit_depth::normalized, 0xFFFFu, 0, 1, 2> {};
+
+            template<>
+            struct texture_format_backend<packing_format::bgrpf16>
+                : planar_texture_backend<unsigned short, bit_depth::normalized, 0xFFFFu, 2, 1, 0> {};
+
+            // Planar RGB / BGR float. The CUDA arrays must have a float channel format.
+            template<>
+            struct texture_format_backend<packing_format::rgbpf32>
+                : planar_texture_backend<float, bit_depth::normalized, 0xFFFFFFFFu, 0, 1, 2> {};
+
+            template<>
+            struct texture_format_backend<packing_format::bgrpf32>
+                : planar_texture_backend<float, bit_depth::normalized, 0xFFFFFFFFu, 2, 1, 0> {};
 
         } // namespace backend
     } // namespace detail

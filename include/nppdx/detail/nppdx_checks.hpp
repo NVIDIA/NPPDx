@@ -34,8 +34,6 @@ namespace nppdx {
         // Tile size and format validation is handled by the operation database
         NPPDX_DECL_NCHD bool is_valid_sm(int sm) {
             switch (sm) {
-                case 700:
-                case 720:
                 case 750:
                 case 800:
                 case 860:
@@ -45,6 +43,7 @@ namespace nppdx {
                 case 1000:
                 case 1010:
                 case 1030:
+                case 1070:
                 case 1100:
                 case 1200:
                 case 1210: return true;

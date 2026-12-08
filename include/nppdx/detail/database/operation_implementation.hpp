@@ -19,6 +19,8 @@
 #define NPPDX_DETAIL_DATABASE_OPERATION_IMPLEMENTATION_HPP
 
 #include "nppdx/detail/database/input_output/input_output_operation_implementation.hpp"
+#include "nppdx/detail/database/input_output/coord_map_ingest.hpp"
+#include "nppdx/detail/database/input_output/exgest_resize_implementation.hpp"
 #include "nppdx/detail/database/function/function_operation_implementation.hpp"
 
 #endif // NPPDX_DETAIL_DATABASE_OPERATION_IMPLEMENTATION_HPP

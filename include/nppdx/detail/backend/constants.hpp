@@ -27,8 +27,8 @@ namespace nppdx {
             inline constexpr float scale_16bit_to_8bit = 1.0f / 257.0f;   // Inverse for round trip
             inline constexpr float scale_10bit_to_16bit = 64.06158358f;   // Maps 1023 to 65535 exactly
             inline constexpr float scale_16bit_to_10bit = 1.0f / 64.06158358f; // Inverse for round trip
-            inline constexpr float scale_8bit_to_10bit = 4.0f;            // Keep exact for YUV conversions
-            inline constexpr float scale_10bit_to_8bit = 0.25f;           // Keep exact for YUV conversions
+            inline constexpr float scale_8bit_to_10bit = 1023.0f / 255.0f;
+            inline constexpr float scale_10bit_to_8bit = 255.0f / 1023.0f;
 
             // Scaling constants for value normalization to the range [0, 1] 
             inline constexpr float scale_8bit_to_zerone = 1.0f / 255.0f;

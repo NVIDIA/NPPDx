@@ -1,6 +1,6 @@
 # NPPDx
 
-[![Version](https://img.shields.io/badge/version-v0.1.2-blue)](#)
+[![Version](https://img.shields.io/badge/version-v0.2.0-blue)](#)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE.txt)
 [![Platforms](https://img.shields.io/badge/platform-linux--x86__64%20%7C%20windows--x64-lightgrey)](#prerequisites)
 [![CUDA](https://img.shields.io/badge/CUDA-%3E%3D13.0-76B900)](#prerequisites)
@@ -17,7 +17,7 @@ as composable C++ types, then execute those operations directly inside user CUDA
 kernels.
 
 NPPDx operations are configured at compile time by composing operators such as
-`InputOutput`, `InputFormat`, `OutputFormat`, `Function`, `TileSize`, `SM`, and
+`InputOutput`, `Ingest`, `OutputFormat`, `Function`, `TileSize`, `SM`, and
 `Block`. The resulting operation type exposes launch traits, such as block
 dimensions and shared-memory requirements, and provides an `execute()` member
 function for use in CUDA device code.
@@ -44,11 +44,12 @@ Detailed documentation is available at https://nvidia.github.io/NPPDx/.
 
 NPPDx supports the following packing formats:
 
-- Packed RGB: `rgb24`, `rgb10`, `rgb16`
-- Packed YUV: `y210`, `uyvp`, `v210`, `yuv2`
-- Semi-planar YUV: `nv12`, `p010`, `nv16`, `p216`
+- Packed RGB: `rgb24`, `rgb10`, `rgb16`, `bgr24`, `rgba`, `bgra`, `argb`, `abgr`, `a2bgr10`
+- Packed YUV: `y210`, `uyvp`, `v210`, `yuv2`, `uyvy`, `yvyu`
+- Semi-planar YUV: `nv12`, `nv21`, `p010`, `p016`, `nv16`, `p210`, `p216`
 - Planar RGB/BGR: `rgbp`, `bgrp`
-- Planar YUV: `yuv420p`, `yuv420p10`, `yuv422p`, `yuv422p10`, `yuv444p`,
+- Planar floating point: `rgbpf16`, `bgrpf16`, `rgbpf32`, `bgrpf32`
+- Planar YUV: `yuv420p`, `yv12`, `yuv420p10`, `yuv422p`, `yuv422p10`, `yuv444p`,
   `yuv444p10`
 
 ## Prerequisites
@@ -176,7 +177,7 @@ template<int SM>
 void launch_rgb_to_yuv(const uint8_t* input, uint8_t* output,
                        int width, int height) {
     using Ingest = decltype(nppdx::InputOutput<nppdx::input_output_direction::ingest>() +
-                            nppdx::InputFormat<nppdx::packing_format::rgb24>() +
+                            nppdx::Ingest<nppdx::packing_format::rgb24>() +
                             nppdx::TileSize<48, 48>() + nppdx::SM<SM>() + nppdx::Block());
 
     using Convert = decltype(nppdx::Function<nppdx::function::color_convert>() +
@@ -242,15 +243,16 @@ through headers included by it:
   `make_ushort4`, and `make_float4`.
 - Texture and surface device APIs: `tex2D<T>(cudaTextureObject_t, float, float)`,
   `cudaSurfaceBoundaryMode`, and `surf2Dwrite` overloads for `unsigned char`,
-  `unsigned short`, `uchar2`, `ushort2`, and `uchar4`.
+  `unsigned short`, `float`, `uchar2`, `ushort2`, and `uchar4`.
 - Atomic and control helpers: `atomicAdd`, `atomicCAS` for 16-bit, 32-bit, and
   64-bit unsigned integer storage, plus `__trap` for NPPDx device-side fatal
   errors.
 - Math and utility device functions used by the headers: `floor`, `floorf`,
   `ceil`, `ceilf`, `trunc`, `truncf`, `fabs`, `fabsf`, `sqrtf`, `rintf`,
-  `fminf`, `fmaxf`, `__saturatef`, `__sinf`, `__cosf`, `__expf`, `__powf`,
-  `__logf`, `__byte_perm(unsigned int, unsigned int, unsigned int)` for YUV
-  byte reordering, and device `printf`.
+  `fminf`, `fmaxf`, `fmaf`, `__saturatef`, `__sinf`, `__cosf`, `__expf`,
+  `__powf`, `__logf`, `__byte_perm(unsigned int, unsigned int, unsigned int)`
+  for YUV byte reordering, `__funnelshift_l` and `__funnelshift_r` for packed
+  10-bit formats, `__uint_as_float`, and device `printf`.
 
 ## License
 

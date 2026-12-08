@@ -29,6 +29,9 @@
 
 #    include <cuda_runtime.h>
 
+#    include <nppdx/pipeline.hpp>
+#    include <nppdx/utils.hpp>
+
 #    include "error_checking.hpp"
 #    include "macros.hpp"
 
@@ -81,6 +84,28 @@ namespace common {
 
     using DevBuf     = cuda_runtime::DevBuf;
     using CudaStream = cuda_runtime::CudaStream;
+
+    template<class Pipeline, class InputArg, class OutputArg>
+    __launch_bounds__(nppdx::dim3_product(Pipeline::suggested_block_dim)) __global__
+        void execute_pipeline_kernel(InputArg input, OutputArg output, nppdx::int2 input_size,
+                                     nppdx::int2 output_size) {
+        extern __shared__ __align__(16) unsigned char smem[];
+        auto                                          arena = nppdx::make_pipeline_arena<Pipeline>(smem);
+        nppdx::execute_pipeline<Pipeline>(arena, input, output, input_size, output_size);
+    }
+
+    template<class Pipeline, class InputArg, class OutputArg>
+    NPPDX_DECL_H void launch_pipeline(const InputArg& input, const OutputArg& output, nppdx::int2 input_size,
+                                      nppdx::int2 output_size, cudaStream_t stream = nullptr) {
+        constexpr dim3 block_dim = Pipeline::suggested_block_dim;
+        const dim3 grid_dim = Pipeline::calculate_launch_grid_dim(nppdx::uint2(input_size), nppdx::uint2(output_size));
+        constexpr int total_smem = Pipeline::shared_memory_size;
+
+        auto kernel_ptr = execute_pipeline_kernel<Pipeline, InputArg, OutputArg>;
+        CUDA_CHECK_AND_EXIT(cudaFuncSetAttribute(kernel_ptr, cudaFuncAttributeMaxDynamicSharedMemorySize, total_smem));
+
+        kernel_ptr<<<grid_dim, block_dim, total_smem, stream>>>(input, output, input_size, output_size);
+    }
 } // namespace common
 
 #endif

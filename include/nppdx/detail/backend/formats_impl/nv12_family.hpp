@@ -73,7 +73,9 @@ namespace nppdx {
                 }
             };
 
-            template<typename T, bool VDecimate, typename CellDataType, int InputShift = 0>
+            // SwapUV: the chroma plane holds V first (nv21). Only which cell channel receives the
+            // first sample of each pair changes.
+            template<typename T, bool VDecimate, typename CellDataType, int InputShift = 0, bool SwapUV = false>
             struct NV12Loader {
 
                 using Base                                = NV12Base<T, VDecimate, CellDataType>;
@@ -102,8 +104,8 @@ namespace nppdx {
                     int32_t base_pixel_y = cell_y * cell_height;
 
                     float* ch_Y = cell.channel_ptr(0);
-                    float* ch_U = cell.channel_ptr(1);
-                    float* ch_V = cell.channel_ptr(2);
+                    float* ch_U = cell.channel_ptr(SwapUV ? 2 : 1);
+                    float* ch_V = cell.channel_ptr(SwapUV ? 1 : 2);
 
                     if (Base::use_fast_path(y_plane, y_stride, uv_plane, uv_stride, base_pixel_x, base_pixel_y, image_width, image_height)) {
                         fast_load(y_plane, uv_plane, y_stride, uv_stride, base_pixel_x, base_pixel_y, ch_Y, ch_U, ch_V);
@@ -246,7 +248,8 @@ namespace nppdx {
                 }
             }; // NV12Loader
 
-            template<typename T, bit_depth R, bool VDecimate, typename CellDataType, int OutputShift = 0>
+            template<typename T, bit_depth R, bool VDecimate, typename CellDataType, int OutputShift = 0,
+                     bool SwapUV = false>
             struct NV12Saver {
 
                 using Base                                = NV12Base<T, VDecimate, CellDataType>;
@@ -275,8 +278,8 @@ namespace nppdx {
                     int32_t base_pixel_y = cell_y * cell_height;
 
                     const float* ch_Y = cell.channel_ptr(0);
-                    const float* ch_U = cell.channel_ptr(1);
-                    const float* ch_V = cell.channel_ptr(2);
+                    const float* ch_U = cell.channel_ptr(SwapUV ? 2 : 1);
+                    const float* ch_V = cell.channel_ptr(SwapUV ? 1 : 2);
 
                     if (Base::use_fast_path(y_plane, y_stride, uv_plane, uv_stride, base_pixel_x, base_pixel_y, image_width, image_height)) {
                         fast_save(y_plane, uv_plane, y_stride, uv_stride, clip, base_pixel_x, base_pixel_y, ch_Y, ch_U,
@@ -320,13 +323,14 @@ namespace nppdx {
                                 SaveBlock tosave_UV;
 #pragma unroll
                                 for (int i = 0; i < cell_width / 2; ++i) {
-                                    // Just an average values from current and the next row
-                                    float U = (row_U[2 * i] + row_U[2 * i + 1] + row_U[cell_width + 2 * i] +
-                                               row_U[cell_width + 2 * i + 1]) /
-                                              4;
-                                    float V = (row_V[2 * i] + row_V[2 * i + 1] + row_V[cell_width + 2 * i] +
-                                               row_V[cell_width + 2 * i + 1]) /
-                                              4;
+                                    // Average with the next row, columns first: every 4:2:0 path
+                                    // must sum in this order or fclampf can round differently.
+                                    const float U = ((row_U[2 * i] + row_U[cell_width + 2 * i]) +
+                                                     (row_U[2 * i + 1] + row_U[cell_width + 2 * i + 1])) *
+                                                    0.25f;
+                                    const float V = ((row_V[2 * i] + row_V[cell_width + 2 * i]) +
+                                                     (row_V[2 * i + 1] + row_V[cell_width + 2 * i + 1])) *
+                                                    0.25f;
 
                                     tosave_UV.value[2 * i]     = to_sample(U, clip);
                                     tosave_UV.value[2 * i + 1] = to_sample(V, clip);
@@ -394,12 +398,12 @@ namespace nppdx {
                                         // If we know that we should save UV, we just average values from the cell
                                         float U, V;
                                         if constexpr (VDecimate) {
-                                            U = (row_U[2 * i] + row_U[2 * i + 1] + row_U[cell_width + 2 * i] +
-                                                 row_U[cell_width + 2 * i + 1]) /
-                                                4;
-                                            V = (row_V[2 * i] + row_V[2 * i + 1] + row_V[cell_width + 2 * i] +
-                                                 row_V[cell_width + 2 * i + 1]) /
-                                                4;
+                                            U = ((row_U[2 * i] + row_U[cell_width + 2 * i]) +
+                                                 (row_U[2 * i + 1] + row_U[cell_width + 2 * i + 1])) *
+                                                0.25f;
+                                            V = ((row_V[2 * i] + row_V[cell_width + 2 * i]) +
+                                                 (row_V[2 * i + 1] + row_V[cell_width + 2 * i + 1])) *
+                                                0.25f;
                                         } else {
                                             U = (row_U[2 * i] + row_U[2 * i + 1]) / 2;
                                             V = (row_V[2 * i] + row_V[2 * i + 1]) / 2;
@@ -415,10 +419,12 @@ namespace nppdx {
 
             }; // NV12Saver
             
-            // Formats adapters that use NV12 backend
-
-            template<>
-            struct format_backend<packing_format::nv12> {
+            // Semi-planar YUV: a Y plane and an interleaved chroma plane. VDecimate halves the chroma
+            // plane's height (4:2:0) or keeps it at full height (4:2:2). Shift places a sample above that
+            // many low bits of its container, so the cell always holds canonical values. SwapUV stores
+            // each chroma pair V first.
+            template<typename T, bit_depth R, bool VDecimate, int Shift = 0, bool SwapUV = false>
+            struct nv12_family_backend {
                 static constexpr bool is_implemented = true;
 
                 template<typename CellDataType>
@@ -426,86 +432,7 @@ namespace nppdx {
                                                                  CellDataType& cell, const int32_t nCellX,
                                                                  const int32_t nCellY, const uint32_t imageWidth,
                                                                  const uint32_t imageHeight) {
-                    NV12Loader<uint8_t, /*VDecimate=*/true, CellDataType>::load(src, stride, cell, nCellX, nCellY, imageWidth, imageHeight);
-                }
-
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_save(uint8_t** dst, const size_t* stride, bool clip,
-                                                                 float alpha, const CellDataType& cell,
-                                                                 const int32_t nCellX, const int32_t nCellY,
-                                                                 const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    NV12Saver<uint8_t, bit_depth::bpp_8u, /*VDecimate=*/true, CellDataType>::save(dst, stride, clip, cell, nCellX, nCellY,
-                                                                              imageWidth, imageHeight);
-                }
-            };
-
-            template<>
-            struct format_backend<packing_format::p010> {
-                static constexpr bool is_implemented = true;
-
-                // The same format as NV12, but 10-bit data stored in the upper bits of uint16_t (bits
-                // [15:6]). InputShift / OutputShift = 6 push the int<->float conversion down into the
-                // generic NV12 helpers, so the cell always holds canonical 10-bit values [0, 1023] — no
-                // wrapper pass, no temp_cell scratch.
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_load(const uint8_t** src, const size_t* stride,
-                                                                 CellDataType& cell, const int32_t nCellX,
-                                                                 const int32_t nCellY, const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    NV12Loader<uint16_t, /*VDecimate=*/true, CellDataType, /*InputShift=*/6>::load(src, stride, cell, nCellX, nCellY,
-                                                                              imageWidth, imageHeight);
-                }
-
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_save(uint8_t** dst, const size_t* stride, bool clip,
-                                                                 float alpha, const CellDataType& cell,
-                                                                 const int32_t nCellX, const int32_t nCellY,
-                                                                 const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    NV12Saver<uint16_t, bit_depth::bpp_10u, /*VDecimate=*/true, CellDataType, /*OutputShift=*/6>::save(
-                        dst, stride, clip, cell, nCellX, nCellY, imageWidth, imageHeight);
-                }
-            };
-
-            template<>
-            struct format_backend<packing_format::nv16> {
-                static constexpr bool is_implemented = true;
-
-                // Same semi-planar layout as NV12, but 4:2:2: chroma keeps full vertical resolution
-                // (VDecimate = false), so the UV plane has the same height as the Y plane.
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_load(const uint8_t** src, const size_t* stride,
-                                                                 CellDataType& cell, const int32_t nCellX,
-                                                                 const int32_t nCellY, const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    NV12Loader<uint8_t, /*VDecimate=*/false, CellDataType>::load(src, stride, cell, nCellX, nCellY,
-                                                                                imageWidth, imageHeight);
-                }
-
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_save(uint8_t** dst, const size_t* stride, bool clip,
-                                                                 float alpha, const CellDataType& cell,
-                                                                 const int32_t nCellX, const int32_t nCellY,
-                                                                 const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    NV12Saver<uint8_t, bit_depth::bpp_8u, /*VDecimate=*/false, CellDataType>::save(
-                        dst, stride, clip, cell, nCellX, nCellY, imageWidth, imageHeight);
-                }
-            };
-
-            template<>
-            struct format_backend<packing_format::p216> {
-                static constexpr bool is_implemented = true;
-
-                // 16-bit counterpart of nv16: semi-planar YUV 4:2:2 with full 16-bit samples (the data
-                // fills the whole word, so no InputShift/OutputShift unlike p010). VDecimate = false.
-                template<typename CellDataType>
-                __forceinline__ __device__ static void safe_load(const uint8_t** src, const size_t* stride,
-                                                                 CellDataType& cell, const int32_t nCellX,
-                                                                 const int32_t nCellY, const uint32_t imageWidth,
-                                                                 const uint32_t imageHeight) {
-                    NV12Loader<uint16_t, /*VDecimate=*/false, CellDataType>::load(src, stride, cell, nCellX, nCellY,
+                    NV12Loader<T, VDecimate, CellDataType, Shift, SwapUV>::load(src, stride, cell, nCellX, nCellY,
                                                                                  imageWidth, imageHeight);
                 }
 
@@ -515,10 +442,34 @@ namespace nppdx {
                                                                  const int32_t nCellX, const int32_t nCellY,
                                                                  const uint32_t imageWidth,
                                                                  const uint32_t imageHeight) {
-                    NV12Saver<uint16_t, bit_depth::bpp_16u, /*VDecimate=*/false, CellDataType>::save(
-                        dst, stride, clip, cell, nCellX, nCellY, imageWidth, imageHeight);
+                    NV12Saver<T, R, VDecimate, CellDataType, Shift, SwapUV>::save(dst, stride, clip, cell, nCellX,
+                                                                                   nCellY, imageWidth, imageHeight);
                 }
             };
+
+            template<>
+            struct format_backend<packing_format::nv12> : nv12_family_backend<uint8_t, bit_depth::bpp_8u, true> {};
+
+            // 10-bit samples in bits [15:6].
+            template<>
+            struct format_backend<packing_format::p010> : nv12_family_backend<uint16_t, bit_depth::bpp_10u, true, 6> {};
+
+            template<>
+            struct format_backend<packing_format::nv16> : nv12_family_backend<uint8_t, bit_depth::bpp_8u, false> {};
+
+            template<>
+            struct format_backend<packing_format::p216> : nv12_family_backend<uint16_t, bit_depth::bpp_16u, false> {};
+
+            // 10-bit samples in bits [15:6].
+            template<>
+            struct format_backend<packing_format::p210> : nv12_family_backend<uint16_t, bit_depth::bpp_10u, false, 6> {};
+
+            template<>
+            struct format_backend<packing_format::p016> : nv12_family_backend<uint16_t, bit_depth::bpp_16u, true> {};
+
+            template<>
+            struct format_backend<packing_format::nv21>
+                : nv12_family_backend<uint8_t, bit_depth::bpp_8u, true, 0, /*SwapUV=*/true> {};
 
         } // namespace backend
     } // namespace detail

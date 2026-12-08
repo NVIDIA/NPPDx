@@ -27,14 +27,14 @@
 
 // NVRTC version check
 #    ifndef NPPDX_IGNORE_DEPRECATED_COMPILER
-#        if !(__CUDACC_VER_MAJOR__ >= 12)
-#            error NPPDx requires NVRTC from CUDA Toolkit 12.0 or newer
+#        if !(__CUDACC_VER_MAJOR__ >= 13)
+#            error NPPDx requires NVRTC from CUDA Toolkit 13.0 or newer
 #        endif
 #    endif // NPPDX_IGNORE_DEPRECATED_COMPILER
 
 // NVRTC compilation checks
 #    ifndef NPPDX_IGNORE_DEPRECATED_COMPILER
-static_assert((__CUDACC_VER_MAJOR__ >= 12), "NPPDx requires CUDA Runtime 12.0 or newer to work with NVRTC");
+static_assert((__CUDACC_VER_MAJOR__ >= 13), "NPPDx requires CUDA Runtime 13.0 or newer to work with NVRTC");
 #    endif // NPPDX_IGNORE_DEPRECATED_COMPILER
 
 #elif defined(NPPDX_CLANG_CUDA_COMPAT)
@@ -55,27 +55,18 @@ static_assert((__CUDACC_VER_MAJOR__ >= 12), "NPPDx requires CUDA Runtime 12.0 or
 
 // NVCC compilation
 
-static_assert(CUDART_VERSION >= 12000, "NPPDx requires CUDA Runtime 12.0 or newer");
-static_assert(CUDA_VERSION >= 12000, "NPPDx requires CUDA Toolkit 12.0 or newer");
+static_assert(CUDART_VERSION >= 13000, "NPPDx requires CUDA Runtime 13.0 or newer");
+static_assert(CUDA_VERSION >= 13000, "NPPDx requires CUDA Toolkit 13.0 or newer");
 #    ifdef __NVCC__
-static_assert((__CUDACC_VER_MAJOR__ >= 12), "NPPDx requires NVCC 12.0 or newer");
+static_assert((__CUDACC_VER_MAJOR__ >= 13), "NPPDx requires NVCC 13.0 or newer");
 #    endif
-
-// SM89 MMA's require NVCC 12.4
-#    ifndef NPPDX_SUPPORTS_SM89_MMA
-#        define NPPDX_SUPPORTS_SM89_MMA \
-            ((__CUDACC_VER_MAJOR__ == 12 && __CUDACC_VER_MINOR__ >= 4) || __CUDACC_VER_MAJOR__ >= 13)
-#        if (defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 890))
-#            define NPPDX_ARCH_MMA_SM89_ENABLED
-#        endif
-#    endif // NPPDX_SUPPORTS_SM89_MMA
 
 #    ifndef NPPDX_IGNORE_DEPRECATED_COMPILER
 
-// Test for GCC 7+
+// Test for GCC 8+
 #        if defined(__GNUC__) && !defined(__clang__)
-#            if (__GNUC__ < 7)
-#                error NPPDx requires GCC in version 7 or newer
+#            if (__GNUC__ < 8)
+#                error NPPDx requires GCC in version 8 or newer
 #            endif
 #        endif // __GNUC__
 

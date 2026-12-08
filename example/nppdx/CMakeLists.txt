@@ -25,7 +25,7 @@ if(NPPDX_BUILD_CUDA_EXAMPLES)
 endif()
 
 # NPPDx project
-project(nppdx_examples VERSION 0.1.2 LANGUAGES ${NPPDX_EXAMPLE_PROJECT_LANGUAGES})
+project(nppdx_examples VERSION 0.2.0 LANGUAGES ${NPPDX_EXAMPLE_PROJECT_LANGUAGES})
 
 if(PROJECT_IS_TOP_LEVEL)
     # Enable running examples with CTest
@@ -106,14 +106,21 @@ if(PROJECT_IS_TOP_LEVEL)
         set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler \"${NPPDX_CUDA_CXX_FLAGS}\"")
     endif()
 
+    if(CMAKE_CUDA_COMPILER_VERSION AND CMAKE_CUDA_COMPILER_VERSION VERSION_LESS 13.0)
+        message(FATAL_ERROR "NPPDx requires CUDA Toolkit 13.0 or newer, found ${CMAKE_CUDA_COMPILER_VERSION}")
+    endif()
+
     # Targeted CUDA Architectures, see https://cmake.org/cmake/help/latest/prop_tgt/CUDA_ARCHITECTURES.html#prop_tgt:CUDA_ARCHITECTURES
-    set(NPPDX_CUDA_ARCHITECTURES 70-real;80-real CACHE
-        STRING "List of targeted NPPDx CUDA architectures, for example \"70-real;75-real;80\""
+    set(NPPDX_CUDA_ARCHITECTURES 80-real CACHE
+        STRING "List of targeted NPPDx CUDA architectures, for example \"75-real;80\""
     )
     # Remove unsupported architectures
-    list(REMOVE_ITEM NPPDX_CUDA_ARCHITECTURES 30;32;35;37;50;52;53)
-    list(REMOVE_ITEM NPPDX_CUDA_ARCHITECTURES 30-real;32-real;35-real;37-real;50-real;52-real;53-real;)
-    list(REMOVE_ITEM NPPDX_CUDA_ARCHITECTURES 30-virtual;32-virtual;35-virtual;37-virtual;50-virtual;52-virtual;53-virtual)
+    foreach(NPPDX_DEAD_ARCH 30 32 35 37 50 52 53 60 61 62 70 72)
+        list(REMOVE_ITEM NPPDX_CUDA_ARCHITECTURES
+             ${NPPDX_DEAD_ARCH}
+             ${NPPDX_DEAD_ARCH}-real
+             ${NPPDX_DEAD_ARCH}-virtual)
+    endforeach()
     message(STATUS "Targeted NPPDx CUDA Architectures: ${NPPDX_CUDA_ARCHITECTURES}")
 
     if(NPPDX_BUILD_CUDA_EXAMPLES OR NPPDX_BUILD_CLANG_PTX_EXAMPLES)
@@ -532,9 +539,14 @@ if(NPPDX_BUILD_CUDA_EXAMPLES)
     add_nppdx_example(nppdx_examples 00_introduction/introduction_example.cu)
     add_nppdx_example(nppdx_examples 00_introduction/introduction_example_shared_memory.cu)
     add_nppdx_example(nppdx_examples 00_introduction/texture_example.cu)
+    add_nppdx_example(nppdx_examples 00_introduction/crop_example.cu)
+    add_nppdx_example(nppdx_examples 00_introduction/crop_example_shared_memory.cu)
     add_nppdx_example(nppdx_examples 01_color_conversion/image_conversion_example.cu)
     add_nppdx_example(nppdx_examples 01_color_conversion/limited_range_example.cu)
     add_nppdx_example(nppdx_examples 02_fused_pointwise/rgb_gamma_example.cu)
+    add_nppdx_example(nppdx_examples 02_fused_pointwise/user_defined_pointwise_function_example.cu)
+    target_compile_options(02_fused_pointwise_user_defined_pointwise_function_example PRIVATE
+        "$<$<COMPILE_LANG_AND_ID:CUDA,NVIDIA>:--extended-lambda>")
     add_nppdx_example_with_npp(nppdx_examples 03_area_operation/box_filter.cu)
     add_nppdx_example_with_npp(nppdx_examples 03_area_operation/box_filter_fused_conversion.cu)
     add_nppdx_example_with_npp(nppdx_examples 03_area_operation/gaussian_blur_fused_conversion.cu)
@@ -542,7 +554,11 @@ if(NPPDX_BUILD_CUDA_EXAMPLES)
     add_nppdx_example_with_npp(nppdx_examples 03_area_operation/sharpen_fused_conversion.cu)
     add_nppdx_example_with_npp(nppdx_examples 03_area_operation/median_fused_conversion.cu)
     add_nppdx_example(nppdx_examples 04_resize/resize_example.cu)
+    add_nppdx_example(nppdx_examples 04_resize/exgest_resize_example.cu)
     add_nppdx_example_with_npp(nppdx_examples 04_resize/fused_resize.cu)
+    add_nppdx_example(nppdx_examples 05_pipeline_composer/execute_pipeline_example.cu)
+    add_nppdx_example(nppdx_examples 05_pipeline_composer/multi_output_same_kernel_example.cu)
+    add_nppdx_example(nppdx_examples 05_pipeline_composer/crop_pipeline_example.cu)
 endif()
 
 if(NPPDX_BUILD_CLANG_PTX_EXAMPLES)

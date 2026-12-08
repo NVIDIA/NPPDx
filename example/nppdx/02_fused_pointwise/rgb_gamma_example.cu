@@ -22,6 +22,7 @@
 #include <tuple>
 #include <vector>
 #include <string>
+#include <fstream>
 
 #include "../common.hpp"
 
@@ -31,27 +32,24 @@ namespace {
 
     // Kernels
 
-    template<typename RGBIngest, typename RGBExgest, typename GammaForward,
-             typename GammaInverse = void>
+    template<typename Pipeline>
     __global__ void rgb24_ingest_exgest_simple_gamma_kernel(const uint8_t* rgb_input,  // RGB24 input
                                                             uint8_t*       rgb_output, // RGB24 output
                                                             int width, int height) {
-        // Internal processing format (RGB float)
-        float rgb_data[RGBIngest::elements_per_thread];
+        extern __shared__ __align__(16) unsigned char smem[];
+        auto                                          arena = nppdx::make_pipeline_arena<Pipeline>(smem);
 
-        // Step 1: INGEST - Load RGB24 and convert to internal format
-        RGBIngest().execute(rgb_input, rgb_data, width, height);
+        static_assert(Pipeline::op_count == 3 || Pipeline::op_count == 4,
+                      "rgb_gamma_example expects ingest + gamma [+ gamma] + exgest pipelines");
 
-        // Step 2: Forward gamma transform is applied.
-        GammaForward().execute(rgb_data, width, height);
-        if constexpr (!std::is_same_v<GammaInverse, void>) {
-            // Step 2a: Inverse gamma transform is applied.
-            // The output of the Inverse transform has to be the same as the input.
-            GammaInverse().execute(rgb_data, width, height);
+        nppdx::execute_pipeline_stage<0, Pipeline>(arena, rgb_input, width, height);
+        nppdx::execute_pipeline_stage<1, Pipeline>(arena, width, height);
+
+        if constexpr (Pipeline::op_count == 4) {
+            nppdx::execute_pipeline_stage<2, Pipeline>(arena, width, height);
         }
 
-        // Step 3: EXGEST - Convert internal format back to RGB24 and store
-        RGBExgest().execute(rgb_data, rgb_output, width, height);
+        nppdx::execute_pipeline_stage<Pipeline::op_count - 1, Pipeline>(arena, rgb_output, width, height);
     }
 
 
@@ -59,6 +57,17 @@ namespace {
     constexpr int width    = 312;
     constexpr int height   = 376;
     constexpr int rgb_size = width * height * 3;
+
+    static void write_image_to_rgb_file(const std::string& file_name, const std::vector<uint8_t>& h_image_data,
+                                        const std::string& image_type) {
+        std::ofstream rgb_file(file_name, std::ios::binary);
+        if (rgb_file) {
+            rgb_file.write(reinterpret_cast<const char*>(h_image_data.data()), rgb_size);
+            std::cout << image_type << " image is written to the file: " << file_name << std::endl;
+        } else {
+            std::cout << "Unable to write " << image_type << " image to a file" << std::endl;
+        }
+    }
 
     static auto check_output_error(const std::vector<uint8_t>& h_rgb24_input,
                                    uint8_t* d_output) -> std::tuple<std::vector<uint8_t>, std::vector<uint8_t>> {
@@ -84,29 +93,22 @@ namespace {
     using transfer_fun = nppdx::gamma_transfer_function;
     using nppdx::gamma_dir;
 
-#define ASSERT_SUPPORTED(Arch, Op) \
-    static_assert(nppdx::is_supported_v<Op, Arch>, #Op " invalid or not supported for this architecture")
-
     template<int Arch>
     struct ExampleContext {
-        using BaseOp = decltype(nppdx::TileSize<32, 16> {} + nppdx::SM<Arch> {});
+        static constexpr unsigned int tile_x = 32;
+        static constexpr unsigned int tile_y = 16;
 
-        using GammaBaseOp = decltype(nppdx::Function<nppdx::function::gamma> {} + BaseOp {});
+        using args = decltype(nppdx::SM<Arch>() + nppdx::TileSize<tile_x, tile_y>());
+
+        using RGBIngestPartial = decltype(nppdx::InputOutput<nppdx::input_output_direction::ingest>() +
+                                          nppdx::InputFormat<nppdx::packing_format::rgb24>());
+
+        using RGBExgestPartial = decltype(nppdx::InputOutput<nppdx::input_output_direction::exgest>() +
+                                          nppdx::OutputFormat<nppdx::packing_format::rgb24>());
 
         template<nppdx::gamma_dir Dir, transfer_fun TransferFun>
-        using GammaOp = decltype(nppdx::GammaTransform<nppdx::bit_depth::bpp_8u, Dir, TransferFun> {} + GammaBaseOp {} +
-                                 nppdx::Block {});
-
-        using RGBIngest = decltype(nppdx::InputOutput<nppdx::input_output_direction::ingest>() +
-                                   nppdx::InputFormat<nppdx::packing_format::rgb24>() + BaseOp() + nppdx::Block {});
-        ASSERT_SUPPORTED(Arch, RGBIngest);
-
-        using RGBExgest = decltype(nppdx::InputOutput<nppdx::input_output_direction::exgest>() +
-                                   nppdx::OutputFormat<nppdx::packing_format::rgb24>() + BaseOp() + nppdx::Block {});
-        ASSERT_SUPPORTED(Arch, RGBExgest);
-
-        static constexpr dim3 block_dim = RGBIngest::block_dim;
-        static constexpr dim3 grid_dim  = RGBIngest::calculate_grid_dim(width, height);
+        using GammaPartial = decltype(nppdx::Function<nppdx::function::gamma>() +
+                                      nppdx::GammaTransform<nppdx::bit_depth::bpp_8u, Dir, TransferFun>());
 
         int rgb_gamma_example();
 
@@ -123,9 +125,18 @@ namespace {
 
             CUDA_CHECK_AND_EXIT(cudaMemcpy(d_input.d_buf, h_rgb24_input.data(), rgb_size, cudaMemcpyHostToDevice));
 
-            // Launch HLG kernel
-            rgb24_ingest_exgest_simple_gamma_kernel<RGBIngest, RGBExgest, FirstGammaOp, SecondGammaOp>
-                <<<grid_dim, block_dim>>>(d_input.d_buf, d_output.d_buf, width, height);
+            using pipeline = std::conditional_t<
+                std::is_same_v<SecondGammaOp, void>,
+                nppdx::pipeline_composer<args, RGBIngestPartial, FirstGammaOp, RGBExgestPartial>,
+                nppdx::pipeline_composer<args, RGBIngestPartial, FirstGammaOp, SecondGammaOp, RGBExgestPartial>>;
+
+            constexpr dim3     block_dim = pipeline::suggested_block_dim;
+            const nppdx::uint2 image_size(width, height);
+            const dim3         grid_dim  = pipeline::calculate_launch_grid_dim(image_size, image_size);
+            constexpr size_t   smem_size = pipeline::shared_memory_size;
+
+            rgb24_ingest_exgest_simple_gamma_kernel<pipeline>
+                <<<grid_dim, block_dim, smem_size>>>(d_input.d_buf, d_output.d_buf, width, height);
 
             CUDA_CHECK_AND_EXIT(cudaDeviceSynchronize());
 
@@ -135,9 +146,7 @@ namespace {
             if constexpr (is_verification) {
                 std::vector<uint8_t> difference_image;
                 std::tie(h_output_image, difference_image) = check_output_error(h_rgb24_input, d_output.d_buf);
-                const std::string difference_filename      = prefix + "_diff.rgb";
-                common::write_output_file(difference_filename.c_str(), difference_image.data(),
-                                          difference_image.size());
+                write_image_to_rgb_file(prefix + "_diff.rgb", difference_image, "Difference");
             } else {
                 // Copy results to host
                 h_output_image = std::vector<uint8_t>(rgb_size);
@@ -145,8 +154,7 @@ namespace {
                     cudaMemcpy(h_output_image.data(), d_output.d_buf, rgb_size, cudaMemcpyDeviceToHost));
             }
 
-            const std::string output_filename = prefix + "_result.rgb";
-            common::write_output_file(output_filename.c_str(), h_output_image.data(), h_output_image.size());
+            write_image_to_rgb_file(prefix + "_result.rgb", h_output_image, "Output");
         }
     };
 
@@ -159,24 +167,74 @@ namespace {
 
         std::cout << "Image dimensions: " << width << "x" << height << std::endl;
 
-        using GammaFwd_SDR = GammaOp<gamma_dir::forward, transfer_fun::SDR>;
-        using GammaInv_SDR = GammaOp<gamma_dir::inverse, transfer_fun::SDR>;
-        using GammaFwd_HLG = GammaOp<gamma_dir::forward, transfer_fun::HLG>;
-        using GammaInv_HLG = GammaOp<gamma_dir::inverse, transfer_fun::HLG>;
-        using GammaFwd_PQ  = GammaOp<gamma_dir::forward, transfer_fun::PQ>;
-        using GammaInv_PQ  = GammaOp<gamma_dir::inverse, transfer_fun::PQ>;
+        using GammaFwd_SDR = GammaPartial<gamma_dir::forward, transfer_fun::SDR>;
+        using GammaInv_SDR = GammaPartial<gamma_dir::inverse, transfer_fun::SDR>;
+        using GammaFwd_HLG = GammaPartial<gamma_dir::forward, transfer_fun::HLG>;
+        using GammaInv_HLG = GammaPartial<gamma_dir::inverse, transfer_fun::HLG>;
+        using GammaFwd_PQ  = GammaPartial<gamma_dir::forward, transfer_fun::PQ>;
+        using GammaInv_PQ  = GammaPartial<gamma_dir::inverse, transfer_fun::PQ>;
 
-        ASSERT_SUPPORTED(Arch, GammaFwd_SDR);
-        ASSERT_SUPPORTED(Arch, GammaInv_SDR);
-        ASSERT_SUPPORTED(Arch, GammaFwd_HLG);
-        ASSERT_SUPPORTED(Arch, GammaInv_HLG);
-        ASSERT_SUPPORTED(Arch, GammaFwd_PQ);
-        ASSERT_SUPPORTED(Arch, GammaInv_PQ);
+        using launch_pipeline        = nppdx::pipeline_composer<args, RGBIngestPartial, GammaFwd_SDR, RGBExgestPartial>;
+        constexpr dim3     block_dim = launch_pipeline::suggested_block_dim;
+        const nppdx::uint2 image_size(width, height);
+        const dim3         grid_dim  = launch_pipeline::calculate_launch_grid_dim(image_size, image_size);
+        constexpr size_t   smem_size = launch_pipeline::shared_memory_size;
 
-        std::vector<uint8_t> h_rgb24_input = common::load_or_generate_rgb_test_data(width, height);
+        // populate host vector with values from the image
+        constexpr int        rgb_size = width * height * 3;
+        std::vector<uint8_t> h_rgb24_input(rgb_size);
+
+        std::vector<std::string> rgb_paths = {
+            "images/cow_312x376.rgb24",                    // Build directory (preferred)
+            "example/nppdx/images/cow_312x376.rgb24",      // From build directory to common images
+            "../../../../common/images/cow_312x376.rgb24", // Fallback for manual builds
+        };
+
+        bool rgb_found = false;
+        for (const auto& path : rgb_paths) {
+            std::ifstream rgb_file(path, std::ios::binary);
+            if (rgb_file) {
+                rgb_file.read(reinterpret_cast<char*>(h_rgb24_input.data()), rgb_size);
+                if (rgb_file.gcount() == rgb_size) {
+                    std::cout << "Found RGB file at: " << path << std::endl;
+                    std::cout << "Successfully loaded RGB24 file: " << rgb_size << " bytes" << std::endl;
+                    rgb_found = true;
+                    break;
+                }
+                rgb_file.close();
+            }
+        }
+
+        if (!rgb_found) {
+            std::cout << "RGB24 file not found, creating synthetic RGB data for testing" << std::endl;
+            // Create SIMPLE TEST DATA like working example - solid color blocks
+
+            // Test with simple solid colors that are easy to verify
+            uint8_t test_colors[4][3] = {
+                {0, 0, 0},       // Black
+                {255, 255, 255}, // White
+                {255, 0, 0},     // Red
+                {0, 255, 0}      // Green
+            };
+
+            int block_size = width / 2; // 2x2 blocks for 4 colors
+            for (int y = 0; y < height; ++y) {
+                for (int x = 0; x < width; ++x) {
+                    int block_x   = x / block_size;
+                    int block_y   = y / block_size;
+                    int color_idx = (block_y * 2 + block_x) % 4;
+
+                    int idx                = (y * width + x) * 3;
+                    h_rgb24_input[idx + 0] = test_colors[color_idx][0]; // R
+                    h_rgb24_input[idx + 1] = test_colors[color_idx][1]; // G
+                    h_rgb24_input[idx + 2] = test_colors[color_idx][2]; // B
+                }
+            }
+        }
 
         std::cout << "Launch Config - Grid: " << grid_dim.x << "x" << grid_dim.y << ", Block: " << block_dim.x << "x"
                   << block_dim.y << std::endl;
+        std::cout << "Shared memory: " << smem_size << " bytes per block" << std::endl;
 
         std::cout << "\n=== [EXAMPLE 1.1] : SDR Gamma Correctness === \n";
         do_gamma_test<GammaFwd_SDR, GammaInv_SDR>("SDR_correctness", h_rgb24_input);

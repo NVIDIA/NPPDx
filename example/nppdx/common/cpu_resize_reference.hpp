@@ -16,13 +16,15 @@
  */
 
 // CPU golden resize used by public examples (e.g. fused_resize). Logic matches test/common/cpu/test_cpu_reference.hpp
-// separable resize<J,K,Method,...> for pass/fail vs NPPDx without pulling test targets into example CMake.
+// resize<J,K,Method,...> for pass/fail vs NPPDx without pulling test targets into example CMake. lanczos3 is radial
+// (2D); every other method, lanczos3_separable included, is the product of 1D weights.
 #ifndef NPPDX_EXAMPLE_COMMON_CPU_RESIZE_REFERENCE_HPP
 #define NPPDX_EXAMPLE_COMMON_CPU_RESIZE_REFERENCE_HPP
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <type_traits>
 #include <vector>
 
@@ -37,7 +39,8 @@ inline T round_to(float val) {
     if constexpr (std::is_same_v<T, float>) {
         return val;
     } else {
-        return static_cast<T>(val + 0.5f);
+        // Ringing filters overshoot the range; clamp as exgest does
+        return static_cast<T>(std::clamp(val + 0.5f, 0.0f, float(std::numeric_limits<T>::max())));
     }
 }
 
@@ -61,7 +64,7 @@ inline float bicubic_kernel(float x) {
 }
 
 template<unsigned int J, unsigned int K, nppdx::interpolation_method Method, unsigned int Channels = 3,
-         bool UseRadialLanczos2D = false, typename T = float>
+         typename T = float>
 inline std::vector<T> resize(const std::vector<T>& input, int width, int height) {
     const unsigned int out_w = width * K / J;
     const unsigned int out_h = height * K / J;
@@ -95,12 +98,21 @@ inline std::vector<T> resize(const std::vector<T>& input, int width, int height)
         return n_c - (static_cast<int>(span) - delta) / 2;
     };
 
-    auto compute_kernel_position = [](int n_o, int j, unsigned int span) -> float {
-        float val   = (static_cast<float>(n_o) + 0.5f) * (static_cast<float>(J) / static_cast<float>(K)) - 0.5f;
-        float theta = val - std::floor(val);
+    // theta = frac((n_o + 0.5) * J/K - 0.5) = ((2*n_o*J + J - K) mod 2K) / 2K. In integers: in float a whole
+    // position can land just below itself, and every weight moves one pixel.
+    auto phase = [](int n_o) -> float {
+        constexpr int two_k = 2 * static_cast<int>(K);
+        const int     num   = (2 * n_o + 1) * static_cast<int>(J) - static_cast<int>(K);
+        return static_cast<float>((num % two_k + two_k) % two_k) / static_cast<float>(two_k);
+    };
+
+    auto compute_kernel_position = [phase](int n_o, int j, unsigned int span) -> float {
+        float theta = phase(n_o);
         int   delta = (span % 2 == 0) ? 2 : ((theta < 0.5f) ? 1 : 3);
         float L     = static_cast<float>(static_cast<int>(span) - delta) / 2.0f;
-        return theta + L - static_cast<float>(j);
+        // Downscale stretches the kernel by J/K so it spans the wider support (antialiasing).
+        constexpr float scale = (J > K) ? static_cast<float>(K) / static_cast<float>(J) : 1.0f;
+        return (theta + L - static_cast<float>(j)) * scale;
     };
 
     [[maybe_unused]] auto evaluate_kernel = [](float x) -> float {
@@ -122,12 +134,8 @@ inline std::vector<T> resize(const std::vector<T>& input, int width, int height)
                 float result     = 0.0f;
                 float weight_sum = 0.0f;
 
-                float val_x =
-                    (static_cast<float>(out_x) + 0.5f) * (static_cast<float>(J) / static_cast<float>(K)) - 0.5f;
-                float val_y =
-                    (static_cast<float>(out_y) + 0.5f) * (static_cast<float>(J) / static_cast<float>(K)) - 0.5f;
-                float theta_x = val_x - std::floor(val_x);
-                float theta_y = val_y - std::floor(val_y);
+                float theta_x = phase(static_cast<int>(out_x));
+                float theta_y = phase(static_cast<int>(out_y));
 
                 const int n_ix_start = compute_input_start_index(static_cast<int>(out_x), theta_x, kernel_span);
                 const int n_iy_start = compute_input_start_index(static_cast<int>(out_y), theta_y, kernel_span);
@@ -140,7 +148,7 @@ inline std::vector<T> resize(const std::vector<T>& input, int width, int height)
                         const float x_pos = compute_kernel_position(static_cast<int>(out_x), static_cast<int>(jx), kernel_span);
                         int         sx    = std::clamp(n_ix_start + static_cast<int>(jx), 0, static_cast<int>(width) - 1);
                         float       w     = 0.0f;
-                        if constexpr (Method == nppdx::interpolation_method::lanczos3 && UseRadialLanczos2D) {
+                        if constexpr (Method == nppdx::interpolation_method::lanczos3) {
                             w = lanczos_kernel(std::sqrt(x_pos * x_pos + y_pos * y_pos), 3);
                         } else {
                             float wx = evaluate_kernel(x_pos);

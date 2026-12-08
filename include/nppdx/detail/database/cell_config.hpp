@@ -59,7 +59,6 @@ namespace nppdx::detail {
 
     NPPDX_DECL_NCHD cell_config get_cell_config(int /*sm*/, packing_format /*format*/) {
         // For the time being, all configurations use the same {{4, 2}, 3} cell config, but this may evolve.
-        // Experiment: changed from {4,2} to {2,2} to double block size (128→256) and improve occupancy on SM 12.0.
         return {{4, 2}, 3};
     }
 
@@ -70,7 +69,7 @@ namespace nppdx::detail {
         const bool is_tile_size_valid =
             tile_size.x * tile_size.y * cell_cfg.channel_count * size_of_pixel <= shared_memory_limit &&
             tile_size.x > 0 && tile_size.y > 0;
-        const bool is_tile_dimensions_valid = tile_size.x % cell_cfg.size.x == 0 && tile_size.y % cell_cfg.size.y == 0;
+        const bool is_tile_dimensions_valid = tile_size.x % 2 == 0 && tile_size.y % 2 == 0;
         return is_sm_valid && is_tile_size_valid && is_tile_dimensions_valid;
     }
 

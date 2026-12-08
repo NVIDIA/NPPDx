@@ -1106,6 +1106,8 @@ namespace nppdx {
                                     output_cell(c, py * CellW + px) = row_buf[px];
                             }
                         }
+                    } else {
+                        static_assert(sizeof(R) == 0, "Unhandled median radius in cell dispatch");
                     }
                 }
 
@@ -1126,6 +1128,8 @@ namespace nppdx {
                     } else if constexpr (R == median_radius::r1_5) {
                         compute_21_round_median_per_pixel<TileStorageType, NumChannels, HaloLeft, HaloTop,
                                                           ProcessingType>(input_tile, smem_x, smem_y, result);
+                    } else {
+                        static_assert(sizeof(R) == 0, "Unhandled median radius in per-pixel dispatch");
                     }
                 }
 

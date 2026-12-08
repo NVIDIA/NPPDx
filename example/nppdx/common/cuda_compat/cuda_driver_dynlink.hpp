@@ -45,7 +45,9 @@ namespace common {
         enum ArrayFormat
         {
             array_format_unsigned_int8  = 0x01,
-            array_format_unsigned_int16 = 0x02
+            array_format_unsigned_int16 = 0x02,
+            array_format_half           = 0x10,
+            array_format_float          = 0x20
         };
 
         enum MemoryType
@@ -292,7 +294,17 @@ namespace common {
 
             void synchronize() const { check(functions_.cuCtxSynchronize(), "cuCtxSynchronize"); }
 
-            void set_max_dynamic_shared_memory(Function function, unsigned int bytes) const {
+            void set_max_dynamic_shared_memory(Function function, unsigned int bytes,
+                                               bool allow_oversized_shared_memory = false) const {
+                if (allow_oversized_shared_memory) {
+                    constexpr int shared_memory_mode   = 17; // CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE (CUDA 13.4)
+                    constexpr int allow_oversized_mode = 3;  // CU_SHARED_MEMORY_MODE_ALLOW_OVERSIZED_SHARED_MEMORY
+                    check(functions_.cuFuncSetAttribute(function, shared_memory_mode, allow_oversized_mode),
+                          "cuFuncSetAttribute(oversized shared memory mode)");
+                    // The max dynamic shared memory attribute is ignored once the mode is set (and may be rejected
+                    // for sizes above the standard limit), so the oversized mode is the only attribute needed.
+                    return;
+                }
                 constexpr int max_dynamic_shared_size_bytes = 8;
                 check(functions_.cuFuncSetAttribute(function, max_dynamic_shared_size_bytes, int(bytes)),
                       "cuFuncSetAttribute(max dynamic shared memory)");

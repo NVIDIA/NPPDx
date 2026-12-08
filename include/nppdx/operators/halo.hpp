@@ -45,6 +45,14 @@ namespace nppdx {
 
         NPPDX_DECL_NSCFHD Halo4 make_empty() { return make_uniform(0); }
 
+        // Per side, the larger of two halos: what one tile needs when it has several readers.
+        NPPDX_DECL_NSCFHD Halo4 max_of(const Halo4& a, const Halo4& b) {
+            return {{a.left_top.x > b.left_top.x ? a.left_top.x : b.left_top.x,
+                     a.left_top.y > b.left_top.y ? a.left_top.y : b.left_top.y},
+                    {a.right_bottom.x > b.right_bottom.x ? a.right_bottom.x : b.right_bottom.x,
+                     a.right_bottom.y > b.right_bottom.y ? a.right_bottom.y : b.right_bottom.y}};
+        }
+
         [[nodiscard]] friend NPPDX_DECL_CFHD Halo4 operator+(const Halo4& a, const Halo4& b) {
             return {a.left_top + b.left_top, a.right_bottom + b.right_bottom};
         }
@@ -61,13 +69,16 @@ namespace nppdx {
     };
 
     namespace detail {
-        NPPDX_DECL_NCFHD int2 scale_halo_component(int2 value, int num, int den) {
-            using ll2 = vec2<long long>;
-            return int2((ll2(value) * ll2(int2::uniform(num))).dir_quot<-1>(ll2(int2::uniform(den))));
+        template<typename T>
+        NPPDX_DECL_NCFHD int2 scale_halo_component(int2 value, T num, T den) {
+            using ll  = long long;
+            using ll2 = vec2<ll>;
+            return int2((ll2(value) * ll2::uniform(ll(num))).template dir_quot<-1>(ll2::uniform(ll(den))));
         }
     } // namespace detail
 
-    NPPDX_DECL_NCFHD Halo4 scale_halo(Halo4 halo, int num, int den) {
+    template<typename T>
+    NPPDX_DECL_NCFHD Halo4 scale_halo(Halo4 halo, T num, T den) {
         return Halo4 {detail::scale_halo_component(halo.left_top, num, den),
                       detail::scale_halo_component(halo.right_bottom, num, den)};
     }
@@ -77,6 +88,8 @@ namespace nppdx {
         struct GenericHalo: public commondx::detail::operator_expression {
             static_assert(IsInt2D<LeftTopT>);
             static_assert(IsInt2D<RightBottomT>);
+            static_assert(LeftTopT::X >= 0 && LeftTopT::Y >= 0 && RightBottomT::X >= 0 && RightBottomT::Y >= 0,
+                          "Halo components must be non-negative");
 
             NPPDX_DECL_SC Halo4 value = {LeftTopT::value, RightBottomT::value};
 

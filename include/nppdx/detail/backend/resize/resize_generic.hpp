@@ -15,11 +15,11 @@
  * limitations under the License.
  */
 
-#ifndef NPPDX_DETAIL_BACKEND_RESIZE_OPERATIONS_HPP
-#define NPPDX_DETAIL_BACKEND_RESIZE_OPERATIONS_HPP
+#ifndef NPPDX_DETAIL_BACKEND_RESIZE_RESIZE_GENERIC_HPP
+#define NPPDX_DETAIL_BACKEND_RESIZE_RESIZE_GENERIC_HPP
 
 #include "nppdx/detail/backend/constexpr_math.hpp"
-#include "nppdx/detail/backend/resize_geometry.hpp"
+#include "nppdx/detail/backend/resize/resize_common.hpp"
 #include "nppdx/utils.hpp"
 #include "nppdx/detail/decl.hpp"
 #include "nppdx/types.hpp"
@@ -38,15 +38,15 @@ namespace nppdx {
                 // "taps" refers to the lowest even integer >= ceil(2 * radius).
                 // Nearest-neighbor is a special case with taps = lambda = 1.
 
-                template<unsigned int J, unsigned int K, interpolation_method Method>
+                template<uint J, uint K, interpolation_method Method>
                 struct filter_computed_properties {
                     static constexpr filter_props props       = get_filter_props(Method);
-                    static constexpr unsigned int mu_num      = props.mu_num;
-                    static constexpr unsigned int mu_den      = props.mu_den;
-                    static constexpr unsigned int radius_num  = props.radius_num(J, K);
-                    static constexpr unsigned int radius_den  = props.radius_den(J, K);
-                    static constexpr unsigned int radius_ceil = props.radius_ceil(J, K);
-                    static constexpr unsigned int taps        = props.taps(J, K);
+                    static constexpr uint mu_num      = props.mu_num;
+                    static constexpr uint mu_den      = props.mu_den;
+                    static constexpr uint radius_num  = props.radius_num(J, K);
+                    static constexpr uint radius_den  = props.radius_den(J, K);
+                    static constexpr uint radius_ceil = props.radius_ceil(J, K);
+                    static constexpr uint taps        = props.taps(J, K);
                 };
 
                 // =============================================================================
@@ -131,8 +131,8 @@ namespace nppdx {
 
                 // Compute phase index m in [0, K) for output pixel n_O
                 // Using rho_O = 1/2 (symmetric placement)
-                template<unsigned int J, unsigned int K>
-                __device__ __forceinline__ unsigned int compute_phase_index(int n_O) {
+                template<uint J, uint K>
+                __device__ __forceinline__ uint compute_phase_index(int n_O) {
                     // theta = r1_plus((n_O + 0.5) * J/K - 0.5)
                     // With integer math: phase_num = (2*n_O*J + J - K) mod 2K
                     // m = phase_num / 2  (since phases are m/K for m in [0,K))
@@ -140,21 +140,22 @@ namespace nppdx {
                     // Proper modulo for negative numbers
                     phase_num =
                         ((phase_num % (2 * static_cast<int>(K))) + 2 * static_cast<int>(K)) % (2 * static_cast<int>(K));
-                    return static_cast<unsigned int>(phase_num / 2);
+                    return static_cast<uint>(phase_num / 2);
                 }
 
                 // Compute phase theta in [0, 1) for output pixel n_O.
-                // theta = frac((n_O + 0.5) * J/K - 0.5)
-                template<unsigned int J, unsigned int K>
+                // theta = frac((n_O + 0.5) * J/K - 0.5) = ((2*n_O*J + J - K) mod 2K) / 2K
+                // Exact in n_O: overlapping tiles see one output at different n_O and must compute the same value.
+                template<uint J, uint K>
                 __device__ __forceinline__ float compute_phase(int n_O) {
-                    float val =
-                        (static_cast<float>(n_O) + 0.5f) * (static_cast<float>(J) / static_cast<float>(K)) - 0.5f;
-                    return val - floorf(val);
+                    constexpr int two_k     = 2 * static_cast<int>(K);
+                    const int phase_num = dir_rem<+1>((2 * n_O + 1) * static_cast<int>(J) - static_cast<int>(K), two_k);
+                    return static_cast<float>(phase_num) / static_cast<float>(two_k);
                 }
 
                 // Compute center input index n_Ic for output pixel n_O.
                 // n_Ic = floor((n_O + 0.5) * J/K - 0.5)
-                template<unsigned int J, unsigned int K>
+                template<uint J, uint K>
                 __device__ __forceinline__ int compute_center_input_index(int n_O) {
                     // Using integer arithmetic: n_c = floor((2*n_O*J + J - K) / (2*K))
                     int numerator = (2 * n_O + 1) * static_cast<int>(J) - static_cast<int>(K);
@@ -163,7 +164,7 @@ namespace nppdx {
                 }
 
                 // Compute and return the (n_Ic, theta) pair from n_O.
-                template<unsigned int J, unsigned int K>
+                template<uint J, uint K>
                 __device__ __forceinline__ NPPDX_STD::pair<int, float> compute_center_index_and_phase(int n_O) {
                     return {compute_center_input_index<J, K>(n_O), compute_phase<J, K>(n_O)};
                 }
@@ -171,7 +172,7 @@ namespace nppdx {
                 // Delta term from the resampling formulation.
                 // For even lambda: Delta = 2
                 // For odd  lambda: Delta = 1 if theta < 0.5, else 3
-                template<unsigned int Lambda>
+                template<uint Lambda>
                 __device__ __forceinline__ int compute_delta(float theta) {
                     if constexpr (Lambda % 2 == 0) {
                         return 2;
@@ -182,76 +183,63 @@ namespace nppdx {
 
                 // Compute starting input index n_I_minus from center index and phase.
                 // n_I_minus = n_c - (lambda - Delta(theta)) / 2
-                template<unsigned int Lambda>
+                template<uint Lambda>
                 __device__ __forceinline__ int compute_input_start_index(int n_Ic, float theta) {
                     const int delta = compute_delta<Lambda>(theta);
                     return n_Ic + (delta - static_cast<int>(Lambda)) / 2;
                 }
 
-                // Compute the x position (distance) for kernel evaluation
-                // x_theta(j) = theta + L - j where L positions the kernel
-                template<unsigned int Lambda>
+                // Compute the x position (distance) for kernel evaluation, in kernel units
+                // x_theta(j) = (theta + L - j) * kernel_scale where L positions the kernel
+                template<uint J, uint K, uint Lambda>
                 __device__ __forceinline__ float compute_kernel_sample_position(float theta, int j) {
                     const int delta = compute_delta<Lambda>(theta);
                     // L = (lambda - delta) / 2
                     float L = static_cast<float>(static_cast<int>(Lambda) - delta) / 2.0f;
 
-                    return theta + L - static_cast<float>(j);
+                    return (theta + L - static_cast<float>(j)) * static_cast<float>(kernel_scale(J, K));
                 }
 
                 // =============================================================================
                 // Constexpr Q tensor computation
                 // =============================================================================
 
-                // Compute kernel position for phase m, tap j
-                template<unsigned int J, unsigned int K, unsigned int Lambda>
-                constexpr __device__ __forceinline__ float compute_kernel_position_constexpr(unsigned int m,
-                                                                                             unsigned int j) {
-                    constexpr unsigned int epsilon = (J + K) % 2;
+                // Compute kernel position for phase m, tap j, in kernel units
+                template<uint J, uint K, uint Lambda>
+                constexpr __device__ __forceinline__ float compute_kernel_position_constexpr(uint m,
+                                                                                             uint j) {
+                    constexpr uint epsilon = (J + K) % 2;
                     float                  theta   = static_cast<float>(2 * m + epsilon) / static_cast<float>(2 * K);
 
                     // L = (lambda - delta) / 2, where delta = 2 for even lambda
                     int   delta = (Lambda % 2 == 0) ? 2 : ((theta < 0.5f) ? 1 : 3);
                     float L     = static_cast<float>(static_cast<int>(Lambda) - delta) / 2.0f;
 
-                    return theta + L - static_cast<float>(j);
+                    return (theta + L - static_cast<float>(j)) * static_cast<float>(kernel_scale(J, K));
                 }
 
                 // Compute single Q weight
-                template<unsigned int J, unsigned int K, interpolation_method Method>
-                constexpr __device__ __forceinline__ float compute_Q_weight(unsigned int m, unsigned int j) {
-                    constexpr unsigned int lambda = filter_computed_properties<J, K, Method>::taps;
-                    float                  x      = compute_kernel_position_constexpr<J, K, lambda>(m, j);
-
-                    // Dispatch to appropriate kernel
-                    if constexpr (Method == interpolation_method::nearest) {
-                        return (constexpr_math::const_abs(x) <= 0.5f) ? 1.0f : 0.0f;
-                    } else if constexpr (Method == interpolation_method::lanczos3) {
-                        return constexpr_math::lanczos3(x);
-                    } else if constexpr (Method == interpolation_method::bilinear) {
-                        return constexpr_math::bilinear(x);
-                    } else if constexpr (Method == interpolation_method::bicubic) {
-                        return constexpr_math::bicubic(x);
-                    } else {
-                        return 0.0f;
-                    }
+                template<uint J, uint K, interpolation_method Method>
+                constexpr __device__ __forceinline__ float compute_Q_weight(uint m, uint j) {
+                    constexpr uint lambda = filter_computed_properties<J, K, Method>::taps;
+                    return kernel_1d(Method, compute_kernel_position_constexpr<J, K, lambda>(m, j));
                 }
 
                 // =============================================================================
                 // QWeights with constexpr-computed values
                 // =============================================================================
 
-                template<unsigned int J, unsigned int K, interpolation_method Method>
+                template<uint J, uint K, interpolation_method Method>
                 using QWeightsArray = Array<float, int(K* filter_computed_properties<J, K, Method>::taps)>;
 
-                template<unsigned int J, unsigned int K, interpolation_method Method>
+                template<uint J, uint K, interpolation_method Method>
                 struct QWeightsGenerator {
-                    static constexpr unsigned int lambda = filter_computed_properties<J, K, Method>::taps;
-                    static constexpr unsigned int V      = K * lambda;
+                    static constexpr uint lambda = filter_computed_properties<J, K, Method>::taps;
+                    static constexpr uint V      = K * lambda;
                     static constexpr __device__ __forceinline__ auto make_data() {
                         Array<float, int(V)> arr {};
-                        for (unsigned int phase_idx = 0; phase_idx < K; ++phase_idx) {
-                            for (unsigned int tap_idx = 0; tap_idx < lambda; ++tap_idx) {
+                        for (uint phase_idx = 0; phase_idx < K; ++phase_idx) {
+                            for (uint tap_idx = 0; tap_idx < lambda; ++tap_idx) {
                                 arr[int(phase_idx * lambda + tap_idx)] =
                                     compute_Q_weight<J, K, Method>(phase_idx, tap_idx);
                             }
@@ -260,29 +248,29 @@ namespace nppdx {
                     }
                 };
 
-                template<typename ProcessingType, unsigned int Lambda, typename DataArray>
-                constexpr __device__ __forceinline__ ProcessingType lookup(const DataArray& data, unsigned int m,
-                                                                           unsigned int j) {
+                template<typename ProcessingType, uint Lambda, typename DataArray>
+                constexpr __device__ __forceinline__ ProcessingType lookup(const DataArray& data, uint m,
+                                                                           uint j) {
                     return data[int(m * Lambda + j)];
                 }
 
                 // Tap loop helpers used to control unrolling policy by kernel size.
-                template<unsigned int Lambda, typename Body>
+                template<uint Lambda, typename Body>
                 __device__ __forceinline__ void taps_unrolled(Body&& body) {
 #pragma unroll
-                    for (unsigned int j = 0; j < Lambda; ++j) {
+                    for (uint j = 0; j < Lambda; ++j) {
                         body(j);
                     }
                 }
 
-                template<unsigned int Lambda, typename Body>
+                template<uint Lambda, typename Body>
                 __device__ __forceinline__ void taps_plain(Body&& body) {
-                    for (unsigned int j = 0; j < Lambda; ++j) {
+                    for (uint j = 0; j < Lambda; ++j) {
                         body(j);
                     }
                 }
 
-                template<unsigned int Lambda, typename Body>
+                template<uint Lambda, typename Body>
                 __device__ __forceinline__ void taps_for_lambda(Body&& body) {
                     // Due to resource constraints, we avoid unrolling for lambda > 9.
                     if constexpr (Lambda <= 9) {
@@ -298,23 +286,24 @@ namespace nppdx {
                 // Computes: v_O(n_O) = sum_j k(j) * v_I(n_I_minus + j) for j in [0, lambda)
                 // =============================================================================
 
-                template<bool Vertical, unsigned int J, unsigned int K, interpolation_method Method,
+                template<bool Vertical, uint J, uint K, interpolation_method Method,
                          typename InputSliceType, typename ProcessingType = float>
                 __device__ __forceinline__ ProcessingType gather_1d(const InputSliceType& input_channel, int out_x,
                                                                     int out_y, int in_offset_x, int in_offset_y) {
-                    constexpr unsigned int             lambda  = filter_computed_properties<J, K, Method>::taps;
+                    constexpr uint             lambda  = filter_computed_properties<J, K, Method>::taps;
                     const int                          out_pos = Vertical ? out_y : out_x;
                     const auto                         center_and_phase = compute_center_index_and_phase<J, K>(out_pos);
                     const int                          n_Ic             = center_and_phase.first;
                     const float                        theta            = center_and_phase.second;
-                    const unsigned int                 m                = compute_phase_index<J, K>(out_pos);
+                    const uint                 m                = compute_phase_index<J, K>(out_pos);
                     const int                          n_I_start = compute_input_start_index<lambda>(n_Ic, theta);
-                    const QWeightsArray<J, K, Method>& data      = QWeightsGenerator<J, K, Method>::make_data();
+                    constexpr QWeightsArray<J, K, Method> data      = QWeightsGenerator<J, K, Method>::make_data();
 
-                    ProcessingType sum = ProcessingType(0), weight_sum = ProcessingType(0);
+                    ProcessingType sum        = ProcessingType(0);
+                    ProcessingType weight_sum = ProcessingType(0);
 
 #pragma unroll
-                    for (unsigned int j = 0; j < lambda; ++j) {
+                    for (uint j = 0; j < lambda; ++j) {
                         const float weight =
                             lookup<ProcessingType, lambda>(data, m, j); // J/K/Method inferred from data type.
                         const ProcessingType val =
@@ -328,7 +317,7 @@ namespace nppdx {
                     return (weight_sum > ProcessingType(1e-6)) ? (sum / weight_sum) : sum;
                 }
 
-                template<unsigned int J, unsigned int K, interpolation_method Method, typename InputSliceType,
+                template<uint J, uint K, interpolation_method Method, typename InputSliceType,
                          typename ProcessingType = float>
                 __device__ __forceinline__ ProcessingType
                 gather_1d_horizontal(const InputSliceType& input_channel,
@@ -341,7 +330,7 @@ namespace nppdx {
                         input_channel, out_x, base_rel_row, in_offset_x, in_offset_y);
                 }
 
-                template<unsigned int J, unsigned int K, interpolation_method Method, typename InputSliceType,
+                template<uint J, uint K, interpolation_method Method, typename InputSliceType,
                          typename ProcessingType = float>
                 __device__ __forceinline__ ProcessingType gather_1d_vertical(const InputSliceType& input_channel,
                                                                              int out_x, int out_y, int in_offset_y) {
@@ -363,7 +352,7 @@ namespace nppdx {
 
                 // Pass 1: Horizontal resize for a single row
                 // Processes one row from input, writes horizontally resized values to intermediate
-                template<unsigned int J, unsigned int K, interpolation_method Method, unsigned int NumChannels,
+                template<uint J, uint K, interpolation_method Method, uint NumChannels,
                          typename InputTileStorageType, typename IntermediateTileStorageType,
                          typename ProcessingType = float>
                 __device__ __forceinline__ void resize_horizontal_row(
@@ -375,7 +364,7 @@ namespace nppdx {
                     int in_offset_y   // memory_halo.left_top.y - maps base-relative row to physical
                 ) {
 #pragma unroll
-                    for (unsigned int c = 0; c < NumChannels; ++c) {
+                    for (uint c = 0; c < NumChannels; ++c) {
                         ProcessingType val = gather_1d_horizontal<J, K, Method>(input.channel(c), out_x, base_rel_row,
                                                                                 in_offset_x, in_offset_y);
                         intermediate.channel(c)(inter_row, out_x) = val;
@@ -384,7 +373,7 @@ namespace nppdx {
 
                 // Pass 2: Vertical resize for a single output pixel
                 // Reads from intermediate (already horizontally resized), writes to output
-                template<unsigned int J, unsigned int K, interpolation_method Method, unsigned int NumChannels,
+                template<uint J, uint K, interpolation_method Method, uint NumChannels,
                          typename IntermediateTileStorageType, typename OutputTileStorageType,
                          typename ProcessingType = float>
                 __device__ __forceinline__ void resize_vertical_pixel(
@@ -393,7 +382,7 @@ namespace nppdx {
                     int inter_offset_y // offset to map virtual row 0 to real input row index in the input tile
                 ) {
 #pragma unroll
-                    for (unsigned int c = 0; c < NumChannels; ++c) {
+                    for (uint c = 0; c < NumChannels; ++c) {
                         ProcessingType val =
                             gather_1d_vertical<J, K, Method>(intermediate.channel(c), out_x, out_y, inter_offset_y);
                         output.channel(c)(out_y, out_x) = val;
@@ -407,13 +396,15 @@ namespace nppdx {
                 // For methods without a dedicated 2D form, this falls back to separable composition.
                 // =============================================================================
 
-                template<unsigned int J, unsigned int K, interpolation_method Method, unsigned int NumChannels,
-                         typename InputTileStorageType, typename OutputTileStorageType, typename ProcessingType = float>
-                __device__ void resize_2d_non_separable(
-                    const InputTileStorageType& input, OutputTileStorageType& output, int out_x, int out_y,
+                template<uint J, uint K, interpolation_method Method, uint NumChannels,
+                         typename InputTileStorageType, typename StoreFn, typename ProcessingType = float>
+                __device__ void resize_2d_non_separable_to(
+                    const InputTileStorageType& input, int out_x, int out_y,
                     int in_halo_x, // input tile halo (offset from output to input coordinates)
-                    int in_halo_y) {
-                    constexpr unsigned int lambda = filter_computed_properties<J, K, Method>::taps;
+                    int in_halo_y,
+                    StoreFn&& store_fn // store_fn(c, value) receives each channel of output pixel (out_x, out_y)
+                ) {
+                    constexpr uint lambda = filter_computed_properties<J, K, Method>::taps;
 
                     const auto center_and_phase_x = compute_center_index_and_phase<J, K>(out_x);
                     const auto center_and_phase_y = compute_center_index_and_phase<J, K>(out_y);
@@ -423,19 +414,19 @@ namespace nppdx {
                         compute_input_start_index<lambda>(center_and_phase_y.first, center_and_phase_y.second);
 
 #pragma unroll
-                    for (unsigned int c = 0; c < NumChannels; ++c) {
+                    for (uint c = 0; c < NumChannels; ++c) {
                         ProcessingType result     = ProcessingType(0);
                         ProcessingType weight_sum = ProcessingType(0);
 
-                        taps_for_lambda<lambda>([&](unsigned int jy) {
+                        taps_for_lambda<lambda>([&](uint jy) {
                             const int   in_y = n_Iy_start + static_cast<int>(jy);
-                            const float y_pos =
-                                compute_kernel_sample_position<lambda>(center_and_phase_y.second, static_cast<int>(jy));
+                            const float y_pos = compute_kernel_sample_position<J, K, lambda>(center_and_phase_y.second,
+                                                                                             static_cast<int>(jy));
 
-                            taps_for_lambda<lambda>([&](unsigned int jx) {
+                            taps_for_lambda<lambda>([&](uint jx) {
                                 const int   in_x   = n_Ix_start + static_cast<int>(jx);
-                                const float x_pos  = compute_kernel_sample_position<lambda>(center_and_phase_x.second,
-                                                                                            static_cast<int>(jx));
+                                const float x_pos  = compute_kernel_sample_position<J, K, lambda>(
+                                    center_and_phase_x.second, static_cast<int>(jx));
                                 const float weight = evaluate_2d_kernel<Method>(x_pos, y_pos);
                                 const ProcessingType val = input.channel(c)(in_y + in_halo_y, in_x + in_halo_x);
                                 result += weight * val;
@@ -443,9 +434,18 @@ namespace nppdx {
                             });
                         });
 
-                        output.channel(c)(out_y, out_x) =
-                            (weight_sum > ProcessingType(1e-6)) ? (result / weight_sum) : result;
+                        store_fn(c, (weight_sum > ProcessingType(1e-6)) ? (result / weight_sum) : result);
                     }
+                }
+
+                template<uint J, uint K, interpolation_method Method, uint NumChannels,
+                         typename InputTileStorageType, typename OutputTileStorageType>
+                __device__ void resize_2d_non_separable(const InputTileStorageType& input,
+                                                        OutputTileStorageType& output, int out_x, int out_y,
+                                                        int in_halo_x, int in_halo_y) {
+                    resize_2d_non_separable_to<J, K, Method, NumChannels>(
+                        input, out_x, out_y, in_halo_x, in_halo_y,
+                        [&](uint c, float value) { output.channel(c)(out_y, out_x) = value; });
                 }
 
             } // namespace resize
@@ -453,4 +453,4 @@ namespace nppdx {
     } // namespace detail
 } // namespace nppdx
 
-#endif // NPPDX_DETAIL_BACKEND_RESIZE_OPERATIONS_HPP
+#endif // NPPDX_DETAIL_BACKEND_RESIZE_RESIZE_GENERIC_HPP

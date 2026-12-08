@@ -189,6 +189,34 @@ namespace nppdx {
                 }
             }
 
+            // Writes the 20 bytes of four pgroups as five 32-bit stores. Four pgroups
+            // occupy 20 bytes and 20 divides by 4, so every cell in the row starts
+            // 4-byte aligned and one store width serves all of them. The two-pgroup
+            // case cannot do this: 10 bytes leaves odd cells at 2 mod 4, which is why
+            // that path stops at 16 bits. Needs the plane and the stride 4-byte
+            // aligned as well; the caller decides, since both tests are on the plane
+            // and the stride and so are uniform across the block. aligned4 false falls
+            // back to two two-pgroup stores.
+            __forceinline__ __device__ void store_four_pgroups(uint8_t* p, uint32_t w0_0, uint8_t b1_0,
+                                                               uint32_t w0_1, uint8_t b1_1, uint32_t w0_2,
+                                                               uint8_t b1_2, uint32_t w0_3, uint8_t b1_3,
+                                                               bool aligned4, bool aligned2) {
+                if (aligned4) {
+                    // Bytes 0-19 are w0_0[0..3], b1_0, w0_1[0..3], b1_1, w0_2[0..3],
+                    // b1_2, w0_3[0..3], b1_3. Only o[0] coincides with a pgroup, so
+                    // the other four each splice two of them.
+                    uint32_t* o = (uint32_t*)p;
+                    o[0]        = w0_0;
+                    o[1]        = b1_0 | ((w0_1 & 0x00FFFFFFu) << 8);
+                    o[2]        = (w0_1 >> 24) | ((uint32_t)b1_1 << 8) | ((w0_2 & 0x0000FFFFu) << 16);
+                    o[3]        = (w0_2 >> 16) | ((uint32_t)b1_2 << 16) | ((w0_3 & 0x000000FFu) << 24);
+                    o[4]        = (w0_3 >> 8) | ((uint32_t)b1_3 << 24);
+                } else {
+                    store_two_pgroups(p, w0_0, b1_0, w0_1, b1_1, aligned2);
+                    store_two_pgroups(p + 10, w0_2, b1_2, w0_3, b1_3, aligned2);
+                }
+            }
+
             // Explicit specialization for CellDataType = NPPCellData<4,2,3,float>: one
             // 10-byte quad per row, loaded as 8+2 bytes rather than two 5-byte groups.
             template<>
@@ -233,6 +261,7 @@ namespace nppdx {
             __forceinline__ __device__ void save_yuv_10u_packed(uint8_t** dst, const size_t* stride, bool clip,
                                                                 float alpha, const CellDataType& cell, uint32_t nCellX,
                                                                 uint32_t nCellY) {
+                NPPDX_ASSERT_EXGEST_CELL(CellDataType);
                 (void)alpha;
                 const float*  ch0        = cell.channel_ptr(0);
                 const float*  ch1        = cell.channel_ptr(1);
@@ -292,16 +321,17 @@ namespace nppdx {
                 }
             }
 
-            // Explicit specialization for NPPCellData<4,2,3,float>: one 10-byte quad per
-            // row. clip is tested once so the whole SM takes one branch.
+            // One 10-byte quad per row for a <4,2> cell. clip is tested once so the whole
+            // SM takes one branch.
             template<>
-            __forceinline__ __device__ void save_yuv_10u_packed<cell_4x2_3ch_float>(
-                uint8_t** dst, const size_t* stride, bool clip, float alpha, const cell_4x2_3ch_float& cell,
-                uint32_t nCellX, uint32_t nCellY) {
+            __forceinline__ __device__ void save_yuv_10u_packed<cell_4x2_3ch_const_float>(
+                uint8_t** dst, const size_t* stride, bool clip, float alpha,
+                const cell_4x2_3ch_const_float& cell, uint32_t nCellX, uint32_t nCellY) {
                 (void)alpha;
-                const float* ch0   = cell.channel_ptr(0);
-                const float* ch1   = cell.channel_ptr(1);
-                const float* ch2   = cell.channel_ptr(2);
+                const float* ch0 = cell.channel_ptr(0);
+                const float* ch1 = cell.channel_ptr(1);
+                const float* ch2 = cell.channel_ptr(2);
+
                 uint8_t*     plane = dst[0];
                 const size_t str   = stride[0];
 
@@ -370,6 +400,59 @@ namespace nppdx {
                         store_two_pgroups(rowBase, w0_0, b1_0, w0_1, b1_1, alignment_2);
                     }
                 }
+            }
+
+            // Four pgroups in one 20-byte row for an <8,1> cell.
+            template<>
+            __forceinline__ __device__ void save_yuv_10u_packed<cell_8x1_3ch_const_float>(
+                uint8_t** dst, const size_t* stride, bool clip, float alpha,
+                const cell_8x1_3ch_const_float& cell, uint32_t nCellX, uint32_t nCellY) {
+                (void)alpha;
+                const float* ch0 = cell.channel_ptr(0);
+                const float* ch1 = cell.channel_ptr(1);
+                const float* ch2 = cell.channel_ptr(2);
+
+                uint8_t*     plane = dst[0];
+                const size_t str   = stride[0];
+
+                const uintptr_t planeAddr   = reinterpret_cast<uintptr_t>(plane);
+                const bool      alignment_4 = (planeAddr % 4u) == 0u && (str % 4u) == 0u;
+                const bool      alignment_2 = (planeAddr % 2u) == 0u && (str % 2u) == 0u;
+
+                uint8_t* rowBase = plane + nCellY * str + nCellX * 4 * 5;
+
+                // Indices are compile-time after the unroll, so these stay in registers.
+                uint32_t w0[4];
+                uint8_t  b1[4];
+
+                // clip is uniform across the block, so branch on it once rather than
+                // four times per pgroup. fclampf already bounds to [0, 1023].
+                if (clip) {
+#pragma unroll
+                    for (int p = 0; p < 4; ++p) {
+                        const uint32_t u32 =
+                            (uint32_t)fclampf<bit_depth::bpp_10u>((ch1[2 * p] + ch1[2 * p + 1]) * 0.5f);
+                        const uint32_t v32 =
+                            (uint32_t)fclampf<bit_depth::bpp_10u>((ch2[2 * p] + ch2[2 * p + 1]) * 0.5f);
+                        const uint32_t y0_ = (uint32_t)fclampf<bit_depth::bpp_10u>(ch0[2 * p]);
+                        const uint32_t y1_ = (uint32_t)fclampf<bit_depth::bpp_10u>(ch0[2 * p + 1]);
+                        w0[p] = __byte_perm((u32 << 22) | (y0_ << 12) | (v32 << 2) | (y1_ >> 8), 0, 0x0123);
+                        b1[p] = (uint8_t)(y1_ & 0xFF);
+                    }
+                } else {
+#pragma unroll
+                    for (int p = 0; p < 4; ++p) {
+                        const uint32_t u32 = (uint32_t)((ch1[2 * p] + ch1[2 * p + 1]) * 0.5f) & 0x3FF;
+                        const uint32_t v32 = (uint32_t)((ch2[2 * p] + ch2[2 * p + 1]) * 0.5f) & 0x3FF;
+                        const uint32_t y0_ = (uint32_t)ch0[2 * p] & 0x3FF;
+                        const uint32_t y1_ = (uint32_t)ch0[2 * p + 1] & 0x3FF;
+                        w0[p] = __byte_perm((u32 << 22) | (y0_ << 12) | (v32 << 2) | (y1_ >> 8), 0, 0x0123);
+                        b1[p] = (uint8_t)(y1_ & 0xFF);
+                    }
+                }
+
+                store_four_pgroups(rowBase, w0[0], b1[0], w0[1], b1[1], w0[2], b1[2], w0[3], b1[3],
+                                   alignment_4, alignment_2);
             }
 
             template<typename CellDataType>
@@ -474,6 +557,7 @@ namespace nppdx {
                                                                      float alpha, const CellDataType& cell,
                                                                      int32_t nCellX, int32_t nCellY, int32_t imageWidth,
                                                                      int32_t imageHeight) {
+                NPPDX_ASSERT_EXGEST_CELL(CellDataType);
                 (void)alpha;
                 const float*  ch0        = cell.channel_ptr(0);
                 const float*  ch1        = cell.channel_ptr(1);

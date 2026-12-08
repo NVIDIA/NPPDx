@@ -38,6 +38,18 @@ namespace nppdx {
                       "Unspecialized operation_operator_traits template should not be instantiated");
     };
 
+    template<typename ValueTypeTP, operator_type OpTypeValVP, typename DefaultOpTP>
+    struct standard_operation_operator_traits {
+        using value_type                        = ValueTypeTP;
+        NPPDX_DECL_SC operator_type op_type_val = OpTypeValVP;
+        NPPDX_DECL_NSCHD Halo4      get_local_halo(const value_type& val) { return compute_local_halo(val); }
+        NPPDX_DECL_NSCHD detail::storage_config get_storage_config(const value_type& val, const layout_props& layout) {
+            return compute_storage_config(val, layout);
+        }
+        NPPDX_DECL_NSCHD uint2 get_output_nominal_tile(const value_type&, uint2 input_nominal) { return input_nominal; }
+        using default_op = DefaultOpTP;
+    };
+
     namespace detail {
         template<typename T>
         using get_value_type = typename T::value_type;

@@ -35,24 +35,12 @@ namespace nppdx {
 
     template<typename T, typename U>
     NPPDX_DECL_NCFHD auto nppdx_min(T a, U b) {
-#if defined(NPPDX_CLANG_CUDA_COMPAT)
         return (a) < (b) ? (a) : (b);
-#elif defined(__CUDA_ARCH__)
-        return min(a, b);
-#else
-        return (a < b) ? a : b;
-#endif
     }
 
     template<typename T, typename U>
     NPPDX_DECL_NCFHD auto nppdx_max(T a, U b) {
-#if defined(NPPDX_CLANG_CUDA_COMPAT)
         return (a) > (b) ? (a) : (b);
-#elif defined(__CUDA_ARCH__)
-        return max(a, b);
-#else
-        return (a > b) ? a : b;
-#endif
     }
 
     template<typename T>
@@ -131,8 +119,22 @@ namespace nppdx {
     }
 
     template<typename T>
-    __host__ __device__ inline constexpr T clamp_value(T x, T lo, T hi) {
+    NPPDX_DECL_NCFHD T clamp_value(T x, T lo, T hi) {
         return x < lo ? lo : (x > hi ? hi : x);
+    }
+
+    template<typename Fn, typename... Dim3Pack>
+    NPPDX_DECL_CHD dim3 dim3_apply(const Fn& fn, const Dim3Pack&... dims) {
+        return dim3(fn(dims.x...), fn(dims.y...), fn(dims.z...));
+    }
+
+    NPPDX_DECL_NCFHD dim3 min_dim3(dim3 lhs, dim3 rhs) {
+        return dim3(nppdx_min(lhs.x, rhs.x), nppdx_min(lhs.y, rhs.y), nppdx_min(lhs.z, rhs.z));
+    }
+
+    template<typename T = size_t>
+    NPPDX_DECL_NCFHD T dim3_product(const dim3& val) {
+        return T(T(val.x) * T(val.y) * T(val.z));
     }
 
     // The utilities below allow uniform handling of compile-time and runtime
@@ -150,16 +152,16 @@ namespace nppdx {
     // default-constructed CVal<Val>. This can be used at call sites when
     // explicitly passing a compile-time value.
 
-    template<auto Val>
+    template<auto Val, typename CarriedT = decltype(Val)>
     struct CVal {
-        NPPDX_DECL_SC auto value = Val;
+        NPPDX_DECL_SC CarriedT value = Val;
     };
 
     template<typename T>
     NPPDX_DECL_CI bool is_cval = false;
 
-    template<auto Val>
-    NPPDX_DECL_CI bool is_cval<CVal<Val>> = true;
+    template<auto Val, typename CarriedT>
+    NPPDX_DECL_CI bool is_cval<CVal<Val, CarriedT>> = true;
 
     namespace detail {
         template<typename T>
@@ -178,8 +180,8 @@ namespace nppdx {
     template<typename DesiredCarriedT, typename TestedT>
     NPPDX_DECL_CI bool has_carried_type = NPPDX_STD::is_same_v<DesiredCarriedT, carried_type<TestedT>>;
 
-    template<auto Val>
-    NPPDX_DECL_CI auto C = CVal<Val> {};
+    template<auto Val, typename CarriedT = decltype(Val)>
+    NPPDX_DECL_CI auto C = CVal<Val, CarriedT> {};
 
     template<typename T>
     NPPDX_DECL_NCHD auto get_carried_val(const T& carrier) {
@@ -220,8 +222,8 @@ namespace nppdx {
 
     public:
         NPPDX_DECL_CHD simple_optional(T value): value_(value), has_value_(true) {}
-        NPPDX_DECL_CHD simple_optional(): value_(), has_value_(false) {}
-        NPPDX_DECL_CHD simple_optional(simple_nullopt_t): value_(), has_value_(false) {}
+        NPPDX_DECL_CHD simple_optional(): value_{}, has_value_(false) {}
+        NPPDX_DECL_CHD simple_optional(simple_nullopt_t): value_{}, has_value_(false) {}
 
         NPPDX_DECL_CHD simple_optional& operator=(T value) {
             value_     = value;
